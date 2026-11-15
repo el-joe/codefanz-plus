@@ -1,0 +1,5 @@
+node_modules/
+data/
+.env
+n8n.pid
+*.log
