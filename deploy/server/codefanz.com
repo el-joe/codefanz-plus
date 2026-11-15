@@ -77,3 +77,20 @@ server {
 
 
 }
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name www.codefanz.com;
+    ssl_certificate /etc/letsencrypt/live/codefanz.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/codefanz.com/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+    return 301 https://codefanz.com$request_uri;
+}
+server {
+    listen 80;
+    listen [::]:80;
+    server_name www.codefanz.com;
+    return 301 https://codefanz.com$request_uri;
+}
