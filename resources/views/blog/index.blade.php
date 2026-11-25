@@ -16,7 +16,7 @@
     $action = $category ? route('blog.category', ['slug' => $category->exactTranslation($locale)->slug]) : ($tag ? route('blog.tag', ['slug' => $tag->exactTranslation($locale)->slug]) : route('blog.index'));
 @endphp
 
-<x-layouts.public :title="$categoryName ?? ($tagName ? __('Articles tagged “:tag”', ['tag' => $tagName]) : __('Blog'))" :description="$lead" :alternates="$alternates" :robots="$search !== '' ? 'noindex, follow' : null">
+<x-layouts.public :title="$categoryName ?? ($tagName ? __('Articles tagged “:tag”', ['tag' => $tagName]) : __('Blog: engineering, design and AI guides'))" :description="$category || $tag ? $lead : __('Practical engineering, design, SEO and AI guides from the CodeFanz team, drawn from real web, mobile and SaaS projects.')" :alternates="$alternates" :robots="$search !== '' ? 'noindex, follow' : null">
     <x-slot:head>
         <link rel="alternate" type="application/rss+xml" title="{{ __('CodeFanz blog') }}" href="{{ route('blog.feed') }}">
     </x-slot:head>

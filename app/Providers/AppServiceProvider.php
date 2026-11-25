@@ -244,7 +244,7 @@ class AppServiceProvider extends ServiceProvider
         foreach ([
             Page::class, PageTranslation::class, Service::class, ServiceTranslation::class,
             Product::class, ProductTranslation::class, PortfolioProject::class, PortfolioProjectTranslation::class,
-            Career::class, CareerTranslation::class, Post::class, PostTranslation::class, SeoMeta::class,
+            Career::class, CareerTranslation::class, Post::class, PostTranslation::class, SeoMeta::class, Testimonial::class,
         ] as $model) {
             $model::saved(fn () => SitemapBuilder::flush());
             $model::deleted(fn () => SitemapBuilder::flush());

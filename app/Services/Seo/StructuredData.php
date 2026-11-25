@@ -100,6 +100,31 @@ class StructuredData
     }
 
     /**
+     * A portfolio case study: the delivered work as a CreativeWork created by the organization. Clients are left out
+     * (many are confidential, and schema.org has no accurate "client" property).
+     *
+     * @return array<string, mixed>
+     */
+    public function caseStudy(string $name, ?string $description, string $url, ?string $image = null, ?string $genre = null, ?string $dateCreated = null, ?string $locale = null): array
+    {
+        $locale ??= app()->getLocale();
+
+        return $this->clean([
+            '@context' => 'https://schema.org',
+            '@type' => 'CreativeWork',
+            'name' => $name,
+            'headline' => Str::limit($name, 110, ''),
+            'description' => $description ? Str::limit($description, 300) : null,
+            'url' => $url,
+            'image' => $image,
+            'inLanguage' => $locale,
+            'genre' => $genre,
+            'dateCreated' => $dateCreated,
+            'creator' => ['@id' => route('home', ['locale' => $locale]).'#organization'],
+        ]);
+    }
+
+    /**
      * A software product. Prices are never stored, so no `offers` are emitted.
      *
      * @return array<string, mixed>

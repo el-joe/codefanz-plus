@@ -12,7 +12,7 @@
 @endphp
 
 <x-layouts.public
-    :title="__('Contact us')"
+    :title="__('Contact CodeFanz about your software project')"
     :description="__('Choose the channel that suits you. We reply within one business day — in Arabic or English.')"
     :alternates="$languages->keys()->mapWithKeys(fn ($code) => [$code => route('contact', ['locale' => $code])])->all()">
     <x-site.page-hero :eyebrow="__('Contact us')" :title="__('Let’s talk about your project')"

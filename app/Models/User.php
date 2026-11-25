@@ -27,6 +27,12 @@ class User extends Authenticatable implements HasLocalePreference
     use HasApiTokens, HasFactory, HasRoles, Notifiable, SoftDeletes, TwoFactorAuthenticatable;
 
     /**
+     * The shared "CodeFanz Team" byline account (created by CompanyContentSeeder): articles it authors are credited
+     * to the organization, not to a person.
+     */
+    public const TEAM_AUTHOR_EMAIL = 'team-author@codefanz.invalid';
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -144,6 +150,14 @@ class User extends Authenticatable implements HasLocalePreference
         $names = $this->author_name ?? [];
 
         return ($names[$locale ?? app()->getLocale()] ?? null) ?: (($names['en'] ?? null) ?: $this->name);
+    }
+
+    /**
+     * Whether this account is the team byline rather than a real person (structured data emits an Organization).
+     */
+    public function isTeamAuthor(): bool
+    {
+        return $this->email === self::TEAM_AUTHOR_EMAIL;
     }
 
     /**

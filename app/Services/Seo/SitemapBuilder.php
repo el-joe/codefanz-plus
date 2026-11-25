@@ -5,6 +5,7 @@ namespace App\Services\Seo;
 use App\Models\Language;
 use App\Models\Post;
 use App\Models\SeoMeta;
+use App\Models\Testimonial;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -67,7 +68,7 @@ class SitemapBuilder
 
         return Cache::rememberForever(self::cacheKey($name), function () use ($matches): string {
             $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
-                .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
+                .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'."\n";
 
             foreach ($this->entries($matches[1], $matches[2]) as $entry) {
                 $xml .= "  <url>\n    <loc>".$this->escape($entry['loc'])."</loc>\n";
@@ -78,6 +79,10 @@ class SitemapBuilder
 
                 foreach ($entry['alternates'] as $hreflang => $url) {
                     $xml .= '    <xhtml:link rel="alternate" hreflang="'.$this->escape($hreflang).'" href="'.$this->escape($url).'"/>'."\n";
+                }
+
+                foreach ($entry['images'] as $image) {
+                    $xml .= '    <image:image><image:loc>'.$this->escape($image).'</image:loc></image:image>'."\n";
                 }
 
                 $xml .= "  </url>\n";
@@ -122,7 +127,7 @@ class SitemapBuilder
     }
 
     /**
-     * @return list<array{loc: string, lastmod: string|null, alternates: array<string, string>, type: string, id: int|null, route_key: string|null}>
+     * @return list<array{loc: string, lastmod: string|null, alternates: array<string, string>, images: list<string>, type: string, id: int|null, route_key: string|null}>
      */
     private function entries(string $name, string $locale): array
     {
@@ -130,7 +135,7 @@ class SitemapBuilder
     }
 
     /**
-     * @return list<array{loc: string, lastmod: string|null, alternates: array<string, string>, type: string, id: int|null, route_key: string|null}>
+     * @return list<array{loc: string, lastmod: string|null, alternates: array<string, string>, images: list<string>, type: string, id: int|null, route_key: string|null}>
      */
     private function staticEntries(string $locale): array
     {
@@ -144,7 +149,7 @@ class SitemapBuilder
         $entries = [];
 
         foreach (array_keys($this->targets->staticRoutes()) as $routeName) {
-            if ($excluded->has($routeName.':'.$locale)) {
+            if ($excluded->has($routeName.':'.$locale) || $this->isEmptyListing($routeName)) {
                 continue;
             }
 
@@ -160,6 +165,7 @@ class SitemapBuilder
                 'loc' => route($routeName, ['locale' => $locale]),
                 'lastmod' => null,
                 'alternates' => $this->withDefault($alternates),
+                'images' => [],
                 'type' => 'route',
                 'id' => null,
                 'route_key' => $routeName,
@@ -170,13 +176,23 @@ class SitemapBuilder
     }
 
     /**
-     * @return list<array{loc: string, lastmod: string|null, alternates: array<string, string>, type: string, id: int|null, route_key: string|null}>
+     * The testimonials page shows only a "coming soon" note until a consented testimonial is published, so it stays
+     * out of the sitemap (and is noindex) while empty.
+     */
+    private function isEmptyListing(string $routeName): bool
+    {
+        return $routeName === 'testimonials.index' && Testimonial::query()->publiclyVisible()->doesntExist();
+    }
+
+    /**
+     * @return list<array{loc: string, lastmod: string|null, alternates: array<string, string>, images: list<string>, type: string, id: int|null, route_key: string|null}>
      */
     private function contentEntries(string $type, string $locale): array
     {
+        $hasCover = method_exists($this->targets->model($type), 'cover');
         $records = $this->targets->publicQuery($type)
             ->whereHas('translations', fn ($query) => $query->where('locale', $locale))
-            ->with('translations')
+            ->with($hasCover ? ['translations', 'cover.variants', 'localeMedia.variants'] : ['translations'])
             ->orderBy('id')
             ->get();
 
@@ -211,6 +227,7 @@ class SitemapBuilder
             $entries[] = [
                 'loc' => $alternates[$locale],
                 'lastmod' => ($record->updated_at ?? $record->published_at)?->toAtomString(),
+                'images' => $hasCover ? $this->coverUrls($record, $locale) : [],
                 'alternates' => $this->withDefault($alternates),
                 'type' => $type,
                 'id' => $record->getKey(),
@@ -219,6 +236,20 @@ class SitemapBuilder
         }
 
         return $entries;
+    }
+
+    /**
+     * The cover shown on the page for this locale (its own cover, else the default one) as an absolute URL to the
+     * largest WebP variant: image sitemaps are read by crawlers of every age, so they get the widely supported format.
+     *
+     * @return list<string>
+     */
+    private function coverUrls(Model $record, string $locale): array
+    {
+        $own = $record->localeMedia->filter(fn ($media): bool => $media->pivot->collection === 'cover' && $media->pivot->locale === $locale);
+        $variant = ($own->first() ?? $record->cover->first())?->largestVariant('webp');
+
+        return $variant ? [url($variant->url())] : [];
     }
 
     /**

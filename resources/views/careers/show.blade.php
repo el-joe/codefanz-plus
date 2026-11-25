@@ -55,7 +55,7 @@
     <x-site.section tone="surface" inner="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-16">
         <div class="flex min-w-0 flex-col gap-10">
             @if (trim($body) !== '')
-                <div class="{{ $prose }}">{!! $body !!}</div>
+                <div class="{{ $prose }}">{!! app(\App\Services\BodyImages::class)->responsive($body) !!}</div>
             @endif
             @foreach (['responsibilities' => __('What you will do'), 'requirements' => __('What we are looking for')] as $list => $heading)
                 @if ($translation->{$list})

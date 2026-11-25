@@ -3532,5 +3532,13 @@
     "Start from a working core instead of a blank page.": "ابدأ من نواة تعمل بدلًا من صفحة بيضاء.",
     "Maintained by the team that builds it.": "يصونه الفريق الذي يبنيه.",
     "Software we build and run": "برمجيات نبنيها ونشغّلها",
-    "SaaS products built by CodeFanz on the same foundations as our client work.": "منتجات SaaS تبنيها CodeFanz على الأسس نفسها التي نبني بها مشاريع عملائنا."
+    "SaaS products built by CodeFanz on the same foundations as our client work.": "منتجات SaaS تبنيها CodeFanz على الأسس نفسها التي نبني بها مشاريع عملائنا.",
+    ":title – Page :number": ":title – الصفحة :number",
+    "Page :number: :description": "الصفحة :number: :description",
+    "Careers at CodeFanz: open roles and how we work": "الوظائف في CodeFanz: الفرص المتاحة وطريقة عملنا",
+    "Contact CodeFanz about your software project": "تواصل مع CodeFanz بخصوص مشروعك البرمجي",
+    "Request a quote for your software project": "اطلب عرض سعر لمشروعك البرمجي",
+    "Answers about pricing, timelines, payments, code ownership and support for web, mobile and SaaS projects built with CodeFanz.": "إجابات عن الأسعار والمدد الزمنية والمدفوعات وملكية الكود والدعم لمشاريع الويب والجوال وSaaS التي تنفذها CodeFanz.",
+    "Blog: engineering, design and AI guides": "المدونة: أدلة الهندسة والتصميم والذكاء الاصطناعي",
+    "Practical engineering, design, SEO and AI guides from the CodeFanz team, drawn from real web, mobile and SaaS projects.": "أدلة عملية في الهندسة والتصميم وتحسين محركات البحث والذكاء الاصطناعي من فريق CodeFanz، مستخلصة من مشاريع ويب وجوال وSaaS حقيقية."
 }

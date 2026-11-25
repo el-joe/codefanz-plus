@@ -26,7 +26,7 @@
 
         <article @class(['flex min-w-0 flex-col gap-8', 'lg:col-start-2' => $toc === []])>
             <div class="flex flex-col gap-4 type-body-md text-cine-text-soft lg:type-body-lg [&_a]:text-fg-brand [&_a]:underline [&_h2]:mt-6 [&_h2]:scroll-mt-24 [&_h2]:type-h4 [&_h2]:text-fg [&_h2:first-child]:mt-0 [&_h3]:mt-2 [&_h3]:type-h5 [&_h3]:text-fg [&_ol]:list-decimal [&_ol]:ps-6 [&_strong]:text-fg [&_ul]:list-disc [&_ul]:ps-6">
-                {!! $body !!}
+                {!! app(\App\Services\BodyImages::class)->responsive($body) !!}
             </div>
             @if ($email)
                 <p class="flex items-center gap-3 rounded-cine-media border border-cine-indigo-300/45 bg-cine-indigo/10 px-5 py-4 type-label-md text-cine-indigo-300">

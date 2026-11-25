@@ -63,6 +63,10 @@ class BuildSiteImagesCommand extends Command
         $size = $this->writeGrain($root.'/'.SiteImages::GRAIN_IMAGE);
         $rows[] = [basename(SiteImages::GRAIN_IMAGE), number_format($size / 1024, 1).' KB'];
 
+        $grain = (string) $manager->decode(File::get($root.'/'.SiteImages::GRAIN_IMAGE))->encode(new AvifEncoder(quality: $quality['avif'], strip: true));
+        File::put($root.'/'.SiteImages::GRAIN_AVIF, $grain);
+        $rows[] = [basename(SiteImages::GRAIN_AVIF), number_format(strlen($grain) / 1024, 1).' KB'];
+
         $this->table(['File', 'Size'], $rows);
         $this->info(count($rows).' files written under '.$root.'.');
 

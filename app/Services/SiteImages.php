@@ -47,6 +47,9 @@ class SiteImages
     /** 128×128 monochrome noise tile for the film-grain overlay (docs/DESIGN_CINEMATIC_SCREENS.md §3.7). */
     public const GRAIN_IMAGE = 'images/cinematic/grain-128.png';
 
+    /** AVIF copy of the grain tile, served first through CSS image-set() (the PNG is the fallback). */
+    public const GRAIN_AVIF = 'images/cinematic/grain-128.avif';
+
     /** `sizes` of the desktop home hero still: rendered at 123.5% of the viewport (offset composition, §4.2). */
     public const HERO_SIZES = '124vw';
 
@@ -289,7 +292,7 @@ class SiteImages
      */
     public static function expectedFiles(): array
     {
-        $files = [self::OG_IMAGE, self::GRAIN_IMAGE];
+        $files = [self::OG_IMAGE, self::GRAIN_IMAGE, self::GRAIN_AVIF];
 
         foreach (array_keys(self::definitions()) as $name) {
             foreach (self::widths($name) as $width) {

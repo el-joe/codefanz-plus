@@ -30,7 +30,7 @@
 @endphp
 
 <x-layouts.public
-    :title="__('Request a Quote')"
+    :title="__('Request a quote for your software project')"
     :description="__('Tell us about your project in four short steps. We reply within one business day with next steps.')"
     :alternates="$languages->keys()->mapWithKeys(fn ($code) => [$code => route('quote', ['locale' => $code])])->all()">
     <x-site.page-hero :eyebrow="__('Start your project')" :title="__('Tell us what you want to build')"

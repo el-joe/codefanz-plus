@@ -47,7 +47,7 @@
 
             @if (trim($body) !== '')
                 <div class="flex flex-col gap-4 type-body-lg text-cine-text-soft [&_a]:text-fg-brand [&_a]:underline [&_h2]:mt-4 [&_h2]:type-h3 [&_h2]:text-fg [&_h3]:type-h4 [&_h3]:text-fg [&_ol]:list-decimal [&_ol]:ps-6 [&_strong]:text-fg [&_ul]:list-disc [&_ul]:ps-6">
-                    {!! $body !!}
+                    {!! app(\App\Services\BodyImages::class)->responsive($body) !!}
                 </div>
             @endif
 

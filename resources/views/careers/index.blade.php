@@ -1,7 +1,7 @@
 @php($email = app(\App\Services\Settings::class)->get('contact', 'email') ?: 'hello@codefanz.com')
 
 <x-layouts.public
-    :title="__('Careers at CodeFanz')"
+    :title="__('Careers at CodeFanz: open roles and how we work')"
     :description="__('Join a team of engineers and designers who care about craft, clarity and continuous learning.')"
     :alternates="\App\Models\Language::active()->keys()->mapWithKeys(fn ($code) => [$code => route('careers.index', ['locale' => $code])])->all()">
     <x-site.page-hero :eyebrow="__('Careers')" :title="__('Build products people rely on')"

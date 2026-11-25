@@ -1,5 +1,6 @@
 <x-layouts.public
     :title="__('What our clients say')"
+    :robots="$testimonials->isEmpty() ? 'noindex, follow' : null"
     :description="__('Published with each client’s permission. Read the full case studies in our portfolio.')"
     :alternates="\App\Models\Language::active()->keys()->mapWithKeys(fn ($code) => [$code => route('testimonials.index', ['locale' => $code])])->all()">
     <x-site.page-hero :eyebrow="__('Client stories')" :title="__('What our clients say')"

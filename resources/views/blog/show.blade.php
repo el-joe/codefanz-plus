@@ -33,8 +33,11 @@
         'articleSection' => $categoryTranslation?->name,
         'keywords' => $post->tags->map(fn ($tag) => $tag->exactTranslation($locale)?->name)->filter()->implode(', ') ?: null,
         'image' => $ogImage ? [url($ogImage->url())] : null,
-        'author' => array_filter(['@type' => 'Person', 'name' => $author?->authorName() ?? 'CodeFanz', 'jobTitle' => $authorTitle]),
-        'publisher' => ['@type' => 'Organization', 'name' => 'CodeFanz', 'url' => route('home')],
+        // The shared "CodeFanz Team" byline (or no author) is the organization itself; a named staff author is a Person.
+        'author' => $author && ! $author->isTeamAuthor()
+            ? array_filter(['@type' => 'Person', 'name' => $author->authorName(), 'jobTitle' => $authorTitle])
+            : ['@type' => 'Organization', 'name' => $author?->authorName() ?? 'CodeFanz', 'url' => route('home')],
+        'publisher' => ['@type' => 'Organization', '@id' => route('home').'#organization', 'name' => 'CodeFanz', 'url' => route('home')],
     ], fn ($value) => $value !== null && $value !== '');
     $breadcrumbSchema = [
         '@context' => 'https://schema.org',
@@ -182,7 +185,7 @@
                     <p class="type-lead text-fg">{{ $translation->excerpt }}</p>
                 @endif
 
-                <div class="prose-article" data-article-body>{!! $translation->body !!}</div>
+                <div class="prose-article" data-article-body>{!! app(\App\Services\BodyImages::class)->responsive($translation->body) !!}</div>
 
                 @if ($post->tags->isNotEmpty())
                     <ul class="flex flex-wrap gap-2" aria-label="{{ __('Tags') }}">

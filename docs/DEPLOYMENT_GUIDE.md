@@ -75,6 +75,9 @@ make `www` canonical), `{{APP_PATH}}` (e.g. `/var/www/codefanz`), `{{APP_USER}}`
    Sign in: two-factor setup is enforced before the admin area opens.
 9. **Admin → Settings**: General/Contact (both languages), SEO → *Search engine indexing* = **Allow**, mail sender,
    integrations (see QA_CHECKLIST §5). Then `php artisan app:check-production` must pass (§9.2).
+10. **Search engines**: if media was imported from another environment, run `php artisan media:share-cards` once (JPEG
+    Open Graph cards; new uploads get them automatically), then follow docs/SEO_PLAN.md §3 (Search Console, Bing,
+    GA4, Business Profile).
 
 ## 3. Environment
 
@@ -153,7 +156,8 @@ do that on the server.
 - Security headers (CSP with per-request nonce, `X-Frame-Options`, `nosniff`, `Referrer-Policy`,
   `Permissions-Policy`, COOP) come from the app's `SecurityHeaders` middleware — do not add a second CSP in Nginx.
 - Caching: `/build/` (content-hashed Vite output) `max-age=31536000, immutable`; `/storage/media/` (uuid-named AVIF/WebP
-  variants) 30 days. Gzip level 5 for text types; brotli block ready for `ngx_brotli`. WOFF2/AVIF/WebP are never
+  variants, never reused) one year, immutable; `/images/` (site stills) 30 days + revalidation; AVIF MIME type added for
+  older `mime.types` (docs/SEO_PLAN.md §1.4). Gzip level 5 for text types; brotli block ready for `ngx_brotli`. WOFF2/AVIF/WebP are never
   recompressed.
 - `client_max_body_size 64m` = Request a Quote's 5 attachments × 10 MB + fields (PHP: `upload_max_filesize 12M`,
   `post_max_size 64M`).
