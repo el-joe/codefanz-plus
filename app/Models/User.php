@@ -39,6 +39,7 @@ class User extends Authenticatable implements HasLocalePreference
             'last_login_at' => 'datetime',
             'is_active' => 'boolean',
             'password' => 'hashed',
+            'author_name' => 'array',
             'author_title' => 'array',
             'author_bio' => 'array',
         ];
@@ -129,6 +130,28 @@ class User extends Authenticatable implements HasLocalePreference
     public function initials(): string
     {
         return collect(explode(' ', trim($this->name)))
+            ->filter()
+            ->take(2)
+            ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
+    }
+
+    /**
+     * Public byline name on blog articles (current locale, then English, then the account name).
+     */
+    public function authorName(?string $locale = null): string
+    {
+        $names = $this->author_name ?? [];
+
+        return ($names[$locale ?? app()->getLocale()] ?? null) ?: (($names['en'] ?? null) ?: $this->name);
+    }
+
+    /**
+     * Initials of the public byline name, for the author avatar.
+     */
+    public function authorInitials(?string $locale = null): string
+    {
+        return collect(explode(' ', trim($this->authorName($locale))))
             ->filter()
             ->take(2)
             ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))

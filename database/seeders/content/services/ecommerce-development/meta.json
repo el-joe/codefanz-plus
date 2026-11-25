@@ -1,0 +1,114 @@
+{
+    "ar_slug": "تطوير-المتاجر-الإلكترونية",
+    "tier": "core",
+    "icon": "cart",
+    "featured": true,
+    "technologies": [
+        "laravel",
+        "php",
+        "mysql",
+        "tailwindcss",
+        "javascript",
+        "flutter"
+    ],
+    "cover_alt": {
+        "en": "Glowing objects in glass display cases under spotlights in a dark gallery.",
+        "ar": "قطع متوهجة داخل صناديق عرض زجاجية تحت أضواء مسلطة في معرض مظلم."
+    },
+    "en": {
+        "title": "E-commerce Development",
+        "summary": "Online stores and multi-vendor marketplaces with bilingual storefronts, local payment gateways, inventory and the operations tools behind every order.",
+        "seo_title": "E-commerce and marketplace development | CodeFanz",
+        "seo_description": "CodeFanz builds custom online stores and multi-vendor marketplaces in Arabic and English, with local payment gateways, inventory and fulfilment tools."
+    },
+    "ar": {
+        "title": "تطوير المتاجر الإلكترونية",
+        "summary": "متاجر إلكترونية وأسواق متعددة البائعين بواجهات ثنائية اللغة وبوابات دفع محلية وإدارة للمخزون، مع أدوات التشغيل التي تقف خلف كل طلب.",
+        "seo_title": "تطوير المتاجر الإلكترونية والأسواق متعددة البائعين | CodeFanz",
+        "seo_description": "تبني CodeFanz متاجر إلكترونية وأسواقًا متعددة البائعين مخصّصة بالعربية والإنجليزية، مع بوابات دفع محلية وأدوات للمخزون والتنفيذ."
+    },
+    "deliverables": [
+        {
+            "en": {
+                "title": "Bilingual storefront",
+                "description": "Catalogue, search, product pages, cart and checkout in Arabic and English."
+            },
+            "ar": {
+                "title": "واجهة متجر ثنائية اللغة",
+                "description": "الكتالوج والبحث وصفحات المنتجات والسلة وإتمام الشراء بالعربية والإنجليزية."
+            }
+        },
+        {
+            "en": {
+                "title": "Payment gateway integration",
+                "description": "Local and international gateways with verified webhooks."
+            },
+            "ar": {
+                "title": "ربط بوابات الدفع",
+                "description": "بوابات محلية ودولية مع تحقق من إشعارات الدفع."
+            }
+        },
+        {
+            "en": {
+                "title": "Orders and inventory",
+                "description": "Stock, fulfilment, returns, refunds and invoices."
+            },
+            "ar": {
+                "title": "الطلبات والمخزون",
+                "description": "المخزون والتنفيذ والمرتجعات والاسترداد والفواتير."
+            }
+        },
+        {
+            "en": {
+                "title": "Vendor and affiliate panels",
+                "description": "For marketplaces and partner programmes."
+            },
+            "ar": {
+                "title": "لوحات للبائعين والمسوّقين",
+                "description": "للأسواق متعددة البائعين وبرامج الشركاء."
+            }
+        },
+        {
+            "en": {
+                "title": "Promotions and SEO",
+                "description": "Coupons, bundles, structured data and sitemaps."
+            },
+            "ar": {
+                "title": "العروض والسيو",
+                "description": "كوبونات وباقات وبيانات منظّمة وخرائط موقع."
+            }
+        }
+    ],
+    "faqs": [
+        {
+            "en": {
+                "question": "Should I use a ready-made platform instead?",
+                "answer": "If a hosted store builder covers your products and operations, it is often the cheaper start. Custom development pays off when your rules, vendors or integrations do not fit one."
+            },
+            "ar": {
+                "question": "هل الأفضل أن أستخدم منصة جاهزة؟",
+                "answer": "إن كانت منصة المتاجر الجاهزة تغطي منتجاتك وطريقة تشغيلك فهي غالبًا البداية الأقل تكلفة. ويصبح التطوير المخصّص مجديًا عندما لا تناسبها قواعدك أو بائعوك أو تكاملاتك."
+            }
+        },
+        {
+            "en": {
+                "question": "Which payment methods can you integrate?",
+                "answer": "We have worked with Stripe, PayPal, Paymob and Fawry, as well as cash on delivery. We help you choose based on your markets."
+            },
+            "ar": {
+                "question": "ما وسائل الدفع التي يمكنكم ربطها؟",
+                "answer": "عملنا مع Stripe وPayPal وPaymob وFawry، إضافةً إلى الدفع عند الاستلام، ونساعدك في الاختيار حسب أسواقك."
+            }
+        },
+        {
+            "en": {
+                "question": "Can you add a mobile app later?",
+                "answer": "Yes. When the store exposes an API, a Flutter app can be added without rebuilding the backend."
+            },
+            "ar": {
+                "question": "هل يمكن إضافة تطبيق جوال لاحقًا؟",
+                "answer": "نعم. عندما يوفّر المتجر واجهة API يمكن إضافة تطبيق Flutter دون إعادة بناء الخادم."
+            }
+        }
+    ]
+}

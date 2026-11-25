@@ -1,0 +1,112 @@
+{
+    "ar_slug": "تطوير-تطبيقات-الجوال",
+    "tier": "core",
+    "icon": "smartphone",
+    "featured": true,
+    "technologies": [
+        "flutter",
+        "laravel",
+        "php",
+        "mysql"
+    ],
+    "cover_alt": {
+        "en": "A slim glass slab with a teal edge stands on a pedestal, small orbs of light circling it.",
+        "ar": "لوح زجاجي نحيف بحافة فيروزية على منصة صغيرة تدور حوله كرات ضوء صغيرة."
+    },
+    "en": {
+        "title": "Mobile App Development",
+        "summary": "Cross-platform iOS and Android apps built with Flutter, backed by a Laravel API, with Arabic and English interfaces and a clean path to the app stores.",
+        "seo_title": "Flutter mobile app development | CodeFanz",
+        "seo_description": "CodeFanz builds Flutter apps for iOS and Android with a Laravel backend, right-to-left Arabic support and help with store release."
+    },
+    "ar": {
+        "title": "تطوير تطبيقات الجوال",
+        "summary": "تطبيقات لنظامي iOS وAndroid مبنية بـ Flutter وتعمل مع واجهة API بـ Laravel، بواجهات عربية وإنجليزية ومسار واضح للنشر على المتاجر.",
+        "seo_title": "تطوير تطبيقات الجوال بـ Flutter | CodeFanz",
+        "seo_description": "تبني CodeFanz تطبيقات Flutter لنظامي iOS وAndroid مع خادم Laravel ودعم العربية من اليمين لليسار والمساعدة في النشر على المتاجر."
+    },
+    "deliverables": [
+        {
+            "en": {
+                "title": "iOS and Android app",
+                "description": "One Flutter codebase for both platforms."
+            },
+            "ar": {
+                "title": "تطبيق iOS وAndroid",
+                "description": "كود Flutter واحد للنظامين."
+            }
+        },
+        {
+            "en": {
+                "title": "Laravel API",
+                "description": "Documented endpoints, authentication and push notifications."
+            },
+            "ar": {
+                "title": "واجهة API بـ Laravel",
+                "description": "نقاط اتصال موثّقة وتسجيل دخول وإشعارات فورية."
+            }
+        },
+        {
+            "en": {
+                "title": "Arabic and English UI",
+                "description": "Right-to-left layouts and Arabic typography done properly."
+            },
+            "ar": {
+                "title": "واجهة عربية وإنجليزية",
+                "description": "تخطيط من اليمين لليسار وخطوط عربية منفّذة بإتقان."
+            }
+        },
+        {
+            "en": {
+                "title": "Admin dashboard",
+                "description": "Manage users, content and orders from the web."
+            },
+            "ar": {
+                "title": "لوحة تحكم إدارية",
+                "description": "إدارة المستخدمين والمحتوى والطلبات من الويب."
+            }
+        },
+        {
+            "en": {
+                "title": "Store release support",
+                "description": "Listings, privacy details and review submission."
+            },
+            "ar": {
+                "title": "دعم النشر على المتاجر",
+                "description": "صفحات المتجر وبيانات الخصوصية وتقديم التطبيق للمراجعة."
+            }
+        }
+    ],
+    "faqs": [
+        {
+            "en": {
+                "question": "Flutter or native?",
+                "answer": "For most business apps Flutter gives one codebase and consistent behaviour on both platforms. If your app needs something only native code does well, we will say so during discovery."
+            },
+            "ar": {
+                "question": "Flutter أم التطوير الأصلي؟",
+                "answer": "في معظم تطبيقات الأعمال يوفّر Flutter كودًا واحدًا وسلوكًا متسقًا على النظامين. وإن احتاج تطبيقك إلى ما لا يُنفَّذ جيدًا إلا بالكود الأصلي فسنخبرك بذلك في مرحلة الاستكشاف."
+            }
+        },
+        {
+            "en": {
+                "question": "Who publishes the app?",
+                "answer": "The app is published under your own developer accounts, so it stays yours. We prepare the builds and guide the submission."
+            },
+            "ar": {
+                "question": "من ينشر التطبيق؟",
+                "answer": "يُنشر التطبيق على حسابات المطوّر الخاصة بك حتى يبقى ملكك، ونحن نجهّز النسخ ونرشدك في خطوات التقديم."
+            }
+        },
+        {
+            "en": {
+                "question": "Can the app share my website’s backend?",
+                "answer": "Yes. When the website is built on Laravel, the app usually uses the same database and business rules through an API."
+            },
+            "ar": {
+                "question": "هل يمكن أن يشترك التطبيق مع خادم موقعي؟",
+                "answer": "نعم. عندما يكون الموقع مبنيًا على Laravel يستخدم التطبيق عادةً قاعدة البيانات وقواعد العمل نفسها عبر واجهة API."
+            }
+        }
+    ]
+}

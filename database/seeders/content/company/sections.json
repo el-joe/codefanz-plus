@@ -1,0 +1,341 @@
+{
+    "home": {
+        "hero": {
+            "en": {
+                "subheading": "We design, build and support web platforms, mobile apps, SaaS products and AI features, in Arabic and English, for businesses that need software to work the way they do.",
+                "points": [
+                    "Arabic and English, designed together",
+                    "You own the code",
+                    "Free preliminary estimate"
+                ]
+            },
+            "ar": {
+                "subheading": "نصمّم ونبني وندعم منصات الويب وتطبيقات الجوال ومنتجات SaaS وميزات الذكاء الاصطناعي، بالعربية والإنجليزية، للشركات التي تحتاج إلى برمجيات تعمل بطريقتها.",
+                "points": [
+                    "العربية والإنجليزية مصمّمتان معًا",
+                    "الكود ملكك",
+                    "تقدير مبدئي مجاني"
+                ]
+            }
+        },
+        "featured_projects": {
+            "en": {
+                "heading": "Platforms we have built",
+                "subheading": "Case studies with what was delivered and the stack behind it. Client names stay confidential."
+            },
+            "ar": {
+                "heading": "منصات بنيناها",
+                "subheading": "دراسات حالة توضح ما تم تسليمه والتقنيات المستخدمة. نحافظ على سرية أسماء العملاء."
+            }
+        },
+        "products": {
+            "en": {
+                "eyebrow": "Our products",
+                "heading": "Software we build for ourselves",
+                "subheading": "Alongside client work, we build and run our own SaaS products.",
+                "cta_label": "See our products"
+            },
+            "ar": {
+                "eyebrow": "منتجاتنا",
+                "heading": "برمجيات نبنيها لأنفسنا",
+                "subheading": "إلى جانب مشاريع العملاء، نبني منتجات SaaS خاصة بنا ونشغّلها.",
+                "cta_label": "تعرّف على منتجاتنا"
+            }
+        },
+        "industries": {
+            "en": {
+                "heading": "Industries we have built for",
+                "subheading": "Sectors where we have shipped real platforms, from retail to HR and travel."
+            },
+            "ar": {
+                "heading": "قطاعات عملنا فيها",
+                "subheading": "قطاعات سلّمنا فيها منصات حقيقية، من التجزئة إلى الموارد البشرية والسياحة."
+            }
+        },
+        "process": {
+            "en": {
+                "items": [
+                    {
+                        "title": "Discover",
+                        "text": "We learn your goals, users and constraints, and agree a written scope and a preliminary estimate."
+                    },
+                    {
+                        "title": "Design",
+                        "text": "Key flows and screens in Arabic and English, reviewed with you before heavy development."
+                    },
+                    {
+                        "title": "Build",
+                        "text": "Working increments on a staging site you can try, with regular demos and progress in your client portal."
+                    },
+                    {
+                        "title": "Test",
+                        "text": "Automated tests, security checks and performance work before anything goes live."
+                    },
+                    {
+                        "title": "Launch & support",
+                        "text": "Deployment, monitoring, documentation and handover, then maintenance if you want it."
+                    }
+                ]
+            },
+            "ar": {
+                "items": [
+                    {
+                        "title": "الاستكشاف",
+                        "text": "نتعرّف على أهدافك ومستخدميك وقيودك، ونتفق على نطاق مكتوب وتقدير مبدئي."
+                    },
+                    {
+                        "title": "التصميم",
+                        "text": "المسارات والشاشات الأساسية بالعربية والإنجليزية، نراجعها معك قبل التطوير المكثّف."
+                    },
+                    {
+                        "title": "التطوير",
+                        "text": "مراحل تعمل على بيئة تجريبية يمكنك تجربتها، مع عروض منتظمة ومتابعة التقدم في بوابة العميل."
+                    },
+                    {
+                        "title": "الاختبار",
+                        "text": "اختبارات آلية وفحوص أمان وتحسين للأداء قبل أي إطلاق."
+                    },
+                    {
+                        "title": "الإطلاق والدعم",
+                        "text": "النشر والمراقبة والتوثيق والتسليم، ثم الصيانة إن رغبت."
+                    }
+                ]
+            }
+        },
+        "why_us": {
+            "en": {
+                "items": [
+                    {
+                        "title": "Bilingual by design",
+                        "text": "Arabic and English are designed and tested together, with real right-to-left layouts."
+                    },
+                    {
+                        "title": "You own everything",
+                        "text": "Code, designs and documentation are yours, in a repository you can access from day one."
+                    },
+                    {
+                        "title": "Security by default",
+                        "text": "Authorization, validation and safe handling of payments and personal data are part of every build."
+                    },
+                    {
+                        "title": "Built to be maintained",
+                        "text": "Tested, documented code on mainstream tools, so any competent team can continue it."
+                    }
+                ],
+                "points": [
+                    "A written scope before we start",
+                    "Regular demos on a staging site",
+                    "Clear handover at the end"
+                ]
+            },
+            "ar": {
+                "items": [
+                    {
+                        "title": "ثنائي اللغة منذ التصميم",
+                        "text": "نصمّم العربية والإنجليزية ونختبرهما معًا، بتخطيط حقيقي من اليمين لليسار."
+                    },
+                    {
+                        "title": "كل شيء ملكك",
+                        "text": "الكود والتصاميم والتوثيق ملكك، في مستودع يمكنك الوصول إليه من اليوم الأول."
+                    },
+                    {
+                        "title": "الأمان افتراضيًا",
+                        "text": "الصلاحيات والتحقق من المدخلات والتعامل الآمن مع المدفوعات والبيانات الشخصية جزء من كل مشروع."
+                    },
+                    {
+                        "title": "مبني ليُصان",
+                        "text": "كود مختبر وموثّق بأدوات شائعة، فيستطيع أي فريق كفء مواصلة العمل عليه."
+                    }
+                ],
+                "points": [
+                    "نطاق مكتوب قبل أن نبدأ",
+                    "عروض منتظمة على بيئة تجريبية",
+                    "تسليم واضح في النهاية"
+                ]
+            }
+        },
+        "cta": {
+            "en": {
+                "subheading": "Tell us what you are planning. We will come back with questions, a suggested approach and a free preliminary estimate."
+            },
+            "ar": {
+                "subheading": "أخبرنا بما تخطط له، وسنعود إليك بأسئلة ونهج مقترح وتقدير مبدئي مجاني."
+            }
+        }
+    },
+    "about": {
+        "about_intro": {
+            "en": {
+                "subheading": "CodeFanz is a software development company. We design, build and support web platforms, mobile apps, SaaS products and AI features, in Arabic and English."
+            },
+            "ar": {
+                "eyebrow": "عن CodeFanz",
+                "subheading": "CodeFanz شركة لتطوير البرمجيات. نصمّم ونبني وندعم منصات الويب وتطبيقات الجوال ومنتجات SaaS وميزات الذكاء الاصطناعي، بالعربية والإنجليزية."
+            }
+        },
+        "about_story": {
+            "en": {
+                "heading": "What we do and how",
+                "subheading": "Our work spans online stores and marketplaces, cloud ERP and HR systems, booking and delivery platforms, and SaaS products of our own. Most of it is built on Laravel and Flutter, and almost all of it serves people who switch between Arabic and English every day. That is why we treat both languages as first-class, keep our code tested and documented, and hand clients everything they need to own what we build."
+            },
+            "ar": {
+                "heading": "ما نفعله وكيف",
+                "subheading": "تشمل أعمالنا متاجر إلكترونية وأسواقًا متعددة البائعين، وأنظمة ERP وموارد بشرية سحابية، ومنصات للحجز والتوصيل، ومنتجات SaaS خاصة بنا. معظمها مبني على Laravel وFlutter، وكلها تقريبًا تخدم أشخاصًا يتنقلون بين العربية والإنجليزية كل يوم. لهذا نعامل اللغتين بالقدر نفسه من الاهتمام، ونُبقي الكود مختبرًا وموثّقًا، ونسلّم عملاءنا كل ما يحتاجون إليه لامتلاك ما نبنيه."
+            }
+        },
+        "about_mission": {
+            "en": {
+                "heading": "Build reliable, secure software that works naturally in Arabic and English, and that our clients fully own."
+            },
+            "ar": {
+                "heading": "أن نبني برمجيات موثوقة وآمنة تعمل بطبيعية بالعربية والإنجليزية، ويملكها عملاؤنا بالكامل."
+            }
+        },
+        "about_values": {
+            "en": {
+                "items": [
+                    {
+                        "title": "Honesty",
+                        "text": "Clear scope, realistic estimates and no claims we cannot back up."
+                    },
+                    {
+                        "title": "Craftsmanship",
+                        "text": "Tested, readable code and interfaces that respect both languages."
+                    },
+                    {
+                        "title": "Ownership",
+                        "text": "Clients own their code, data and accounts. We keep nothing hostage."
+                    },
+                    {
+                        "title": "Continuous learning",
+                        "text": "We study our own projects and share what we learn on our blog."
+                    }
+                ]
+            },
+            "ar": {
+                "items": [
+                    {
+                        "title": "الصدق",
+                        "text": "نطاق واضح وتقديرات واقعية ولا ادعاءات لا نستطيع إثباتها."
+                    },
+                    {
+                        "title": "الإتقان",
+                        "text": "كود مختبر وسهل القراءة، وواجهات تحترم اللغتين."
+                    },
+                    {
+                        "title": "الملكية",
+                        "text": "يملك العملاء الكود والبيانات والحسابات، ولا نحتجز شيئًا."
+                    },
+                    {
+                        "title": "التعلم المستمر",
+                        "text": "ندرس مشاريعنا ونشارك ما نتعلمه في مدونتنا."
+                    }
+                ]
+            }
+        },
+        "about_team": {
+            "en": {
+                "subheading": "Each project gets a team sized to its scope, drawn from these disciplines.",
+                "items": [
+                    {
+                        "title": "Product & UX design",
+                        "text": "Research, flows, prototypes and bilingual interfaces"
+                    },
+                    {
+                        "title": "Backend engineering",
+                        "text": "Laravel, APIs, data and integrations"
+                    },
+                    {
+                        "title": "Frontend & mobile",
+                        "text": "Web interfaces and Flutter apps for iOS and Android"
+                    },
+                    {
+                        "title": "QA & DevOps",
+                        "text": "Automated testing, deployments and monitoring"
+                    },
+                    {
+                        "title": "AI engineering",
+                        "text": "AI features, evaluation and human review"
+                    },
+                    {
+                        "title": "Project management",
+                        "text": "Scope, planning, demos and reporting"
+                    }
+                ]
+            },
+            "ar": {
+                "subheading": "يحصل كل مشروع على فريق يناسب نطاقه، من هذه التخصصات.",
+                "items": [
+                    {
+                        "title": "تصميم المنتج وتجربة المستخدم",
+                        "text": "بحث ومسارات ونماذج أولية وواجهات ثنائية اللغة"
+                    },
+                    {
+                        "title": "هندسة الخوادم",
+                        "text": "Laravel وواجهات API والبيانات والتكاملات"
+                    },
+                    {
+                        "title": "الواجهات والجوال",
+                        "text": "واجهات الويب وتطبيقات Flutter لنظامي iOS وAndroid"
+                    },
+                    {
+                        "title": "الجودة وDevOps",
+                        "text": "اختبارات آلية ونشر ومراقبة"
+                    },
+                    {
+                        "title": "هندسة الذكاء الاصطناعي",
+                        "text": "ميزات الذكاء الاصطناعي وتقييمها والمراجعة البشرية"
+                    },
+                    {
+                        "title": "إدارة المشاريع",
+                        "text": "النطاق والتخطيط والعروض والتقارير"
+                    }
+                ]
+            }
+        }
+    },
+    "careers": {
+        "careers_perks": {
+            "en": {
+                "items": [
+                    {
+                        "title": "Real products",
+                        "text": "Work on platforms that real businesses and customers use every day."
+                    },
+                    {
+                        "title": "Two languages, one craft",
+                        "text": "Learn to build interfaces that feel native in Arabic and English."
+                    },
+                    {
+                        "title": "A modern stack",
+                        "text": "Laravel, Flutter, Tailwind CSS and MySQL, with tests and code review."
+                    },
+                    {
+                        "title": "Shared knowledge",
+                        "text": "We write down what we learn, in our docs and on our blog."
+                    }
+                ]
+            },
+            "ar": {
+                "items": [
+                    {
+                        "title": "منتجات حقيقية",
+                        "text": "اعمل على منصات تستخدمها شركات وعملاء حقيقيون كل يوم."
+                    },
+                    {
+                        "title": "لغتان وحِرفة واحدة",
+                        "text": "تعلّم بناء واجهات تبدو طبيعية بالعربية والإنجليزية."
+                    },
+                    {
+                        "title": "تقنيات حديثة",
+                        "text": "Laravel وFlutter وTailwind CSS وMySQL، مع الاختبارات ومراجعة الكود."
+                    },
+                    {
+                        "title": "معرفة مشتركة",
+                        "text": "نوثّق ما نتعلمه في وثائقنا وعلى مدونتنا."
+                    }
+                ]
+            }
+        }
+    }
+}
