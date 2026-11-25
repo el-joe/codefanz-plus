@@ -7,11 +7,12 @@ use App\Models\Post;
 use App\Models\PostCategory;
 use App\Services\SiteImages;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
 
 /*
-| Static site images (docs/DESIGN_V2.md, docs/DESIGN_CINEMATIC_SCREENS.md): committed AVIF/WebP variants (plus v2 JPEG
-| fallbacks), the public layout opts into the dark cinematic scope, `-rtl` stills replace their originals in Arabic and
-| items without uploads fall back to the cinematic still for their category.
+| Static site images (docs/DESIGN_CINEMATIC_SCREENS.md): committed AVIF/WebP variants, the public layout opts into the
+| dark cinematic scope, `-rtl` / `-ltr` stills replace their originals by direction and items without uploads fall back
+| to the cinematic still for their category.
 */
 
 test('every generated site image variant is committed under public/images', function () {
@@ -24,28 +25,30 @@ test('every generated site image variant is committed under public/images', func
     }
 });
 
-test('the cinematic set ships avif and webp only while og stays jpeg', function () {
-    $cinematic = array_filter(SiteImages::expectedFiles(), fn (string $file): bool => str_starts_with($file, 'images/cinematic/'));
-    $formats = collect($cinematic)->map(fn (string $file): string => pathinfo($file, PATHINFO_EXTENSION))->countBy()->all();
+test('the site images ship avif and webp only while og stays jpeg, and the v2 set is gone', function () {
+    $files = SiteImages::expectedFiles();
+    $formats = collect($files)->map(fn (string $file): string => pathinfo($file, PATHINFO_EXTENSION))->countBy()->all();
 
     expect($formats)->toBe(['jpg' => 1, 'png' => 1, 'avif' => $formats['avif'], 'webp' => $formats['avif']])
+        ->and(collect($files)->every(fn (string $file): bool => str_starts_with($file, 'images/cinematic/')))->toBeTrue()
         ->and(SiteImages::OG_IMAGE)->toEndWith('.jpg')
         ->and(SiteImages::fallback('hero-home'))->toBe(['width' => 1024, 'format' => 'webp'])
-        ->and(SiteImages::fallback('about-glass-stack'))->toBe(['width' => 960, 'format' => 'jpg']);
+        ->and(File::exists(public_path('images/v2')))->toBeFalse()
+        ->and(File::exists(resource_path('images/v2')))->toBeFalse();
 });
 
 test('the build command writes variants at their native aspect plus the og image and grain tile', function () {
     $output = storage_path('framework/testing/site-images-'.uniqid());
 
-    $this->artisan('site-images:build', ['--output' => $output, '--only' => 'hero-home-mobile,about-glass-stack'])->assertSuccessful();
+    $this->artisan('site-images:build', ['--output' => $output, '--only' => 'hero-home-mobile,project-realty'])->assertSuccessful();
 
     $mobile = getimagesize("{$output}/images/cinematic/hero-home-mobile-640.avif");
-    $v2 = getimagesize("{$output}/images/v2/about-glass-stack-960.jpg");
+    $realty = getimagesize("{$output}/images/cinematic/project-realty-1536.avif");
     $og = getimagesize($output.'/'.SiteImages::OG_IMAGE);
     $grain = getimagesize($output.'/'.SiteImages::GRAIN_IMAGE);
 
     expect([$mobile[0], $mobile[1]])->toBe([640, SiteImages::heightFor('hero-home-mobile', 640)])
-        ->and([$v2[0], $v2[1]])->toBe([960, 698])
+        ->and([$realty[0], $realty[1]])->toBe([1536, 960])
         ->and([$og[0], $og[1], $og['mime']])->toBe([1200, 630, 'image/jpeg'])
         ->and([$grain[0], $grain[1]])->toBe([128, 128])
         ->and(filesize($output.'/'.SiteImages::GRAIN_IMAGE))->toBeLessThan(6 * 1024)
@@ -59,8 +62,9 @@ test('variant widths never upscale and rtl pages swap in the mirrored stills', f
     expect(SiteImages::widths('hero-home'))->toBe([640, 1024, 1440, 2048])
         ->and(SiteImages::widths('hero-home-mobile'))->toBe([640, 864])
         ->and(SiteImages::widths('section-services'))->toBe([640, 1024, 1440, 1920])
-        ->and(SiteImages::widths('about-glass-stack'))->toBe([480, 640, 960, 1200])
         ->and(SiteImages::localized('hero-home', 'ar'))->toBe('hero-home-rtl')
+        ->and(SiteImages::localized('careers', 'en'))->toBe('careers-ltr')
+        ->and(SiteImages::localized('careers', 'ar'))->toBe('careers')
         ->and(SiteImages::localized('hero-home', 'en'))->toBe('hero-home')
         ->and(SiteImages::localized('band-cta', 'ar'))->toBe('band-cta')
         ->and(SiteImages::focal('section-services'))->toBe('70% 50%')
@@ -72,13 +76,15 @@ test('fallback covers follow the category, not the id', function () {
     $clinic = PortfolioProject::factory()->withTranslation('en', ['title' => 'Clinic app'])->create(['industry_id' => $health->id]);
     $shop = PortfolioProject::factory()->withTranslation('en', ['title' => 'Storefront'])->create(['type' => ProjectType::Ecommerce]);
     $fleet = PortfolioProject::factory()->withTranslation('en', ['title' => 'Delivery tracking app'])->create(['type' => ProjectType::Mobile]);
-    $other = PortfolioProject::factory()->withTranslation('en', ['title' => 'Realty listings'])->create(['type' => ProjectType::Web]);
+    $realty = PortfolioProject::factory()->withTranslation('en', ['title' => 'Atlas Realty — property listings portal'])->create(['type' => ProjectType::Web]);
+    $other = PortfolioProject::factory()->withTranslation('en', ['title' => 'Payments wallet'])->create(['type' => ProjectType::Web]);
 
     $load = fn (PortfolioProject $project): PortfolioProject => $project->fresh(['translations', 'industry.translations']);
 
     expect(SiteImages::projectCover($load($clinic)))->toBe('project-health')
         ->and(SiteImages::projectCover($load($shop)))->toBe('project-ecommerce')
         ->and(SiteImages::projectCover($load($fleet)))->toBe('project-logistics')
+        ->and(SiteImages::projectCover($load($realty)))->toBe('project-realty')
         ->and(SiteImages::projectCover($load($other)))->toBe('project-fintech');
 
     $design = PostCategory::query()->create(['sort_order' => 1]);
@@ -123,22 +129,49 @@ test('project cards without an uploaded cover use the cinematic poster for their
         ->assertSee('data-reveal-stagger', false);
 });
 
-test('the 404 page keeps its artwork and its search field has no contact form label or helper', function () {
+test('the 404 page opens on the letterboxed error still and its search field has no contact form label or helper', function () {
     $this->get('/en/this-page-does-not-exist')
         ->assertNotFound()
         ->assertSee('data-site', false)
         ->assertSee('data-theme="cinematic"', false)
-        ->assertSee(asset('images/v2/not-found-lost-cube-480.avif'), false)
+        ->assertSee('<source type="image/avif" srcset="'.asset('images/cinematic/error-404-640.avif'), false)
+        ->assertSee('Error <span dir="ltr">404</span>', false)
         ->assertSee('aria-label="Search the site"', false)
         ->assertDontSee('Email address')
         ->assertDontSee('We reply within one business day');
 });
 
-test('inner page heroes show the image accent unless disabled', function () {
-    $this->get('/en/services')->assertSuccessful()->assertSee(asset('images/v2/about-glass-stack-480.avif'), false);
+test('the 500 page uses the error-500 still', function () {
+    config(['app.debug' => false]);
+    Route::get('/_test/cinematic-500', fn () => throw new RuntimeException('boom'));
 
-    $this->get('/en/search')->assertSuccessful()->assertDontSee('about-glass-stack', false);
+    $this->get('/_test/cinematic-500')->assertInternalServerError()
+        ->assertSee(asset('images/cinematic/error-500-640.avif'), false)
+        ->assertDontSee('images/v2/', false);
 });
+
+test('inner page heroes open on their cinematic still, mirrored by direction, or on the title card', function (string $path, ?string $still) {
+    $response = $this->get($path)->assertSuccessful()
+        ->assertSee('data-page-hero', false)
+        ->assertDontSee('images/v2/', false);
+
+    if ($still) {
+        $response->assertSee('<source type="image/avif" srcset="'.asset("images/cinematic/{$still}-640.avif"), false)
+            ->assertSee('fetchpriority="high"', false);
+    } else {
+        $response->assertDontSee('fetchpriority="high"', false);
+    }
+})->with([
+    'services' => ['/en/services', 'section-services'],
+    'services ar' => ['/ar/services', 'section-services-rtl'],
+    'technologies' => ['/en/technologies', 'section-technologies'],
+    'about' => ['/en/about', 'about-story'],
+    'contact ar' => ['/ar/contact', 'contact-rtl'],
+    'careers en (pre-mirrored)' => ['/en/careers', 'careers-ltr'],
+    'careers ar (original)' => ['/ar/careers', 'careers'],
+    'portfolio (title card)' => ['/en/portfolio', null],
+    'search (title card)' => ['/en/search', null],
+]);
 
 test('the admin keeps its own look outside the public cinematic scope', function () {
     $this->get(route('login'))->assertSuccessful()->assertDontSee('data-site', false)->assertDontSee('data-theme="cinematic"', false);

@@ -15,8 +15,8 @@ use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\EncoderInterface;
 use Intervention\Image\Interfaces\ImageInterface;
 
-#[Signature('site-images:build {--output= : Directory to write every file into (defaults to public/, keeping images/v2 and images/cinematic)} {--only= : Comma-separated image names to rebuild}')]
-#[Description('Generate the responsive AVIF/WebP variants (plus v2 JPEG fallbacks, the OG JPEG and the grain tile) of the static site images')]
+#[Signature('site-images:build {--output= : Directory to write every file into (defaults to public/, keeping images/cinematic)} {--only= : Comma-separated image names to rebuild}')]
+#[Description('Generate the responsive AVIF/WebP variants (plus the OG JPEG and the grain tile) of the static site images')]
 class BuildSiteImagesCommand extends Command
 {
     public function handle(): int
@@ -41,17 +41,12 @@ class BuildSiteImagesCommand extends Command
             }
 
             $bytes = File::get($source);
-            $fallback = SiteImages::fallback($name);
 
             foreach (SiteImages::widths($name) as $width) {
                 $encoders = [
                     'avif' => new AvifEncoder(quality: $quality['avif'], strip: true),
                     'webp' => new WebpEncoder(quality: $quality['webp'], strip: true),
                 ];
-
-                if ($fallback['format'] === 'jpg' && $width === $fallback['width']) {
-                    $encoders['jpg'] = new JpegEncoder(quality: 78, progressive: true, strip: true);
-                }
 
                 foreach ($encoders as $format => $encoder) {
                     $path = $root.'/'.SiteImages::path($name, $width, $format);

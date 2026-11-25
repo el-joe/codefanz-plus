@@ -45,7 +45,7 @@
             {{-- Mobile "image window": the crystal shows through between the lead and the CTAs (shorter on short screens). --}}
             <div class="h-[18.75rem] shrink-0 [@media(max-height:43.75rem)]:h-50 lg:hidden" aria-hidden="true"></div>
 
-            <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
+            <div data-hero-actions class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
                 <x-ui.button :href="$section->ctaUrl() ?? $contactHref" size="lg" class="lg:h-14 lg:px-7" arrow>{{ $copy['cta_label'] }}</x-ui.button>
                 <x-ui.button :href="route('portfolio.index')" variant="secondary" size="lg" class="lg:h-14 lg:px-7">{{ __('Explore Our Work') }}</x-ui.button>
             </div>

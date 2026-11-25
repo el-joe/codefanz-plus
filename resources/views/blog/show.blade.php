@@ -69,14 +69,21 @@
         <script type="application/ld+json">@json($breadcrumbSchema, $jsonFlags)</script>
     </x-slot:head>
 
-    <article aria-labelledby="article-title" data-article class="bg-canvas">
-        <header class="container-page flex flex-col gap-5 pt-10 lg:pt-14">
+    <article aria-labelledby="article-title" data-article class="bg-cine-void">
+        {{-- Title-card stage (§4.8): void with an indigo leak top-start under the letterboxed key-art cover. --}}
+        <header data-page-hero class="relative isolate -mt-16 overflow-hidden lg:-mt-20">
+        <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem]" aria-hidden="true">
+            <div class="absolute inset-0 top-16 bg-grid-v2 opacity-60 lg:top-20"></div>
+            <div class="absolute -start-48 -top-40 h-[36rem] w-[52rem] max-w-[140%] rounded-full bg-[radial-gradient(closest-side,rgb(90_61_245/0.24),transparent)]"></div>
+        </div>
+        <div class="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-cine-void lg:h-20" aria-hidden="true"><span class="absolute inset-x-0 bottom-0 h-px bg-white/10"></span></div>
+        <div class="container-page flex flex-col gap-5 pt-26 lg:pt-32">
             <nav aria-label="{{ __('Breadcrumb') }}">
-                <ol class="flex flex-wrap items-center gap-2 type-body-sm text-fg-secondary">
-                    <li><a href="{{ route('home') }}" class="rounded-sm hover:text-fg-brand">{{ __('Home') }}</a></li>
+                <ol class="flex flex-wrap items-center gap-2 type-body-sm text-cine-text-muted">
+                    <li><a href="{{ route('home') }}" class="rounded-sm hover:text-fg">{{ __('Home') }}</a></li>
                     <li class="flex items-center gap-2">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-icon-secondary rtl:-scale-x-100"><path d="m9 6 6 6-6 6"/></svg>
-                        <a href="{{ route('blog.index') }}" class="rounded-sm hover:text-fg-brand">{{ __('Blog') }}</a>
+                        <a href="{{ route('blog.index') }}" class="rounded-sm hover:text-fg">{{ __('Blog') }}</a>
                     </li>
                     @if ($categoryTranslation)
                         <li class="flex items-center gap-2">
@@ -98,11 +105,11 @@
                 @endif
             </p>
 
-            <h1 id="article-title" class="max-w-[60rem] type-h1 text-balance text-fg lg:type-display-lg">{{ $translation->title }}</h1>
+            <h1 id="article-title" class="cine-rise max-w-[60rem] type-cine-display-m text-balance text-fg lg:type-cine-display-l">{{ $translation->title }}</h1>
 
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <p class="flex items-center gap-3">
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-subtle type-label-md text-fg-brand" aria-hidden="true">{{ $author?->initials() ?? 'CF' }}</span>
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full tile-v2 type-label-md text-fg-brand" aria-hidden="true">{{ $author?->initials() ?? 'CF' }}</span>
                     <span class="flex flex-col">
                         <span class="type-label-md text-fg">{{ $author?->name ?? 'CodeFanz' }}</span>
                         <span class="type-body-xs text-fg-tertiary">
@@ -113,14 +120,14 @@
                 </p>
                 <ul class="flex flex-wrap items-center gap-2" aria-label="{{ __('Share this article') }}" data-share>
                     <li>
-                        <button type="button" data-copy="{{ $url }}" data-copied-label="{{ __('Copied') }}" class="group/copy flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-2.5 type-label-sm text-icon-primary transition-colors hover:border-line-brand hover:text-fg-brand">
+                        <button type="button" data-copy="{{ $url }}" data-copied-label="{{ __('Copied') }}" class="group/copy flex h-9 items-center gap-2 rounded-full border border-white/16 bg-white/6 px-2.5 type-label-sm text-icon-primary transition-colors hover:border-line-brand hover:text-fg-brand">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
                             <span class="max-sm:sr-only" data-copy-text>{{ __('Copy link') }}</span>
                         </button>
                     </li>
                     @foreach ($share as $network => [$label, $href])
                         <li>
-                            <a href="{{ $href }}" target="_blank" rel="noopener noreferrer" class="flex size-9 items-center justify-center rounded-full border border-line bg-surface text-icon-primary transition-colors hover:border-line-brand hover:text-fg-brand" data-share-link="{{ $network }}">
+                            <a href="{{ $href }}" target="_blank" rel="noopener noreferrer" class="flex size-9 items-center justify-center rounded-full border border-white/16 bg-white/6 text-icon-primary transition-colors hover:border-line-brand hover:text-fg-brand" data-share-link="{{ $network }}">
                                 <span class="sr-only">{{ $label }} ({{ __('opens in a new tab') }})</span>
                                 @switch($network)
                                     @case('x')<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.5z"/></svg>@break
@@ -132,7 +139,7 @@
                         </li>
                     @endforeach
                     <li>
-                        <a href="{{ $mailto }}" class="flex size-9 items-center justify-center rounded-full border border-line bg-surface text-icon-primary transition-colors hover:border-line-brand hover:text-fg-brand">
+                        <a href="{{ $mailto }}" class="flex size-9 items-center justify-center rounded-full border border-white/16 bg-white/6 text-icon-primary transition-colors hover:border-line-brand hover:text-fg-brand">
                             <span class="sr-only">{{ __('Share by email') }}</span>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
                         </a>
@@ -140,23 +147,28 @@
                 </ul>
             </div>
 
-            <div class="relative mt-5 aspect-[16/9] overflow-hidden rounded-3xl border border-v2-hairline bg-v2-tint shadow-v2-card sm:aspect-[32/13] lg:rounded-4xl">
+            {{-- Letterboxed key-art cover (1280×600 with 40px internal bars, §3.7; 24px bars on mobile). --}}
+            <div class="relative mt-5 aspect-[16/9] overflow-hidden rounded-cine-card border border-cine-hairline bg-cine-void shadow-cine-card sm:aspect-[32/15] lg:rounded-cine-band">
                 @if ($cover)
-                    <x-media.picture :media="$cover" sizes="(min-width: 1440px) 1280px, 100vw" :eager="true" class="size-full object-cover" />
+                    <x-media.picture :media="$cover" sizes="(min-width: 1440px) 1280px, 100vw" :eager="true" class="cine-kenburns size-full! max-w-none object-cover" />
                 @else
-                    <x-site.image :name="\App\Services\SiteImages::articleCover($post)" sizes="(min-width: 1440px) 1280px, 100vw" eager class="size-full object-cover" />
+                    <x-site.image :name="\App\Services\SiteImages::articleCover($post)" sizes="(min-width: 1440px) 1280px, 100vw" eager class="cine-kenburns size-full object-cover" />
                 @endif
+                <div class="pointer-events-none absolute inset-0 vignette-cine" aria-hidden="true"></div>
+                <div class="pointer-events-none absolute inset-x-0 top-0 h-6 bg-cine-void lg:h-10" aria-hidden="true"><span class="absolute inset-x-0 bottom-0 h-px bg-white/10"></span></div>
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-cine-void lg:h-10" aria-hidden="true"><span class="absolute inset-x-0 top-0 h-px bg-white/10"></span></div>
             </div>
+        </div>
         </header>
 
         <div class="container-page grid grid-cols-1 gap-10 pt-10 pb-14 lg:grid-cols-[17.5rem_minmax(0,47.5rem)] lg:gap-20 lg:pt-12 lg:pb-24">
             <aside class="lg:sticky lg:top-24 lg:self-start" aria-labelledby="toc-heading">
                 @if ($toc->isNotEmpty())
-                    <nav class="rounded-xl bg-subtle p-4" aria-labelledby="toc-heading" data-toc>
+                    <nav class="rounded-cine-card glass-cine p-5 shadow-cine-card" aria-labelledby="toc-heading" data-toc>
                         <h2 id="toc-heading" class="mb-3 type-label-md text-fg">{{ __('On this page') }}</h2>
                         <ol class="flex flex-col gap-3 type-body-sm">
                             @foreach ($toc as $entry)
-                                <li class="{{ $entry['level'] === 3 ? 'ps-4' : '' }}"><a href="#{{ $entry['id'] }}" class="block rounded-sm border-s-2 border-line ps-2 text-fg-secondary transition-colors hover:text-fg-brand aria-[current=location]:border-brand aria-[current=location]:text-fg-brand">{{ $entry['text'] }}</a></li>
+                                <li class="{{ $entry['level'] === 3 ? 'ps-4' : '' }}"><a href="#{{ $entry['id'] }}" class="block rounded-sm border-s-2 border-white/10 ps-3 text-cine-text-muted transition-colors hover:text-fg aria-[current=location]:border-cine-indigo-300 aria-[current=location]:text-fg">{{ $entry['text'] }}</a></li>
                             @endforeach
                         </ol>
                     </nav>
@@ -167,7 +179,7 @@
 
             <div class="flex min-w-0 flex-col gap-8">
                 @if ($translation->excerpt)
-                    <p class="type-body-lg text-fg">{{ $translation->excerpt }}</p>
+                    <p class="type-lead text-fg">{{ $translation->excerpt }}</p>
                 @endif
 
                 <div class="prose-article" data-article-body>{!! $translation->body !!}</div>
@@ -176,13 +188,13 @@
                     <ul class="flex flex-wrap gap-2" aria-label="{{ __('Tags') }}">
                         @foreach ($post->tags as $tag)
                             @php($tagTranslation = $tag->exactTranslation($locale))
-                            <li><a href="{{ route('blog.tag', ['slug' => $tagTranslation->slug]) }}" class="inline-block rounded-full border border-line bg-surface px-3 py-1 type-label-sm text-fg-secondary transition-colors hover:border-line-brand hover:text-fg-brand">#{{ $tagTranslation->name }}</a></li>
+                            <li><a href="{{ route('blog.tag', ['slug' => $tagTranslation->slug]) }}" class="inline-block rounded-full border border-cine-hairline-strong bg-white/4 px-3 py-1 type-label-sm text-cine-text-soft transition-colors hover:border-cine-indigo-300/60 hover:text-fg">#{{ $tagTranslation->name }}</a></li>
                         @endforeach
                     </ul>
                 @endif
 
-                <section class="flex items-start gap-4 rounded-xl bg-subtle p-5" aria-label="{{ __('About the author') }}" data-author-bio>
-                    <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-subtle type-label-lg text-fg-brand" aria-hidden="true">{{ $author?->initials() ?? 'CF' }}</span>
+                <section class="flex items-start gap-4 rounded-cine-card border border-cine-hairline bg-cine-surface p-6" aria-label="{{ __('About the author') }}" data-author-bio>
+                    <span class="flex size-12 shrink-0 items-center justify-center rounded-full tile-v2 type-label-lg text-fg-brand" aria-hidden="true">{{ $author?->initials() ?? 'CF' }}</span>
                     <div class="flex flex-col gap-1">
                         <p class="type-label-lg text-fg">{{ $author?->name ?? 'CodeFanz' }}</p>
                         @if ($authorTitle)
@@ -198,8 +210,8 @@
     </article>
 
     @if ($related->isNotEmpty())
-        <x-site.section tone="surface" inner="flex flex-col gap-8" aria-labelledby="related-heading">
-            <h2 id="related-heading" class="type-h3 text-fg">{{ __('Keep reading') }}</h2>
+        <x-site.section tone="surface" inner="flex flex-col gap-10" aria-labelledby="related-heading">
+            <x-site.section-heading id="related-heading" align="start" number="01" :eyebrow="__('More from the blog')" :heading="__('Keep reading')" />
             <ul data-reveal-stagger class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($related as $relatedPost)
                     @include('blog._card', ['post' => $relatedPost])

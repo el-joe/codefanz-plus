@@ -3,6 +3,10 @@
  * - backdrop parallax: [data-parallax] stills drift at 0.15× scroll (clamped ±60px) on desktop (≥1024px), rAF-throttled
  *   and only while on screen;
  * - stat count-up: [data-count-to] numbers count from 0 over 1.2s (ease-out) when they enter the viewport.
+ * - launcher hand-off (not motion, so it also runs under reduced motion): below lg the fixed assistant launcher would
+ *   cover the hero's secondary CTA, so while the hero action row ([data-hero-actions], else the [data-page-hero]) is on
+ *   screen the launcher is marked [data-launcher-away] + inert + aria-hidden; it returns as soon as the row scrolls away.
+ *   Without JavaScript the launcher is always visible.
  * The letterbox, Ken Burns, hero rise, flare, grain and card sweeps are CSS. The final values are always in the HTML and
  * nothing is hidden before this module runs; with prefers-reduced-motion it does nothing.
  */
@@ -108,8 +112,85 @@ function initCountUp() {
     });
 }
 
+function initLauncherHandOff() {
+    const launcher = document.querySelector('[data-assistant-launcher]');
+    const target = document.querySelector('[data-hero-actions]') ?? document.querySelector('[data-page-hero]');
+
+    if (!launcher || !target || !('IntersectionObserver' in window)) {
+        return;
+    }
+
+    const mobile = window.matchMedia('(max-width: 63.99rem)');
+    let heroVisible = false;
+
+    const apply = () => {
+        const away = heroVisible && mobile.matches;
+        launcher.toggleAttribute('data-launcher-away', away);
+        launcher.toggleAttribute('inert', away);
+
+        if (away) {
+            launcher.setAttribute('aria-hidden', 'true');
+        } else {
+            launcher.removeAttribute('aria-hidden');
+        }
+    };
+
+    new IntersectionObserver((entries) => {
+        heroVisible = entries.some((entry) => entry.isIntersecting);
+        apply();
+    }).observe(target);
+    mobile.addEventListener('change', apply);
+}
+
+/**
+ * Project film strip ([data-gallery]): a thumb click shows that image in the main frame (a clone of the thumb's
+ * <picture> with the main frame's `sizes`) and moves aria-current. Without JavaScript the thumbs link to the images.
+ */
+function initGalleries() {
+    document.querySelectorAll('[data-gallery]').forEach((gallery) => {
+        const main = gallery.querySelector('[data-gallery-main]');
+        const thumbs = [...gallery.querySelectorAll('[data-gallery-thumb]')];
+        const mainImage = main?.querySelector('img');
+
+        if (!main || !mainImage || thumbs.length < 2) {
+            return;
+        }
+
+        const mainSizes = mainImage.getAttribute('sizes') ?? main.querySelector('source')?.getAttribute('sizes') ?? '100vw';
+        const mainClass = mainImage.className;
+
+        thumbs.forEach((thumb) => {
+            thumb.addEventListener('click', (event) => {
+                const picture = thumb.querySelector('picture');
+
+                if (!picture) {
+                    return;
+                }
+
+                event.preventDefault();
+                const clone = picture.cloneNode(true);
+                clone.querySelectorAll('source').forEach((source) => source.setAttribute('sizes', mainSizes));
+                const image = clone.querySelector('img');
+                image.className = mainClass;
+                image.setAttribute('sizes', mainSizes);
+                image.loading = 'eager';
+                main.replaceChildren(clone);
+                thumbs.forEach((other) => other.removeAttribute('aria-current'));
+                thumb.setAttribute('aria-current', 'true');
+            });
+        });
+    });
+}
+
 export function init() {
-    if (!document.body.hasAttribute('data-site') || reducedMotion()) {
+    if (!document.body.hasAttribute('data-site')) {
+        return;
+    }
+
+    initLauncherHandOff();
+    initGalleries();
+
+    if (reducedMotion()) {
         return;
     }
 

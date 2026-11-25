@@ -9,7 +9,7 @@ Generated locally with ComfyUI for the cinematic redesign of the public website.
 - **Prompt grammar:** `<subject sentence>. <style suffix>`. The style suffix is the same for every image:
   > cinematic anamorphic film still, tech-noir sci-fi product launch mood, deep near-black shadows, dramatic deep indigo-violet key light and cyan-teal rim light, volumetric haze, subtle anamorphic lens flare, 35mm film grain, shallow depth of field, premium teal-and-indigo color grade, photorealistic, purely visual wordless scene, clean unmarked surfaces
 - **Reproduce:** `python3 -I tools/comfyui/generate.py --prompt "<subject>. <suffix>" --out x.jpg --width W --height H --seed S`.
-- **Post-processing:** none, except: `-rtl` files are horizontal mirrors (Pillow `ImageOps.mirror`); `section-process.jpg` (EN) is the mirror of the render and `section-process-rtl.jpg` is the original; `about-story.jpg` has its background defocused (Gaussian blur radius 14 over the top 62% with a feathered edge) so the background figures stay anonymous.
+- **Post-processing:** none, except: `-rtl` files are horizontal mirrors (Pillow `ImageOps.mirror`); `careers-ltr.jpg` is the mirror of `careers.jpg` (the master is composed for Arabic, doorway on the left; English pages get the pre-mirrored file so no CSS transform is needed); `section-process.jpg` (EN) is the mirror of the render and `section-process-rtl.jpg` is the original; `about-story.jpg` has its background defocused (Gaussian blur radius 14 over the top 62% with a feathered edge) so the background figures stay anonymous.
 - **Format:** all finals are PNG, 1.0–1.9 MB each, under the 2.5 MB threshold, so no WebP/JPEG substitutes were needed. The website should serve responsive WebP/AVIF derivatives, not these masters.
 - **Content rules:** no readable text, logos or UI; people only as anonymous silhouettes or out-of-focus shapes. Decorative textures (`band-*`, `footer-texture`) use `alt=""`.
 
@@ -237,13 +237,23 @@ Generated locally with ComfyUI for the cinematic redesign of the public website.
 
 ### careers
 
-- **Files:** `careers.jpg`
-- **Purpose:** Careers page hero.
+- **Files:** `careers.jpg` (Arabic) · LTR: `careers-ltr.jpg` (English, pre-mirrored)
+- **Purpose:** Careers page hero. The doorway sits on the inline end in both directions.
 - **Page / section:** Careers → hero
 - **Size:** 1920×1024 · **Seed:** 7202
 - **Prompt (subject):** Cinematic wide shot from behind of a few anonymous silhouetted people walking together toward a bright doorway of teal and indigo light at the end of a dark industrial loft, figures out of focus and backlit, long shadows, hopeful mood
 - **Alt (EN):** Backlit silhouettes walk together toward a bright doorway in a dark loft.
 - **Alt (AR):** ظلال أشخاص يسيرون معاً نحو باب مضيء في مساحة صناعية مظلمة.
+
+### project-realty
+
+- **Files:** `project-realty.jpg`
+- **Purpose:** Portfolio / case-study cover: real-estate mood (replaces the `project-fintech` fallback for Atlas Realty and other property projects; design open issue 1).
+- **Page / section:** Portfolio cards and case-study hero (real estate, property listings, rentals)
+- **Size:** 1536×960 · **Seed:** 7205
+- **Prompt (subject):** Cinematic still: a minimal modern glass residential tower at night seen from a low angle across a still reflecting pool, a few warm windows glowing, a single floating key made of glowing teal light hovering above the water in the foreground, soft indigo fog, polished dark stone plaza
+- **Alt (EN):** A glass residential tower glows at night behind a still pool where a key of teal light floats.
+- **Alt (AR):** برج سكني زجاجي يتوهج ليلاً خلف بركة ساكنة يطفو فوقها مفتاح من الضوء الفيروزي.
 
 ### contact
 

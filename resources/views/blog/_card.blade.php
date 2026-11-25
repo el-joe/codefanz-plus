@@ -28,13 +28,13 @@
         <span class="type-body-xs text-fg-tertiary">{{ trans_choice(':count min read|:count min read', $cardTranslation->reading_minutes, ['count' => $cardTranslation->reading_minutes]) }}</span>
     </p>
     <{{ $headingTag }} class="type-h5 text-fg">
-        <a href="{{ route('blog.show', ['slug' => $cardTranslation->slug]) }}" class="after:absolute after:inset-0 after:rounded-xl group-hover:text-fg-brand focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-line-focus">{{ $cardTranslation->title }}</a>
+        <a href="{{ route('blog.show', ['slug' => $cardTranslation->slug]) }}" class="after:absolute after:inset-0 after:rounded-[1.25rem] group-hover:text-fg-brand focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-line-focus">{{ $cardTranslation->title }}</a>
     </{{ $headingTag }}>
     @if ($cardTranslation->excerpt)
         <p class="line-clamp-3 type-body-sm text-fg-secondary">{{ $cardTranslation->excerpt }}</p>
     @endif
     <p class="mt-auto flex items-center gap-2.5">
-        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-subtle type-label-sm text-fg-brand" aria-hidden="true">{{ $post->author?->initials() ?? 'CF' }}</span>
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-full tile-v2 type-label-sm text-fg-brand" aria-hidden="true">{{ $post->author?->initials() ?? 'CF' }}</span>
         <span class="flex flex-col">
             <span class="type-label-sm text-fg">{{ $post->author?->name ?? 'CodeFanz' }}</span>
             <time datetime="{{ $post->published_at?->toDateString() }}" class="type-body-xs text-fg-tertiary">{{ $post->published_at?->locale($cardLocale)->translatedFormat('j M Y') }}</time>

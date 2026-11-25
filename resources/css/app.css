@@ -853,6 +853,21 @@
     display: none;
 }
 
+/* Mobile: the launcher steps aside while the hero action row is on screen (cinematic.js sets inert + aria-hidden too). */
+[data-assistant-launcher] {
+    transition:
+        opacity 200ms ease-out,
+        translate 200ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+}
+
+[data-assistant-launcher][data-launcher-away] {
+    opacity: 0;
+    translate: 0 1rem;
+    pointer-events: none;
+}
+
 /* The launcher steps aside while the mobile navigation drawer is open. */
 body:has([data-nav-panel][data-enhanced]:not([hidden])) [data-assistant-launcher] {
     display: none;
@@ -993,6 +1008,33 @@ html[data-theme='cinematic'],
     }
 }
 
+/* Inner page section titles (§3.5 h2 48/52 · mobile 32/36; AR 46/68 · 30/46). */
+@utility type-cine-h2-inner {
+    font-size: 3rem;
+    line-height: 3.25rem;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 2.5rem;
+        line-height: 3.75rem;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-cine-h2-inner-mobile {
+    font-size: 2rem;
+    line-height: 2.25rem;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 1.875rem;
+        line-height: 2.875rem;
+        letter-spacing: 0;
+    }
+}
+
 @utility type-slate {
     font-size: 0.6875rem;
     line-height: 1rem;
@@ -1084,6 +1126,46 @@ html[data-theme='cinematic'],
     }
 }
 
+/* Inner page h1 (§3.5 display-l 72/72, AR 60/88) and the project-detail case title (80/80). Desktop only (lg:). */
+@utility type-cine-display-l {
+    font-size: 4.5rem;
+    line-height: 4.5rem;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 3.75rem;
+        line-height: 5.5rem;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-cine-display-case {
+    font-size: 5rem;
+    line-height: 5rem;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 3.75rem;
+        line-height: 5.5rem;
+        letter-spacing: 0;
+    }
+}
+
+/* Error code (§3.5 error-code 176/160, 112 on mobile) in the display gradient; Latin digits, never mirrored. */
+@utility type-error-code {
+    font-size: 7rem;
+    line-height: 6.5rem;
+    letter-spacing: -0.05em;
+    font-weight: 700;
+
+    @media (width >= 64rem) {
+        font-size: 11rem;
+        line-height: 10rem;
+    }
+}
+
 /* Scrims (§3.2, all void #05060D). "Start side" flips to the right in RTL. */
 @utility scrim-hero {
     background-image:
@@ -1115,6 +1197,52 @@ html[data-theme='cinematic'],
     @media (width < 64rem) {
         /* Mobile (§3.2 --cine-scrim-section-mobile, strengthened: the measured lead over the offset still was < 4.5:1). */
         background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.9) 0%, rgb(5 6 13 / 0.82) 30%, rgb(5 6 13 / 0.8) 60%, rgb(5 6 13 / 1) 100%);
+    }
+}
+
+/*
+ * Inner page hero (§3.2 --cine-scrim-page + --cine-scrim-page-bottom): start-side on desktop (mirrored in RTL);
+ * below lg the copy spans the width, so the scrim runs top-down and holds the lower half near-opaque.
+ */
+@utility scrim-page {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.8) 0%, rgb(5 6 13 / 0.84) 40%, rgb(5 6 13 / 0.9) 70%, rgb(5 6 13 / 0.97) 100%);
+
+    @media (width >= 64rem) {
+        background-image:
+            linear-gradient(to bottom, rgb(5 6 13 / 0) 55%, rgb(5 6 13 / 0.95) 100%),
+            linear-gradient(to right, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.8) 50%, rgb(5 6 13 / 0.2) 85%, rgb(5 6 13 / 0.1) 100%);
+
+        &:where([dir='rtl'] *) {
+            background-image:
+                linear-gradient(to bottom, rgb(5 6 13 / 0) 55%, rgb(5 6 13 / 0.95) 100%),
+                linear-gradient(to left, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.8) 50%, rgb(5 6 13 / 0.2) 85%, rgb(5 6 13 / 0.1) 100%);
+        }
+    }
+}
+
+/* Error pages (§3.2 --cine-scrim-error + bottom fade, scanlines §3.7); top-down below lg where the copy sits under the still. */
+@utility scrim-error {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.35) 0%, rgb(5 6 13 / 0.75) 45%, rgb(5 6 13 / 0.95) 75%, rgb(5 6 13 / 1) 100%);
+
+    @media (width >= 64rem) {
+        background-image:
+            repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px),
+            linear-gradient(to right, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.75) 45%, rgb(5 6 13 / 0.1) 80%, rgb(5 6 13 / 0.05) 100%);
+
+        &:where([dir='rtl'] *) {
+            background-image:
+                repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px),
+                linear-gradient(to left, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.75) 45%, rgb(5 6 13 / 0.1) 80%, rgb(5 6 13 / 0.05) 100%);
+        }
+    }
+}
+
+/* Seam fade (§3.2): void → transparent on the start edge of an offset still. */
+@utility seam-fade-cine {
+    background-image: linear-gradient(to right, #05060d, transparent);
+
+    &:where([dir='rtl'] *) {
+        background-image: linear-gradient(to left, #05060d, transparent);
     }
 }
 
@@ -1428,5 +1556,256 @@ html[data-theme='cinematic'],
 
     [data-site]::after {
         display: none;
+    }
+}
+
+/*
+ * Forms on dark (§4.9, States & Motion "05 — Form fields on dark"). Public site only ([data-site]); admin and portal
+ * keep their fields. Unlayered, so these win over the shared x-ui field utilities without touching the components.
+ * Field: surface fill, 1px white/14 border, radius 12, #F3F4FA text, #8A90A8 placeholder (5.9:1). Hover border /24.
+ * Focus: indigo-300 border + the focus halo. Error ([aria-invalid=true]): #FDA29B border. Disabled: 40%.
+ * Opt out with [data-field-bare] (e.g. the assistant composer, which sits inside its own framed bar).
+ */
+[data-site] :where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'], [type='range'], [type='submit'], [type='button'], [type='reset'], [type='color']), select, textarea):not([data-field-bare]) {
+    background-color: #0e1124;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 12px;
+    color: #f3f4fa;
+    box-shadow: none;
+    transition:
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+}
+
+[data-site] :where(input, textarea):not([data-field-bare])::placeholder {
+    color: #8a90a8;
+    opacity: 1;
+}
+
+[data-site] :where(input, select, textarea):not([data-field-bare]):hover:not(:disabled, :focus) {
+    border-color: rgb(255 255 255 / 0.24);
+}
+
+[data-site] :where(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea):not([data-field-bare]):focus {
+    border-color: #9c8cff;
+    outline: none;
+    box-shadow:
+        0 0 0 3px #05060d,
+        0 0 0 5px #9c8cff,
+        0 0 16px 5px rgb(90 61 245 / 0.45);
+}
+
+[data-site] :where(input, select, textarea)[aria-invalid='true']:not([data-field-bare]) {
+    border-color: #fda29b;
+}
+
+[data-site] :where(input, select, textarea)[aria-invalid='true']:not([data-field-bare]):focus {
+    box-shadow:
+        0 0 0 3px #05060d,
+        0 0 0 5px #fda29b;
+}
+
+[data-site] :where(input, select, textarea, button):disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+[data-site] select option {
+    background-color: #0e1124;
+    color: #f3f4fa;
+}
+
+/* Checkbox (20px, radius 6, checked indigo) and radio (round) drawn in CSS so they match on every browser. */
+[data-site] input:where([type='checkbox'], [type='radio']) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    border-radius: 6px;
+    background-color: #0e1124;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+}
+
+[data-site] input[type='radio'] {
+    border-radius: 9999px;
+}
+
+[data-site] input:where([type='checkbox'], [type='radio']):hover {
+    border-color: #9c8cff;
+}
+
+[data-site] input:where([type='checkbox'], [type='radio']):checked {
+    border-color: #5a3df5;
+    background-color: #5a3df5;
+}
+
+[data-site] input[type='checkbox']::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+    background-color: #fff;
+    clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 22%, 86% 8%, 40% 70%);
+    transform: scale(0);
+    transition: transform 120ms ease-out;
+}
+
+[data-site] input[type='radio']::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: #fff;
+    transform: scale(0);
+    transition: transform 120ms ease-out;
+}
+
+[data-site] input:where([type='checkbox'], [type='radio']):checked::before {
+    transform: scale(1);
+}
+
+[data-site] input:where([type='checkbox'], [type='radio'])[aria-invalid='true'] {
+    border-color: #fda29b;
+}
+
+@media (forced-colors: active) {
+    [data-site] input:where([type='checkbox'], [type='radio']) {
+        appearance: auto;
+    }
+}
+
+/* File drop zone ([data-dropzone]): dashed hairline on surface, indigo-300 on hover/drag, the focus halo on keyboard focus. */
+[data-site] [data-dropzone] {
+    border: 1px dashed rgb(255 255 255 / 0.2);
+    border-radius: 16px;
+    background-color: rgb(14 17 36 / 0.7);
+}
+
+[data-site] [data-dropzone]:hover,
+[data-site] [data-dropzone][data-dragging] {
+    border-color: #9c8cff;
+    background-color: rgb(90 61 245 / 0.1);
+}
+
+[data-site] [data-dropzone]:has(input:focus-visible) {
+    border-color: #9c8cff;
+    box-shadow:
+        0 0 0 3px #05060d,
+        0 0 0 5px #9c8cff;
+}
+
+/*
+ * Article body on dark (§4.5 / checklist 13): 18/31 body in text-soft, code blocks on void with a hairline (radius 16),
+ * callouts as tinted glass with an indigo-300 / teal / amber edge, hairline tables. Public site only: the admin editor
+ * (.cf-editor) keeps its own look.
+ */
+[data-site] .prose-article:not(.cf-editor) {
+    color: #c9cddd;
+}
+
+@media (width >= 64rem) {
+    [data-site] .prose-article:not(.cf-editor) {
+        font-size: 1.125rem;
+        line-height: 1.9375rem;
+    }
+
+    [dir='rtl'] [data-site] .prose-article:not(.cf-editor),
+    [data-site][dir='rtl'] .prose-article:not(.cf-editor),
+    [dir='rtl'][data-site] .prose-article:not(.cf-editor) {
+        line-height: 2rem;
+    }
+}
+
+[data-site] .prose-article h2 {
+    margin-top: 1.5rem;
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+    letter-spacing: -0.015em;
+}
+
+[data-site] .prose-article:where([dir='rtl'] *) h2 {
+    line-height: 2.75rem;
+    letter-spacing: 0;
+}
+
+[data-site] .prose-article a {
+    color: #9c8cff;
+}
+
+[data-site] .prose-article ul,
+[data-site] .prose-article ol {
+    --tw-marker: #1ad5c8;
+}
+
+[data-site] .prose-article li::marker {
+    color: #1ad5c8;
+}
+
+[data-site] .prose-article blockquote {
+    border-inline-start-color: #9c8cff;
+    color: #f3f4fa;
+}
+
+[data-site] .prose-article :not(pre) > code {
+    border: 1px solid rgb(255 255 255 / 0.08);
+    background-color: #151936;
+    color: #f3f4fa;
+}
+
+[data-site] .prose-article pre {
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 16px;
+    background-color: #05060d;
+    color: #c9cddd;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+[data-site] .prose-article aside[data-callout] {
+    border: 1px solid rgb(156 140 255 / 0.45);
+    border-radius: 16px;
+    background-color: rgb(90 61 245 / 0.1);
+    color: #f3f4fa;
+}
+
+[data-site] .prose-article aside[data-callout='tip'] {
+    border-color: rgb(26 213 200 / 0.45);
+    background-color: rgb(26 213 200 / 0.08);
+}
+
+[data-site] .prose-article aside[data-callout='warning'] {
+    border-color: rgb(255 180 92 / 0.5);
+    background-color: rgb(255 180 92 / 0.08);
+}
+
+[data-site] .prose-article img,
+[data-site] .prose-article iframe {
+    border-color: rgb(255 255 255 / 0.1);
+    border-radius: 16px;
+}
+
+[data-site] .prose-article th,
+[data-site] .prose-article td {
+    border-color: rgb(255 255 255 / 0.1);
+}
+
+[data-site] .prose-article th {
+    background-color: #151936;
+}
+
+[data-site] .prose-article hr {
+    border-color: rgb(255 255 255 / 0.08);
+}
+
+/* Phones: code wraps instead of scrolling sideways, so the block needs no keyboard-scrollable region (axe 4.1.2). */
+@media (width < 40rem) {
+    [data-site] .prose-article pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
     }
 }

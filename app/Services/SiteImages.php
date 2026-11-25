@@ -7,14 +7,13 @@ use App\Models\Post;
 use App\Models\Product;
 
 /**
- * Static site image sets, built by `site-images:build` and committed under public/images. File names are deterministic,
+ * Static site images, built by `site-images:build` and committed under public/images. File names are deterministic,
  * so pages never read a manifest at runtime.
  *
- * - `v2` (docs/DESIGN_V2.md §5): JPEG sources in resources/images/v2, centre-cropped AVIF + WebP variants and one
- *   JPEG fallback per image in public/images/v2. Kept only for the inner-page images the cinematic set does not cover yet.
- * - `cinematic` (docs/DESIGN_CINEMATIC_SCREENS.md §5): JPEG masters in resources/images/cinematic, AVIF + WebP variants at
- *   their native aspect (no JPEG: WebP is the only fallback) in public/images/cinematic, with a focal point
- *   (`object-position`) per image and `-rtl` mirrors that replace the base file on right-to-left pages.
+ * The `cinematic` set (docs/DESIGN_CINEMATIC_SCREENS.md §5): JPEG masters in resources/images/cinematic, AVIF + WebP
+ * variants at their native aspect (no JPEG: WebP is the only fallback) in public/images/cinematic, with a focal point
+ * (`object-position`) per image, `-rtl` mirrors that replace the base file on right-to-left pages and `-ltr` pre-mirrored
+ * files for masters composed for Arabic. (The Design v2 set was retired once every page moved to the cinematic stills.)
  */
 class SiteImages
 {
@@ -24,12 +23,8 @@ class SiteImages
      * @var array<string, list<int>>
      */
     public const WIDTHS = [
-        'v2' => [480, 640, 960, 1280, 1600],
         'cinematic' => [640, 1024, 1440, 2048],
     ];
-
-    /** Widest JPEG fallback of the v2 set (the `<img src>` for browsers without AVIF/WebP). */
-    public const FALLBACK_MAX_WIDTH = 960;
 
     /** Widest WebP used as the cinematic `<img src>` (browsers without `<picture>`/srcset support). */
     public const CINEMATIC_FALLBACK_MAX_WIDTH = 1024;
@@ -37,12 +32,12 @@ class SiteImages
     /**
      * @var array<string, string>
      */
-    public const SOURCE_DIRECTORIES = ['v2' => 'resources/images/v2', 'cinematic' => 'resources/images/cinematic'];
+    public const SOURCE_DIRECTORIES = ['cinematic' => 'resources/images/cinematic'];
 
     /**
      * @var array<string, string>
      */
-    public const PUBLIC_DIRECTORIES = ['v2' => 'images/v2', 'cinematic' => 'images/cinematic'];
+    public const PUBLIC_DIRECTORIES = ['cinematic' => 'images/cinematic'];
 
     /** Default OpenGraph image: a 1200×630 JPEG crop of the cinematic home hero (social crawlers do not read AVIF). */
     public const OG_IMAGE = 'images/cinematic/og-default.jpg';
@@ -68,17 +63,12 @@ class SiteImages
      */
     public static function definitions(): array
     {
-        $v2 = [
-            // 11:8 page-hero accent and About story visual (inner pages until the cinematic page heroes land).
-            'about-glass-stack' => ['width' => 1200, 'height' => 873, 'alt' => 'Stacked glass layers representing a product being built'],
-            'not-found-lost-cube' => ['width' => 1024, 'height' => 1024, 'alt' => 'A single glass cube drifting away from its grid'],
-        ];
-
         $hero = 'A glowing glass crystal monolith rises from a mirror-black floor in violet fog.';
         $services = 'Glass modules under narrow indigo and teal light strips on a long dark workbench.';
         $technologies = 'Fibre-optic strands glowing teal at their tips against a dark violet surface.';
         $process = 'A row of glowing light platforms recedes through fog like stages of a journey.';
         $promise = 'Two anonymous silhouettes face a wide horizon of teal light in a dark hall.';
+        $careers = 'Backlit silhouettes walk together toward a bright doorway in a dark loft.';
         $contact = 'A beacon on a rooftop sends a teal beam over a blurred city at night.';
 
         $cinematic = [
@@ -101,6 +91,7 @@ class SiteImages
             'project-logistics' => [1536, 960, 'A container port at night with light trails streaking between the cranes.', '50% 45%'],
             'project-ecommerce' => [1536, 960, 'Minimal unbranded products under individual spotlights on floating glass shelves.', '50% 50%'],
             'project-education' => [1536, 960, 'A glowing globe of light floats in a library hall, circled by paper cranes of light.', '50% 45%'],
+            'project-realty' => [1536, 960, 'A glass residential tower glows at night behind a still pool where a key of teal light floats.', '50% 45%'],
             'project-ai' => [1536, 960, 'A luminous sphere of intertwined light filaments with orbiting rings in darkness.', '50% 50%'],
             'blog-engineering' => [1536, 864, 'Precision gears and machined parts rim-lit in teal on a dark workbench.', '50% 50%'],
             'blog-design' => [1536, 864, 'Layered translucent glass panels refracting indigo and teal light.', '50% 50%'],
@@ -109,17 +100,15 @@ class SiteImages
             'product-platform' => [1536, 1024, 'A dark rounded cube with indigo edges on a pedestal, framed by a ring of teal light.', '50% 55%'],
             'product-toolkit' => [1536, 1024, 'A stack of floating glass tiles edged with teal light above a violet glow.', '50% 55%'],
             'about-story' => [1920, 1024, 'A lamp-lit studio table at night with notebooks, the room behind softly out of focus.', '60% 50%'],
-            'careers' => [1920, 1024, 'Backlit silhouettes walk together toward a bright doorway in a dark loft.', '50% 50%'],
+            'careers' => [1920, 1024, $careers, '30% 50%'],
+            'careers-ltr' => [1920, 1024, $careers, '70% 50%'],
             'contact' => [1920, 1024, $contact, '75% 50%'],
             'contact-rtl' => [1920, 1024, $contact, '25% 50%'],
             'error-404' => [1536, 1024, 'A lone glowing doorway stands in a night desert, leading nowhere.', '55% 50%'],
             'error-500' => [1536, 1024, 'A dark machine core with a glowing teal ring throws off warm sparks in the haze.', '55% 50%'],
         ];
 
-        return [
-            ...array_map(fn (array $image): array => [...$image, 'set' => 'v2', 'focal' => '50% 50%'], $v2),
-            ...array_map(fn (array $image): array => ['width' => $image[0], 'height' => $image[1], 'alt' => $image[2], 'set' => 'cinematic', 'focal' => $image[3]], $cinematic),
-        ];
+        return array_map(fn (array $image): array => ['width' => $image[0], 'height' => $image[1], 'alt' => $image[2], 'set' => 'cinematic', 'focal' => $image[3]], $cinematic);
     }
 
     /**
@@ -136,13 +125,14 @@ class SiteImages
     }
 
     /**
-     * The `-rtl` mirror of an image on right-to-left pages (calm side at the reading start), otherwise the image itself.
+     * The `-rtl` mirror of an image on right-to-left pages (calm side at the reading start), or the pre-mirrored `-ltr`
+     * file on left-to-right pages for a master composed for Arabic (careers), otherwise the image itself.
      */
     public static function localized(string $name, ?string $locale = null): string
     {
-        $rtl = "{$name}-rtl";
+        $variant = $name.(self::isRtl($locale ?? app()->getLocale()) ? '-rtl' : '-ltr');
 
-        return self::isRtl($locale ?? app()->getLocale()) && array_key_exists($rtl, self::definitions()) ? $rtl : $name;
+        return array_key_exists($variant, self::definitions()) ? $variant : $name;
     }
 
     /**
@@ -170,17 +160,15 @@ class SiteImages
     }
 
     /**
-     * The `<img src>` variant for browsers without `<picture>`: a JPEG for v2, the WebP for the cinematic set.
+     * The `<img src>` variant for browsers without `<picture>`: the widest WebP up to 1024px.
      *
      * @return array{width: int, format: string}
      */
     public static function fallback(string $name): array
     {
-        $cinematic = self::isCinematic($name);
-        $limit = $cinematic ? self::CINEMATIC_FALLBACK_MAX_WIDTH : self::FALLBACK_MAX_WIDTH;
-        $width = max(array_filter(self::widths($name), fn (int $width): bool => $width <= $limit) ?: [min(self::widths($name))]);
+        $width = max(array_filter(self::widths($name), fn (int $width): bool => $width <= self::CINEMATIC_FALLBACK_MAX_WIDTH) ?: [min(self::widths($name))]);
 
-        return ['width' => $width, 'format' => $cinematic ? 'webp' : 'jpg'];
+        return ['width' => $width, 'format' => 'webp'];
     }
 
     public static function heightFor(string $name, int $width): int
@@ -237,6 +225,7 @@ class SiteImages
         return self::match($haystack, [
             'project-health' => ['health', 'clinic', 'medic', 'patient', 'hospital', 'pharma'],
             'project-ecommerce' => ['commerce', 'retail', 'shop', 'store', 'marketplace'],
+            'project-realty' => ['real estate', 'realty', 'property', 'properties', 'housing', 'rental', 'listing'],
             'project-logistics' => ['logistic', 'delivery', 'fleet', 'shipping', 'transport', 'tracking'],
             'project-education' => ['educat', 'learn', 'school', 'lms', 'course', 'training'],
             'project-ai' => ['ai', 'ml', 'intelligence', 'automation', 'docu'],
@@ -306,10 +295,6 @@ class SiteImages
             foreach (self::widths($name) as $width) {
                 $files[] = self::path($name, $width, 'avif');
                 $files[] = self::path($name, $width, 'webp');
-            }
-
-            if (! self::isCinematic($name)) {
-                $files[] = self::path($name, self::fallback($name)['width'], 'jpg');
             }
         }
 

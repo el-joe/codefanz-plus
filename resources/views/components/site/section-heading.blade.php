@@ -3,8 +3,11 @@
     Arabic metrics with 0 tracking) and an optional lead. `number` prefixes the eyebrow; in Arabic the digits stay Latin
     and sit at the inline start (<span dir="ltr">). align = start (default on the cinematic home) | center (960px column,
     the quiet interludes: testimonials, FAQ). Empty subtitles are not rendered. Blur-fades in on scroll (reveal.js).
+    scale = home (H2 56/60) | inner (48/52, inner pages §3.5); defaults to home on the homepage and inner elsewhere.
 --}}
-@props(['eyebrow' => null, 'heading', 'subheading' => null, 'id' => null, 'align' => 'center', 'headingTag' => 'h2', 'number' => null])
+@props(['eyebrow' => null, 'heading', 'subheading' => null, 'id' => null, 'align' => 'center', 'headingTag' => 'h2', 'number' => null, 'scale' => null])
+
+@php($scale ??= request()->routeIs('home') ? 'home' : 'inner')
 
 <div data-reveal {{ $attributes->class(['flex flex-col gap-3', 'mx-auto max-w-[60rem] items-center text-center' => $align === 'center', 'min-w-0 flex-1 items-start text-start' => $align !== 'center']) }}>
     @if ($eyebrow || $number)
@@ -15,7 +18,7 @@
             {{ $eyebrow }}
         </p>
     @endif
-    <{{ $headingTag }} @if ($id) id="{{ $id }}" @endif @class(['type-cine-h2-mobile text-fg lg:type-cine-h2', 'max-w-[60rem]', 'text-balance' => $align === 'center'])>{{ $heading }}</{{ $headingTag }}>
+    <{{ $headingTag }} @if ($id) id="{{ $id }}" @endif @class(['text-fg max-w-[60rem]', 'type-cine-h2-mobile lg:type-cine-h2' => $scale === 'home', 'type-cine-h2-inner-mobile lg:type-cine-h2-inner' => $scale !== 'home', 'text-balance' => $align === 'center'])>{{ $heading }}</{{ $headingTag }}>
     @if (filled($subheading))
         <p class="max-w-[60rem] type-body-lg text-fg-secondary lg:type-lead">{{ $subheading }}</p>
     @endif

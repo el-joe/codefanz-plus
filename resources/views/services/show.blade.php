@@ -8,6 +8,11 @@
     }
     $crumbs[$translation->title] = null;
     $quoteUrl = route('quote', ['service' => $translation->slug]);
+    // Film-slate numbering of this page's own sections (§2.4), counted in render order.
+    $slate = 0;
+    $nextSlate = function () use (&$slate): string {
+        return str_pad((string) ++$slate, 2, '0', STR_PAD_LEFT);
+    };
 @endphp
 
 <x-layouts.public
@@ -37,22 +42,22 @@
     <x-site.section inner="grid gap-12 lg:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start lg:gap-16">
         <div class="flex min-w-0 flex-col gap-12">
             @if ($cover)
-                <x-media.picture :media="$cover" sizes="(min-width: 1024px) 836px, 100vw" :eager="true" class="w-full rounded-3xl border border-v2-hairline shadow-v2-card" />
+                <x-media.picture :media="$cover" sizes="(min-width: 1024px) 836px, 100vw" class="w-full rounded-cine-card border border-cine-hairline shadow-cine-card" />
             @endif
 
             @if (trim($body) !== '')
-                <div class="flex flex-col gap-4 type-body-lg text-fg-secondary [&_a]:text-fg-brand [&_a]:underline [&_h2]:mt-4 [&_h2]:type-h3 [&_h2]:text-fg [&_h3]:type-h4 [&_h3]:text-fg [&_ol]:list-decimal [&_ol]:ps-6 [&_strong]:text-fg [&_ul]:list-disc [&_ul]:ps-6">
+                <div class="flex flex-col gap-4 type-body-lg text-cine-text-soft [&_a]:text-fg-brand [&_a]:underline [&_h2]:mt-4 [&_h2]:type-h3 [&_h2]:text-fg [&_h3]:type-h4 [&_h3]:text-fg [&_ol]:list-decimal [&_ol]:ps-6 [&_strong]:text-fg [&_ul]:list-disc [&_ul]:ps-6">
                     {!! $body !!}
                 </div>
             @endif
 
             @if ($service->features->isNotEmpty())
                 <section aria-labelledby="deliverables" class="flex flex-col gap-6">
-                    <h2 id="deliverables" class="type-h3 text-fg">{{ __('What you get') }}</h2>
-                    <ul data-reveal-stagger class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <x-site.section-heading id="deliverables" align="start" :number="$nextSlate()" :eyebrow="__('Deliverables')" :heading="__('What you get')" />
+                    <ul data-reveal-stagger class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         @foreach ($service->features as $feature)
                             @continue(! ($featureTranslation = $feature->exactTranslation($locale)))
-                            <li class="flex items-start gap-3">
+                            <li class="flex items-start gap-3 rounded-cine-media border border-cine-hairline bg-cine-surface p-5">
                                 <x-ui.check-circle :size="22" class="mt-px" />
                                 <span class="flex flex-col gap-1">
                                     <span class="type-label-lg text-fg">{{ $featureTranslation->title }}</span>
@@ -68,7 +73,7 @@
 
             @if ($service->technologies->isNotEmpty())
                 <section aria-labelledby="tech-stack" class="flex flex-col gap-4">
-                    <h2 id="tech-stack" class="type-h4 text-fg">{{ __('Technologies we use') }}</h2>
+                    <x-site.section-heading id="tech-stack" align="start" :number="$nextSlate()" :eyebrow="__('Stack')" :heading="__('Technologies we use')" />
                     <ul class="flex flex-wrap gap-2.5">
                         @foreach ($service->technologies as $technology)
                             <x-site.tech-chip :technology="$technology" />
@@ -83,7 +88,7 @@
 
             @if ($service->children->isNotEmpty())
                 <section aria-labelledby="sub-services" class="flex flex-col gap-4">
-                    <h2 id="sub-services" class="type-h4 text-fg">{{ __('Related services') }}</h2>
+                    <x-site.section-heading id="sub-services" align="start" :number="$nextSlate()" :eyebrow="__('Also available')" :heading="__('Related services')" />
                     <ul data-reveal-stagger class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         @foreach ($service->children as $child)
                             @php($childTranslation = $child->exactTranslation($locale))
@@ -96,7 +101,9 @@
         </div>
 
         <aside class="lg:sticky lg:top-24" aria-labelledby="quote-card">
-            <div class="flex flex-col gap-4 rounded-3xl border border-v2-hairline bg-surface px-6 py-7 shadow-v2-lift">
+            {{-- Sticky estimate card on glass, over a faint indigo leak so the blur has something to catch. --}}
+            <div class="relative isolate flex flex-col gap-4 overflow-hidden rounded-cine-card glass-cine px-6 py-7 shadow-cine-card">
+                <div class="pointer-events-none absolute -end-24 -top-24 -z-10 size-64 rounded-full bg-[radial-gradient(closest-side,rgb(90_61_245/0.28),transparent)]" aria-hidden="true"></div>
                 <h2 id="quote-card" class="type-h4 text-fg">{{ __('Get a free estimate') }}</h2>
                 <p class="type-body-sm text-fg-secondary">{{ __('Tell us about your project and get a free preliminary estimate within 48 hours. No payment required.') }}</p>
                 <x-ui.button :href="$quoteUrl" size="lg" class="w-full" arrow>{{ __('Request a quote') }}</x-ui.button>
@@ -117,7 +124,7 @@
 
     @if ($service->faqs->isNotEmpty())
         <x-site.section aria-labelledby="faq">
-            <x-site.section-heading id="faq" align="start" :eyebrow="__('FAQ')" :heading="__('Frequently asked questions')" />
+            <x-site.section-heading id="faq" align="start" :number="$nextSlate()" :eyebrow="__('FAQ')" :heading="__('Frequently asked questions')" />
             <div class="flex flex-col gap-3">
                 @foreach ($service->faqs as $faq)
                     @continue(! ($faqTranslation = $faq->exactTranslation($locale)))

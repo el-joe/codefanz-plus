@@ -223,7 +223,8 @@ All files are in `resources/images/cinematic/`. Per the owner's image rule, serv
 | Poster: FleetPulse | `project-logistics.jpg` | 50% 45% (max 1200px wide, see phase-1 note) | same | A container port at night with light trails streaking between the cranes. | ميناء حاويات ليلاً تمتد فيه خطوط الضوء بين الرافعات. |
 | Poster: LearnHub | `project-education.jpg` | 50% 45% | same | A glowing globe of light floats in a library hall, circled by paper cranes of light. | كرة أرضية مضيئة تطفو في قاعة مكتبة تحيط بها طيور ورقية من الضوء. |
 | Poster: DocuSense | `project-ai.jpg` | 50% 50% | same | A luminous sphere of intertwined light filaments with orbiting rings in darkness. | كرة مضيئة من خيوط ضوئية متشابكة تدور حولها حلقات في الظلام. |
-| Poster: Atlas Realty (**fallback**) | `project-fintech.jpg` | 50% 50% | same | A heavy vault door opens onto a beam of light with floating glass coins. | باب خزنة ثقيل ينفتح على حزمة ضوء تطفو فيها عملات زجاجية. |
+| Poster: Atlas Realty (real estate) | `project-realty.jpg` | 50% 45% | same | A glass residential tower glows at night behind a still pool where a key of teal light floats. | برج سكني زجاجي يتوهج ليلاً خلف بركة ساكنة يطفو فوقها مفتاح من الضوء الفيروزي. |
+| Poster: fintech / other | `project-fintech.jpg` | 50% 50% | same | A heavy vault door opens onto a beam of light with floating glass coins. | باب خزنة ثقيل ينفتح على حزمة ضوء تطفو فيها عملات زجاجية. |
 | Products → FanzERP | `product-platform.jpg` | cover 16:6.4 (236 tall), 50% 55% | 180 tall | A dark rounded cube with indigo edges on a pedestal, framed by a ring of teal light. | مكعب داكن مستدير الحواف بإطار نيلي على منصة تحيط به حلقة من الضوء الفيروزي. |
 | Products → TalentDesk | `product-toolkit.jpg` | same | same | A stack of floating glass tiles edged with teal light above a violet glow. | مجموعة بلاطات زجاجية معلّقة بحواف فيروزية فوق توهج بنفسجي. |
 | Blog: Engineering (Laravel vs Node, Human-in-the-loop AI) | `blog-engineering.jpg` | 16:9, 50% 50% | same | Precision gears and machined parts rim-lit in teal on a dark workbench. | تروس وقطع ميكانيكية دقيقة تضيئها حواف فيروزية على طاولة عمل داكنة. |
@@ -231,12 +232,12 @@ All files are in `resources/images/cinematic/`. Per the owner's image rule, serv
 | Blog: Strategy (AI scoping = featured + article hero, Milestone payments) | `blog-strategy.jpg` | 16:9, center; article cover 1280×600 with 40px bars | same | A dark glass chessboard with a few pieces casting long shadows. | رقعة شطرنج زجاجية داكنة عليها بضع قطع تلقي ظلالاً طويلة. |
 | Blog: Cloud/performance (Core Web Vitals) | `blog-cloud.jpg` | 16:9, 50% 40% | same | A cloud of glowing teal particles drifts above a dark mountain ridge at night. | سحابة من جزيئات فيروزية متوهجة تنساب فوق سلسلة جبلية داكنة ليلاً. |
 | About → page hero | `about-story.jpg` | cover 1440×540, 60% 50% (keep ≤1440 wide, see phase-1 note) | cover, 70% 50% | A lamp-lit studio table at night with notebooks, the room behind softly out of focus. | طاولة في استوديو ليلاً تضيئها مصباح ودفاتر، والغرفة خلفها ضبابية. |
-| Careers → page hero | `careers.jpg` (**EN: mirrored**; AR: original) | cover 1440×520, doorway on the end side | cover, 30% 50% | Backlit silhouettes walk together toward a bright doorway in a dark loft. | ظلال أشخاص يسيرون معاً نحو باب مضيء في مساحة صناعية مظلمة. |
+| Careers → page hero | `careers-ltr.jpg` (EN, pre-mirrored) · `careers.jpg` (AR, original) | cover 1440×520, doorway on the end side | cover, 30% 50% | Backlit silhouettes walk together toward a bright doorway in a dark loft. | ظلال أشخاص يسيرون معاً نحو باب مضيء في مساحة صناعية مظلمة. |
 | Contact → page hero | `contact.jpg` (`contact-rtl.jpg`) | cover 1440×480, beacon at 75% | cover, 75% 50% | A beacon on a rooftop sends a teal beam over a blurred city at night. | منارة على سطح مبنى ترسل شعاعاً فيروزياً فوق مدينة ضبابية ليلاً. |
 | 404 | `error-404.jpg` | 1200×800 offset, subject at 66% | cover, 55% 50%, copy below | A lone glowing doorway stands in a night desert, leading nowhere. | باب مضيء وحيد يقف في صحراء ليلية ولا يؤدي إلى أي مكان. |
 | 500 | `error-500.jpg` | 1200×800 offset, subject at 66% | same | A dark machine core with a glowing teal ring throws off warm sparks in the haze. | قلب آلة داكن بحلقة فيروزية متوهجة يتطاير منه شرر دافئ وسط الضباب. |
 
-Cover fallback rule (projects/articles without an upload): map by **category** (Health→health, Commerce→ecommerce, Logistics→logistics, Education→education, AI→ai, Fintech/other→fintech; articles: Engineering→engineering, Design→design, Business/Strategy→strategy, Cloud/Performance→cloud). Do not map by id, so covers stay meaningful.
+Cover fallback rule (projects/articles without an upload): map by **category** (Health→health, Commerce→ecommerce, Real estate→realty, Logistics→logistics, Education→education, AI→ai, Fintech/other→fintech; articles: Engineering→engineering, Design→design, Business/Strategy→strategy, Cloud/Performance→cloud). Do not map by id, so covers stay meaningful.
 
 ## 6. Motion spec
 
@@ -300,8 +301,8 @@ Solid-surface pairs: `#F3F4FA` on `#05060D` 18.4:1; `#A3A9C2` on `#0E1124` 8.0:1
 
 ## 9. Open issues
 
-1. **No real-estate still.** Atlas Realty uses `project-fintech` as a fallback. Generate `project-realty` (night glass architecture, keys of light) with the phase-1 prompt grammar.
-2. **Careers EN is a mirrored still.** The art direction allows Pillow mirrors. Add `careers-ltr.jpg` (mirror of the master) so no CSS transform is needed.
+1. ~~**No real-estate still.**~~ Resolved (slice 2): `project-realty` generated (seed 7205, see the image README) and mapped by keyword (real estate, realty, property, listings, rental).
+2. ~~**Careers EN is a mirrored still.**~~ Resolved (slice 2): `careers-ltr.jpg` (Pillow mirror of the master); `SiteImages::localized()` serves `-ltr` files on left-to-right pages.
 3. **Sample figures to confirm.** Stats band (120+, 9, 98%, 24/7) and the project-detail results (−38%, 3×, 7) are existing CMS sample copy from v1/v2, not invented here. They must come from the CMS and be real before launch. The v1 About visual with "120+ / 92% retention" was removed.
 4. **Gallery placeholders.** Project-detail gallery slots show crops of the key art labelled as placeholders. In production they show the project's uploaded screenshots.
 5. **Grain** can't be previewed in Figma (no plugin-API noise effect). The grain is specified for CSS only.

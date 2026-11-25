@@ -1,5 +1,5 @@
 {{--
-    Static site image (App\Services\SiteImages): <picture> with AVIF first, then WebP; a JPEG (v2) or WebP (cinematic)
+    Static site image (App\Services\SiteImages): <picture> with AVIF first, then WebP; a WebP
     <img> fallback; intrinsic width/height (no layout shift); lazy + async decoding by default; `eager` = LCP image
     (eager, fetchpriority high). Decorative by default (alt=""); `described` uses the localized alt text from the image map.
     Cinematic images also get their focal point as object-position (override with `focal`) and, on RTL pages, the `-rtl`
