@@ -382,7 +382,7 @@ class PortfolioContentSeeder extends Seeder
                 'type' => ProjectType::Ecommerce,
                 'featured' => true,
                 'technologies' => ['php', 'laravel', 'mysql', 'tailwindcss', 'flutter'],
-                'services' => ['web-development', 'mobile-app-development', 'api-development'],
+                'services' => ['web-development', 'mobile-app-development', 'api-development', 'ecommerce-development'],
                 'pages' => ['products' => ['product catalogue', 'كتالوج المنتجات']],
                 'en' => [
                     'title' => 'Gaming Digital Store',
@@ -422,7 +422,7 @@ class PortfolioContentSeeder extends Seeder
                 'industry' => 'retail-ecommerce',
                 'type' => ProjectType::Ecommerce,
                 'technologies' => ['php', 'laravel', 'mysql', 'tailwindcss', 'javascript'],
-                'services' => ['web-development', 'api-development', 'ai-integration'],
+                'services' => ['web-development', 'api-development', 'ai-integration', 'ecommerce-development'],
                 'pages' => ['gift' => ['Gift Finder', 'باحث الهدايا'], 'brands' => ['brands directory', 'دليل الماركات']],
                 'en' => [
                     'title' => '3alraf Online Store',
@@ -462,7 +462,7 @@ class PortfolioContentSeeder extends Seeder
                 'industry' => 'accounting-erp',
                 'type' => ProjectType::Saas,
                 'technologies' => ['php', 'laravel', 'mysql', 'redis', 'tailwindcss', 'alpinejs'],
-                'services' => ['web-development', 'api-development'],
+                'services' => ['web-development', 'api-development', 'saas-development'],
                 'pages' => ['pricing' => ['pricing page', 'صفحة الأسعار']],
                 'en' => [
                     'title' => 'Mohaaseb Cloud ERP',
@@ -582,7 +582,7 @@ class PortfolioContentSeeder extends Seeder
                 'industry' => 'retail-ecommerce',
                 'type' => ProjectType::Saas,
                 'technologies' => ['php', 'laravel', 'mysql', 'tailwindcss', 'javascript'],
-                'services' => ['web-development'],
+                'services' => ['web-development', 'saas-development', 'ecommerce-development'],
                 'pages' => ['templates' => ['store templates', 'قوالب المتاجر']],
                 'en' => [
                     'title' => 'Nogrgr',
@@ -622,7 +622,7 @@ class PortfolioContentSeeder extends Seeder
                 'industry' => 'retail-ecommerce',
                 'type' => ProjectType::Saas,
                 'technologies' => ['php', 'laravel', 'livewire', 'mysql', 'tailwindcss'],
-                'services' => ['web-development', 'api-development'],
+                'services' => ['web-development', 'api-development', 'saas-development', 'ecommerce-development'],
                 'pages' => ['pricing' => ['pricing page', 'صفحة الأسعار']],
                 'en' => [
                     'title' => 'Ecommet Store Builder',
@@ -663,7 +663,7 @@ class PortfolioContentSeeder extends Seeder
                 'type' => ProjectType::Ecommerce,
                 'illustrative' => true,
                 'technologies' => ['php', 'laravel', 'mysql', 'redis', 'nextjs', 'react', 'typescript', 'flutter'],
-                'services' => ['web-development', 'mobile-app-development', 'api-development'],
+                'services' => ['web-development', 'mobile-app-development', 'api-development', 'ecommerce-development'],
                 'en' => [
                     'title' => 'Noon Plus',
                     'summary' => 'A multi-market commerce and services platform for eight countries: shopping, deals and gift cards alongside travel, property, classifieds and live media, with dedicated panels for partners, marketers, couriers and agencies.',
@@ -703,7 +703,7 @@ class PortfolioContentSeeder extends Seeder
                 'type' => ProjectType::Ecommerce,
                 'illustrative' => true,
                 'technologies' => ['php', 'laravel', 'mysql', 'tailwindcss', 'alpinejs', 'nextjs', 'react', 'typescript', 'flutter'],
-                'services' => ['web-development', 'mobile-app-development', 'api-development'],
+                'services' => ['web-development', 'mobile-app-development', 'api-development', 'ecommerce-development'],
                 'en' => [
                     'title' => 'Multi-country Marketplace',
                     'summary' => 'A multi-vendor marketplace for the Gulf, Egypt and Jordan where one product can be sold by many vendors, each order splits by vendor, and sellers, marketers, couriers, carriers and travel agencies each get their own panel and API.',

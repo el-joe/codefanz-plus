@@ -34,9 +34,9 @@
         <p class="line-clamp-3 type-body-sm text-fg-secondary">{{ $cardTranslation->excerpt }}</p>
     @endif
     <p class="mt-auto flex items-center gap-2.5">
-        <span class="flex size-8 shrink-0 items-center justify-center rounded-full tile-v2 type-label-sm text-fg-brand" aria-hidden="true">{{ $post->author?->initials() ?? 'CF' }}</span>
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-full tile-v2 type-label-sm text-fg-brand" aria-hidden="true">{{ $post->author?->authorInitials() ?? 'CF' }}</span>
         <span class="flex flex-col">
-            <span class="type-label-sm text-fg">{{ $post->author?->name ?? 'CodeFanz' }}</span>
+            <span class="type-label-sm text-fg">{{ $post->author?->authorName() ?? 'CodeFanz' }}</span>
             <time datetime="{{ $post->published_at?->toDateString() }}" class="type-body-xs text-fg-tertiary">{{ $post->published_at?->locale($cardLocale)->translatedFormat('j M Y') }}</time>
         </span>
     </p>

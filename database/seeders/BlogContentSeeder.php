@@ -29,7 +29,8 @@ use RuntimeException;
  * Markdown, rendered to HTML here and then sanitized by PostTranslation like any editor save), `meta.json` (titles,
  * excerpts, SEO fields, tags, cover alt text) and `cover.jpg`.
  *
- * Not called by DatabaseSeeder. Run it explicitly, after a super admin exists (they are the author and reviewer):
+ * Not called by DatabaseSeeder. Run it explicitly (or through SiteContentSeeder), after a super admin exists (they
+ * are the reviewer, and the author unless CompanyContentSeeder created the "CodeFanz Team" byline account):
  *
  *     php artisan db:seed --class=BlogContentSeeder
  *
@@ -59,6 +60,8 @@ class BlogContentSeeder extends Seeder
         $editor = User::role(Role::SuperAdmin->value)->orderBy('id')->first()
             ?? throw new RuntimeException('BlogContentSeeder needs a super admin to author the articles. Create one first.');
 
+        // The public byline is the "CodeFanz Team" account when CompanyContentSeeder has created it.
+        $author = User::query()->where('email', CompanyContentSeeder::TEAM_AUTHOR_EMAIL)->first() ?? $editor;
         $directory ??= database_path(self::ASSET_DIRECTORY);
         $categories = $this->categories();
         $tags = $this->tags();
@@ -69,7 +72,7 @@ class BlogContentSeeder extends Seeder
 
         try {
             foreach ($posts ?? self::posts() as $position => $post) {
-                $this->seedPost($directory, $post, $newest->subDays(9 * $position), $editor, $categories, $tags);
+                $this->seedPost($directory, $post, $newest->subDays(9 * $position), $editor, $author, $categories, $tags);
                 $this->command?->info("Blog: {$post[0]}");
             }
         } finally {
@@ -84,7 +87,7 @@ class BlogContentSeeder extends Seeder
      * @param  array<string, int>  $categories
      * @param  array<string, int>  $tags
      */
-    private function seedPost(string $directory, array $entry, CarbonImmutable $publishedAt, User $editor, array $categories, array $tags): void
+    private function seedPost(string $directory, array $entry, CarbonImmutable $publishedAt, User $editor, User $author, array $categories, array $tags): void
     {
         [$slug, $arabicSlug, $category] = $entry;
         $folder = "{$directory}/{$slug}";
@@ -96,7 +99,7 @@ class BlogContentSeeder extends Seeder
         $isNew = ! $post->exists;
 
         $post->fill([
-            'author_id' => $editor->getKey(),
+            'author_id' => $author->getKey(),
             'post_category_id' => $categories[$category],
             'status' => PostStatus::Published,
             'origin' => PostOrigin::Human,

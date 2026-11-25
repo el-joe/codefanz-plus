@@ -79,9 +79,9 @@
                         <p class="type-body-md text-cine-text-muted">{{ $featuredTranslation->excerpt }}</p>
                     @endif
                     <p class="flex items-center gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full tile-v2 type-label-md text-fg-brand" aria-hidden="true">{{ $featured->author?->initials() ?? 'CF' }}</span>
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full tile-v2 type-label-md text-fg-brand" aria-hidden="true">{{ $featured->author?->authorInitials() ?? 'CF' }}</span>
                         <span class="flex flex-col">
-                            <span class="type-label-md text-fg">{{ $featured->author?->name ?? 'CodeFanz' }}</span>
+                            <span class="type-label-md text-fg">{{ $featured->author?->authorName() ?? 'CodeFanz' }}</span>
                             <time datetime="{{ $featured->published_at->toDateString() }}" class="type-body-xs text-fg-tertiary">{{ $featured->published_at->locale($locale)->translatedFormat('j M Y') }}</time>
                         </span>
                     </p>

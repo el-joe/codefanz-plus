@@ -1,18 +1,18 @@
 @php
     $locale = app()->getLocale();
     $reasons = [
-        ['trending-up', __('Launch faster'), __('Start from a production-tested core.')],
+        ['trending-up', __('Launch faster'), __('Start from a working core instead of a blank page.')],
         ['palette', __('Customized to you'), __('Workflows, branding and integrations.')],
-        ['shield', __('Supported & updated'), __('Versioned releases with a public changelog.')],
+        ['shield', __('Supported & updated'), __('Maintained by the team that builds it.')],
     ];
 @endphp
 
 <x-layouts.public
-    :title="__('Ready-made software, tailored to your business')"
-    :description="__('Proven platforms we license, customize and support — launch in weeks instead of months.')"
+    :title="__('Software we build and run')"
+    :description="__('SaaS products built by CodeFanz on the same foundations as our client work.')"
     :alternates="\App\Models\Language::active()->keys()->mapWithKeys(fn ($code) => [$code => route('products.index', ['locale' => $code])])->all()">
-    <x-site.page-hero :eyebrow="__('Software products')" :title="__('Ready-made software, tailored to your business')"
-                      :lead="__('Proven platforms we license, customize and support — launch in weeks instead of months.')"
+    <x-site.page-hero :eyebrow="__('Software products')" :title="__('Software we build and run')"
+                      :lead="__('SaaS products built by CodeFanz on the same foundations as our client work.')"
                       :crumbs="[__('Products') => null]" size="sm" />
 
     <x-site.section tone="canvas" inner="" aria-label="{{ __('Products') }}">

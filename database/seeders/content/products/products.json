@@ -1,0 +1,303 @@
+[
+    {
+        "slug": "nogrgr",
+        "ar_slug": "nogrgr",
+        "icon": "cart",
+        "status": "published",
+        "availability": "coming_soon",
+        "pricing_models": [],
+        "portfolio": "nogrgr",
+        "technologies": [
+            "laravel",
+            "php",
+            "mysql",
+            "tailwindcss",
+            "javascript"
+        ],
+        "en": {
+            "name": "Nogrgr",
+            "tagline": "Our multi-tenant store builder: pick a template, choose a plan and launch a branded online store on your own domain. In active development.",
+            "description": "Nogrgr is the second generation of our store-builder SaaS, rebuilt from the ground up on a modular Laravel codebase. Every store gets its own isolated database, and merchants go from choosing a template to a live store through a guided registration.\n\nThe central site, registration flow and owner dashboard are built. Storefront themes, AI features and a white-label app are next on the roadmap. You can read how it is built in the [Nogrgr case study](/en/portfolio/nogrgr).",
+            "features": [
+                {
+                    "title": "Template gallery",
+                    "description": "Ready-made store designs merchants can start from."
+                },
+                {
+                    "title": "Guided registration",
+                    "description": "Plan, payment, verification and domain availability in one flow."
+                },
+                {
+                    "title": "A database per store",
+                    "description": "Each merchant’s data is isolated."
+                },
+                {
+                    "title": "Custom domains",
+                    "description": "Connect your own domain with DNS instructions."
+                },
+                {
+                    "title": "Owner dashboard",
+                    "description": "Switch between stores and manage them from one place."
+                },
+                {
+                    "title": "Arabic and English",
+                    "description": "A bilingual interface from day one."
+                }
+            ],
+            "licensing_notes": null,
+            "seo_title": "Nogrgr: multi-tenant store builder by CodeFanz",
+            "seo_description": "Nogrgr is CodeFanz’s store-builder SaaS: pick a template, choose a plan and launch a branded Arabic and English store on your own domain. In development."
+        },
+        "ar": {
+            "name": "Nogrgr",
+            "tagline": "منصتنا لإنشاء المتاجر: اختر قالبًا وباقة وأطلق متجرًا إلكترونيًا بعلامتك التجارية على نطاقك الخاص. قيد التطوير حاليًا.",
+            "description": "Nogrgr هي الجيل الثاني من منصتنا لإنشاء المتاجر، أُعيد بناؤها من الصفر على كود Laravel مقسّم إلى وحدات. لكل متجر قاعدة بيانات مستقلة، وينتقل التاجر من اختيار القالب إلى متجر يعمل عبر تسجيل موجّه خطوة بخطوة.\n\nاكتمل بناء الموقع الرئيسي ومسار التسجيل ولوحة تحكم المالك، وتأتي قوالب واجهات المتاجر وميزات الذكاء الاصطناعي والتطبيق بعلامة التاجر في المراحل التالية. يمكنك قراءة تفاصيل البناء في [دراسة حالة Nogrgr](/ar/portfolio/منصة-nogrgr).",
+            "features": [
+                {
+                    "title": "معرض القوالب",
+                    "description": "تصاميم متاجر جاهزة يبدأ منها التاجر."
+                },
+                {
+                    "title": "تسجيل موجّه",
+                    "description": "الباقة والدفع والتحقق وتوفر النطاق في مسار واحد."
+                },
+                {
+                    "title": "قاعدة بيانات لكل متجر",
+                    "description": "بيانات كل تاجر معزولة."
+                },
+                {
+                    "title": "نطاقات خاصة",
+                    "description": "اربط نطاقك الخاص مع تعليمات إعداد DNS."
+                },
+                {
+                    "title": "لوحة تحكم المالك",
+                    "description": "التنقل بين المتاجر وإدارتها من مكان واحد."
+                },
+                {
+                    "title": "العربية والإنجليزية",
+                    "description": "واجهة ثنائية اللغة من اليوم الأول."
+                }
+            ],
+            "licensing_notes": null,
+            "seo_title": "Nogrgr: منصة إنشاء متاجر متعددة المستأجرين من CodeFanz",
+            "seo_description": "Nogrgr منصة SaaS من CodeFanz لإنشاء المتاجر: اختر قالبًا وباقة وأطلق متجرًا بالعربية والإنجليزية على نطاقك الخاص. قيد التطوير."
+        }
+    },
+    {
+        "slug": "ecommet",
+        "ar_slug": "ecommet",
+        "icon": "cart",
+        "status": "draft",
+        "availability": "available",
+        "pricing_models": [],
+        "portfolio": "multi-vendor-store-builder",
+        "technologies": [
+            "laravel",
+            "php",
+            "mysql",
+            "livewire",
+            "tailwindcss"
+        ],
+        "en": {
+            "name": "Ecommet Store Builder",
+            "tagline": "The first generation of our store builder: merchants register, choose a plan and get their own storefront in Arabic, English or French.",
+            "description": "Ecommet lets merchants open an online store without hiring a developer: register, choose a plan, pay and follow an onboarding wizard to a live storefront with checkout, order tracking, returns and invoices. The platform runs super-admin, merchant and affiliate dashboards.\n\nIts successor, Nogrgr, is in active development. See the [Ecommet case study](/en/portfolio/multi-vendor-store-builder).",
+            "features": [
+                {
+                    "title": "Merchant storefronts",
+                    "description": "Catalogue, offers, cart, checkout, order tracking and returns."
+                },
+                {
+                    "title": "Three dashboards",
+                    "description": "Super admin, store owner and affiliate."
+                },
+                {
+                    "title": "Multiple gateways",
+                    "description": "Stripe, PayPal, Mollie and Iyzico among others."
+                },
+                {
+                    "title": "Languages per store",
+                    "description": "Arabic, English and French."
+                }
+            ],
+            "licensing_notes": null,
+            "seo_title": "Ecommet store builder by CodeFanz",
+            "seo_description": "Ecommet is CodeFanz’s first-generation store-builder SaaS with merchant storefronts, three dashboards and multiple payment gateways."
+        },
+        "ar": {
+            "name": "منصة Ecommet لإنشاء المتاجر",
+            "tagline": "الجيل الأول من منصتنا لإنشاء المتاجر: يسجّل التاجر ويختار باقة ويحصل على متجره بالعربية أو الإنجليزية أو الفرنسية.",
+            "description": "تتيح Ecommet للتجار فتح متجر إلكتروني دون الاستعانة بمطوّر: التسجيل واختيار الباقة والدفع ثم معالج إعداد يوصلهم إلى متجر يعمل بإتمام الشراء وتتبع الطلبات والمرتجعات والفواتير. وتدير المنصة لوحات تحكم للمدير العام والتاجر والمسوّق.\n\nخليفتها Nogrgr قيد التطوير حاليًا. اطّلع على [دراسة حالة Ecommet](/ar/portfolio/منصة-ecommet-لإنشاء-المتاجر).",
+            "features": [
+                {
+                    "title": "واجهات متاجر للتجار",
+                    "description": "الكتالوج والعروض والسلة وإتمام الشراء وتتبع الطلبات والمرتجعات."
+                },
+                {
+                    "title": "ثلاث لوحات تحكم",
+                    "description": "للمدير العام ومالك المتجر والمسوّق."
+                },
+                {
+                    "title": "بوابات دفع متعددة",
+                    "description": "منها Stripe وPayPal وMollie وIyzico."
+                },
+                {
+                    "title": "لغات لكل متجر",
+                    "description": "العربية والإنجليزية والفرنسية."
+                }
+            ],
+            "licensing_notes": null,
+            "seo_title": "منصة Ecommet لإنشاء المتاجر من CodeFanz",
+            "seo_description": "Ecommet الجيل الأول من منصة CodeFanz لإنشاء المتاجر، بواجهات للتجار وثلاث لوحات تحكم وبوابات دفع متعددة."
+        }
+    },
+    {
+        "slug": "mohaaseb",
+        "ar_slug": "محاسب",
+        "icon": "layers",
+        "status": "draft",
+        "availability": "available",
+        "pricing_models": [],
+        "portfolio": "mohaaseb",
+        "technologies": [
+            "laravel",
+            "php",
+            "mysql"
+        ],
+        "en": {
+            "name": "Mohaaseb Cloud ERP",
+            "tagline": "A multi-tenant cloud ERP: point of sale, purchasing, inventory, accounting, HR and bookings, unlocked by plan.",
+            "description": "Mohaaseb gives each company its own isolated workspace with modules for sales, purchases, inventory, accounting, HR, contracting and bookings, enabled by subscription plan. Companies sign up from the public site and pay online.\n\nDraft: confirm that Mohaaseb is offered as a CodeFanz product before publishing. See the [Mohaaseb case study](/en/portfolio/mohaaseb).",
+            "features": [
+                {
+                    "title": "Point of sale and sales",
+                    "description": null
+                },
+                {
+                    "title": "Purchasing and inventory",
+                    "description": null
+                },
+                {
+                    "title": "Accounting with country packs",
+                    "description": null
+                },
+                {
+                    "title": "HR and employee portal",
+                    "description": null
+                },
+                {
+                    "title": "Self-service sign-up",
+                    "description": null
+                }
+            ],
+            "licensing_notes": null,
+            "seo_title": "Mohaaseb Cloud ERP",
+            "seo_description": "A bilingual multi-tenant cloud ERP with POS, inventory, accounting, HR and bookings."
+        },
+        "ar": {
+            "name": "محاسب: نظام ERP سحابي",
+            "tagline": "نظام ERP سحابي متعدد المستأجرين: نقاط البيع والمشتريات والمخزون والمحاسبة والموارد البشرية والحجوزات، حسب الباقة.",
+            "description": "يمنح «محاسب» كل شركة مساحة عمل معزولة بوحدات للمبيعات والمشتريات والمخزون والمحاسبة والموارد البشرية والمقاولات والحجوزات، تُفعَّل حسب باقة الاشتراك. وتسجّل الشركات من الموقع العام وتدفع إلكترونيًا.\n\nمسودة: يجب تأكيد أن «محاسب» منتج تقدّمه CodeFanz قبل النشر.",
+            "features": [
+                {
+                    "title": "نقاط البيع والمبيعات",
+                    "description": null
+                },
+                {
+                    "title": "المشتريات والمخزون",
+                    "description": null
+                },
+                {
+                    "title": "المحاسبة بحزم خاصة بكل دولة",
+                    "description": null
+                },
+                {
+                    "title": "الموارد البشرية وبوابة الموظفين",
+                    "description": null
+                },
+                {
+                    "title": "التسجيل الذاتي",
+                    "description": null
+                }
+            ],
+            "licensing_notes": null,
+            "seo_title": "محاسب: نظام ERP سحابي",
+            "seo_description": "نظام ERP سحابي ثنائي اللغة متعدد المستأجرين يضم نقاط البيع والمخزون والمحاسبة والموارد البشرية والحجوزات."
+        }
+    },
+    {
+        "slug": "hrm-plus",
+        "ar_slug": "hrm-plus",
+        "icon": "users",
+        "status": "draft",
+        "availability": "available",
+        "pricing_models": [],
+        "portfolio": "hrm-plus",
+        "technologies": [
+            "laravel",
+            "php",
+            "mysql",
+            "flutter"
+        ],
+        "en": {
+            "name": "HRM Plus",
+            "tagline": "An HR platform with an admin dashboard, an employee self-service portal and a Flutter app.",
+            "description": "HRM Plus covers attendance, leave, payroll, requests, performance and recruitment, with role-based access so managers only see their own teams.\n\nDraft: confirm that HRM Plus is offered as a CodeFanz product before publishing. See the [HRM Plus case study](/en/portfolio/hrm-plus).",
+            "features": [
+                {
+                    "title": "Attendance and leave",
+                    "description": null
+                },
+                {
+                    "title": "Payroll",
+                    "description": null
+                },
+                {
+                    "title": "Employee self-service portal and app",
+                    "description": null
+                },
+                {
+                    "title": "Performance and recruitment",
+                    "description": null
+                },
+                {
+                    "title": "PDF and Excel reports",
+                    "description": null
+                }
+            ],
+            "licensing_notes": null,
+            "seo_title": "HRM Plus",
+            "seo_description": "An Arabic-first HR platform with attendance, leave, payroll, an employee portal and a Flutter app."
+        },
+        "ar": {
+            "name": "HRM Plus للموارد البشرية",
+            "tagline": "منصة موارد بشرية بلوحة تحكم للإدارة وبوابة خدمة ذاتية للموظفين وتطبيق Flutter.",
+            "description": "تغطي HRM Plus الحضور والإجازات والرواتب والطلبات وتقييم الأداء والتوظيف، مع صلاحيات حسب الدور بحيث لا يرى كل مدير إلا فريقه.\n\nمسودة: يجب تأكيد أن HRM Plus منتج تقدّمه CodeFanz قبل النشر.",
+            "features": [
+                {
+                    "title": "الحضور والإجازات",
+                    "description": null
+                },
+                {
+                    "title": "الرواتب",
+                    "description": null
+                },
+                {
+                    "title": "بوابة وتطبيق للخدمة الذاتية",
+                    "description": null
+                },
+                {
+                    "title": "تقييم الأداء والتوظيف",
+                    "description": null
+                },
+                {
+                    "title": "تقارير PDF وExcel",
+                    "description": null
+                }
+            ],
+            "licensing_notes": null,
+            "seo_title": "HRM Plus للموارد البشرية",
+            "seo_description": "منصة موارد بشرية عربية أولًا تضم الحضور والإجازات والرواتب وبوابة للموظفين وتطبيق Flutter."
+        }
+    }
+]

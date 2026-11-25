@@ -33,7 +33,7 @@
         'articleSection' => $categoryTranslation?->name,
         'keywords' => $post->tags->map(fn ($tag) => $tag->exactTranslation($locale)?->name)->filter()->implode(', ') ?: null,
         'image' => $ogImage ? [url($ogImage->url())] : null,
-        'author' => array_filter(['@type' => 'Person', 'name' => $author?->name ?? 'CodeFanz', 'jobTitle' => $authorTitle]),
+        'author' => array_filter(['@type' => 'Person', 'name' => $author?->authorName() ?? 'CodeFanz', 'jobTitle' => $authorTitle]),
         'publisher' => ['@type' => 'Organization', 'name' => 'CodeFanz', 'url' => route('home')],
     ], fn ($value) => $value !== null && $value !== '');
     $breadcrumbSchema = [
@@ -109,9 +109,9 @@
 
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <p class="flex items-center gap-3">
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full tile-v2 type-label-md text-fg-brand" aria-hidden="true">{{ $author?->initials() ?? 'CF' }}</span>
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full tile-v2 type-label-md text-fg-brand" aria-hidden="true">{{ $author?->authorInitials() ?? 'CF' }}</span>
                     <span class="flex flex-col">
-                        <span class="type-label-md text-fg">{{ $author?->name ?? 'CodeFanz' }}</span>
+                        <span class="type-label-md text-fg">{{ $author?->authorName() ?? 'CodeFanz' }}</span>
                         <span class="type-body-xs text-fg-tertiary">
                             @if ($authorTitle){{ $authorTitle }} · @endif
                             <time datetime="{{ $post->published_at->toIso8601String() }}">{{ $post->published_at->locale($locale)->translatedFormat('j M Y') }}</time>
@@ -194,9 +194,9 @@
                 @endif
 
                 <section class="flex items-start gap-4 rounded-cine-card border border-cine-hairline bg-cine-surface p-6" aria-label="{{ __('About the author') }}" data-author-bio>
-                    <span class="flex size-12 shrink-0 items-center justify-center rounded-full tile-v2 type-label-lg text-fg-brand" aria-hidden="true">{{ $author?->initials() ?? 'CF' }}</span>
+                    <span class="flex size-12 shrink-0 items-center justify-center rounded-full tile-v2 type-label-lg text-fg-brand" aria-hidden="true">{{ $author?->authorInitials() ?? 'CF' }}</span>
                     <div class="flex flex-col gap-1">
-                        <p class="type-label-lg text-fg">{{ $author?->name ?? 'CodeFanz' }}</p>
+                        <p class="type-label-lg text-fg">{{ $author?->authorName() ?? 'CodeFanz' }}</p>
                         @if ($authorTitle)
                             <p class="type-body-sm text-fg-tertiary">{{ $authorTitle }}</p>
                         @endif

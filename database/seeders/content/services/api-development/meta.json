@@ -1,0 +1,112 @@
+{
+    "ar_slug": "تطوير-واجهات-api",
+    "tier": "specialist",
+    "icon": "plug",
+    "featured": false,
+    "technologies": [
+        "laravel",
+        "php",
+        "mysql",
+        "redis"
+    ],
+    "cover_alt": {
+        "en": "Streams of light particles flow between two glass pillars through fog.",
+        "ar": "تيارات من جزيئات الضوء تتدفق بين عمودين زجاجيين عبر الضباب."
+    },
+    "en": {
+        "title": "API Development & Integrations",
+        "summary": "Documented REST APIs for mobile apps and partners, and reliable integrations with payment gateways, affiliate networks, messaging and the other systems your business depends on.",
+        "seo_title": "API development and system integrations | CodeFanz",
+        "seo_description": "CodeFanz designs documented Laravel APIs for apps and partners and integrates payment gateways, affiliate networks, messaging and third-party systems."
+    },
+    "ar": {
+        "title": "تطوير واجهات API والتكاملات",
+        "summary": "واجهات REST موثّقة لتطبيقات الجوال والشركاء، وتكاملات موثوقة مع بوابات الدفع وشبكات التسويق بالعمولة والمراسلة وبقية الأنظمة التي يعتمد عليها عملك.",
+        "seo_title": "تطوير واجهات API وتكامل الأنظمة | CodeFanz",
+        "seo_description": "تصمّم CodeFanz واجهات API موثّقة بـ Laravel للتطبيقات والشركاء، وتربط بوابات الدفع وشبكات التسويق بالعمولة والمراسلة والأنظمة الخارجية."
+    },
+    "deliverables": [
+        {
+            "en": {
+                "title": "REST API",
+                "description": "Versioned endpoints with authentication and consistent errors."
+            },
+            "ar": {
+                "title": "واجهة REST",
+                "description": "نقاط اتصال بإصدارات وتسجيل دخول وأخطاء متسقة."
+            }
+        },
+        {
+            "en": {
+                "title": "OpenAPI documentation",
+                "description": "Reference docs your app developers and partners can use."
+            },
+            "ar": {
+                "title": "توثيق OpenAPI",
+                "description": "مرجع يستخدمه مطوّرو تطبيقك وشركاؤك."
+            }
+        },
+        {
+            "en": {
+                "title": "Third-party integrations",
+                "description": "Payments, affiliate networks, messaging, maps and sign-in."
+            },
+            "ar": {
+                "title": "تكاملات خارجية",
+                "description": "الدفع وشبكات العمولة والمراسلة والخرائط وتسجيل الدخول."
+            }
+        },
+        {
+            "en": {
+                "title": "Webhooks and background jobs",
+                "description": "Queued processing that is safe to retry."
+            },
+            "ar": {
+                "title": "إشعارات ومهام في الخلفية",
+                "description": "معالجة في قوائم انتظار آمنة عند إعادة المحاولة."
+            }
+        },
+        {
+            "en": {
+                "title": "Automated tests",
+                "description": "Coverage for endpoints and integration edge cases."
+            },
+            "ar": {
+                "title": "اختبارات آلية",
+                "description": "تغطية لنقاط الاتصال والحالات الحدّية في التكاملات."
+            }
+        }
+    ],
+    "faqs": [
+        {
+            "en": {
+                "question": "Can you integrate with a system that has poor documentation?",
+                "answer": "Often, yes. We start with a short spike to confirm what the system really does before committing to a plan."
+            },
+            "ar": {
+                "question": "هل يمكنكم الربط مع نظام توثيقه ضعيف؟",
+                "answer": "غالبًا نعم. نبدأ بتجربة قصيرة للتأكد مما يفعله النظام فعلًا قبل الالتزام بخطة."
+            }
+        },
+        {
+            "en": {
+                "question": "Do you build APIs for existing platforms?",
+                "answer": "Yes, for Laravel platforms in particular. For other stacks we review the codebase first."
+            },
+            "ar": {
+                "question": "هل تبنون واجهات API لمنصات قائمة؟",
+                "answer": "نعم، خاصةً منصات Laravel. أما التقنيات الأخرى فنراجع الكود أولًا."
+            }
+        },
+        {
+            "en": {
+                "question": "How do you keep integrations from breaking silently?",
+                "answer": "Logging, retries with backoff, alerts on repeated failures and tests that run on every change."
+            },
+            "ar": {
+                "question": "كيف تمنعون تعطل التكاملات بصمت؟",
+                "answer": "بالسجلات وإعادة المحاولة المتدرجة وتنبيهات عند تكرار الفشل واختبارات تعمل مع كل تغيير."
+            }
+        }
+    ]
+}
