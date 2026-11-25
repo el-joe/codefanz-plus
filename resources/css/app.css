@@ -96,6 +96,38 @@
     --shadow-v2-header: 0 1px 0 rgb(20 24 38 / 0.06);
 
     --ease-v2: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* Cinematic public theme (docs/DESIGN_CINEMATIC_SCREENS.md §3). Used on the public website only (`[data-site]`). */
+    --color-cine-void: #05060d;
+    --color-cine-night: #07091a;
+    --color-cine-surface: #0e1124;
+    --color-cine-surface-2: #151936;
+    --color-cine-hairline: rgb(255 255 255 / 0.08);
+    --color-cine-hairline-strong: rgb(255 255 255 / 0.16);
+    --color-cine-indigo: #5a3df5;
+    --color-cine-indigo-press: #4a2fd6;
+    --color-cine-indigo-hover: #6e56ff;
+    --color-cine-indigo-300: #9c8cff;
+    --color-cine-teal: #1ad5c8;
+    --color-cine-amber: #ffb45c;
+    --color-cine-text: #f3f4fa;
+    --color-cine-text-soft: #c9cddd;
+    --color-cine-text-muted: #a3a9c2;
+    --color-cine-placeholder: #8a90a8;
+
+    --radius-cine-control: 12px;
+    --radius-cine-media: 16px;
+    --radius-cine-card: 24px;
+    --radius-cine-band: 28px;
+
+    --shadow-cine-card: 0 24px 48px rgb(5 6 13 / 0.6);
+    --shadow-cine-card-hover: 0 32px 56px rgb(5 6 13 / 0.7), 0 0 40px rgb(90 61 245 / 0.2);
+    --shadow-cine-glow: 0 12px 32px rgb(90 61 245 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.18);
+    --shadow-cine-glow-hover: 0 16px 40px rgb(90 61 245 / 0.6), 0 0 18px rgb(255 180 92 / 0.35);
+    --shadow-cine-band: 0 40px 120px rgb(90 61 245 / 0.18);
+
+    --ease-cine: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ease-cine-bars: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @theme inline {
@@ -273,18 +305,12 @@
     }
 
     /*
-     * v2 focus ring (v2/Focus/Ring): a 3px brand ring 2px off the element. Drawn as an outline rather than the spec's
-     * box-shadow so it survives shadow utilities (button glow) and forced-colors mode; brand at 85% instead of 60%
-     * keeps the ring ≥ 3:1 against the canvas (WCAG 1.4.11).
+     * Cinematic focus ring (States & Motion board, "03 — Focus ring"): 2px #9C8CFF 3px off the element (7.3:1 on void).
+     * Drawn as an outline rather than the spec's box-shadow halo so it survives shadow utilities and forced-colors mode.
      */
     [data-site] :focus-visible {
-        outline: 3px solid rgb(90 61 245 / 0.85);
-        outline-offset: 2px;
-    }
-
-    [data-site] {
-        --cf-bg-canvas: #fcfcff;
-        --cf-text-secondary: #5b6478;
+        outline: 2px solid #9c8cff;
+        outline-offset: 3px;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -610,9 +636,9 @@
     }
 }
 
-/* Display gradient (hero second line, 404 code): indigo → teal, kept at 90deg in RTL. */
+/* Display gradient (404 code, inner pages): cinematic indigo-300 → indigo → teal on dark, kept at 90deg in RTL. */
 @utility text-gradient-v2 {
-    background-image: linear-gradient(90deg, #5a3df5 0%, #6e56ff 55%, var(--color-v2-gradient-end) 100%);
+    background-image: linear-gradient(90deg, #9c8cff 0%, #6e56ff 45%, #1ad5c8 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -631,10 +657,10 @@
     }
 }
 
-/* Icon tiles: service/industry (light gradient + brand hairline) and product (brand → violet + glow). */
+/* Icon tiles (public site only): cinematic indigo at 16% with an indigo-300 hairline at 40% (§4.5); product tile = brand → violet + glow. */
 @utility tile-v2 {
-    background-image: linear-gradient(135deg, #f0eeff, #e8fffc);
-    box-shadow: inset 0 0 0 1px rgb(90 61 245 / 0.12);
+    background-color: rgb(90 61 245 / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(156 140 255 / 0.4);
 }
 
 @utility tile-v2-product {
@@ -837,84 +863,559 @@ html:has([data-consent-banner]:not([hidden])) {
     scroll-padding-bottom: 14rem;
 }
 
+
+/* ==========================================================================
+ * Cinematic public theme (docs/DESIGN_CINEMATIC.md, docs/DESIGN_CINEMATIC_SCREENS.md). Everything below applies to the
+ * public website only: the public and error layouts mark <html data-theme="cinematic" class="dark"> and
+ * <body data-site>. Admin and portal keep their light/dark toggle and v1/v2 tokens.
+ * ========================================================================== */
+
 /*
- * v2 glass header (Figma Navbar state=top / state=scrolled). Without JavaScript the header always uses the glass
- * state so content never scrolls under a transparent bar; header-scroll.js marks it [data-scroll-enhanced] and
- * toggles .is-scrolled after 8px. Browsers without backdrop-filter get an opaque white bar instead.
+ * Dark semantic tokens. Unlayered so they beat the layered defaults, and repeated on nested `.dark` blocks so the admin
+ * dark palette never leaks into a public band. v2 colour tokens are remapped too, so inner pages that still use the
+ * v2 classes (bg-v2-canvas, text-v2-display, border-v2-hairline…) are readable on void until their cinematic pass.
+ */
+html[data-theme='cinematic'],
+[data-site],
+[data-site] .dark {
+    --cf-bg-canvas: #05060d;
+    --cf-bg-surface: #0e1124;
+    --cf-bg-surface-raised: #151936;
+    --cf-bg-subtle: #151936;
+    --cf-bg-muted: #1d2245;
+    --cf-bg-inverse: #f3f4fa;
+    --cf-bg-brand: #5a3df5;
+    --cf-bg-brand-hover: #6e56ff;
+    --cf-bg-brand-subtle: #1f1856;
+    --cf-bg-accent: #1ad5c8;
+    --cf-bg-accent-subtle: #0b3634;
+    --cf-bg-success-subtle: #0b3a26;
+    --cf-bg-warning-subtle: #3d2710;
+    --cf-bg-danger: #d92d20;
+    --cf-bg-danger-hover: #b42318;
+    --cf-bg-danger-subtle: #3f1714;
+    --cf-bg-info-subtle: #102a4c;
+    --cf-bg-disabled: #1d2245;
+
+    --cf-text-primary: #f3f4fa;
+    --cf-text-secondary: #a3a9c2;
+    --cf-text-tertiary: #8a90a8;
+    --cf-text-disabled: #5d6380;
+    --cf-text-inverse: #05060d;
+    --cf-text-on-brand: #ffffff;
+    --cf-text-brand: #9c8cff;
+    --cf-text-accent: #1ad5c8;
+    --cf-text-success: #6ce9a6;
+    --cf-text-warning: #fec84b;
+    --cf-text-danger: #fda29b;
+    --cf-text-info: #84caff;
+
+    --cf-border-default: rgb(255 255 255 / 0.1);
+    --cf-border-strong: rgb(255 255 255 / 0.24);
+    --cf-border-subtle: rgb(255 255 255 / 0.06);
+    --cf-border-brand: #9c8cff;
+    --cf-border-focus: #9c8cff;
+    --cf-border-danger: #fda29b;
+    --cf-border-success: #6ce9a6;
+    --cf-border-warning: #fec84b;
+    --cf-border-info: #84caff;
+
+    --cf-icon-primary: #c9cddd;
+    --cf-icon-secondary: #a3a9c2;
+    --cf-icon-brand: #9c8cff;
+    /* Check icons are teal on the cinematic site (§4.2 trust row, §4.5 product features). */
+    --cf-icon-success: #1ad5c8;
+
+    --color-v2-canvas: #05060d;
+    --color-v2-tint: #07091a;
+    --color-v2-night: #07091a;
+    --color-v2-glass: rgb(7 9 26 / 0.72);
+    --color-v2-hairline: rgb(255 255 255 / 0.08);
+    --color-v2-hairline-dark: rgb(255 255 255 / 0.1);
+    --color-v2-display: #f3f4fa;
+    --color-v2-muted: #a3a9c2;
+    --color-v2-grid: rgb(90 61 245 / 0.06);
+    --color-v2-gradient-end: #1ad5c8;
+
+    color-scheme: dark;
+}
+
+/* Type scale (§3.5). Arabic (Cairo) never gets negative tracking or uppercase. */
+@utility type-cinema {
+    font-size: clamp(3.5rem, 7.2vw, 6.5rem);
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: clamp(3rem, 5.85vw, 5.25rem);
+        line-height: 1.34;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-cine-display-m {
+    font-size: 3rem;
+    line-height: 3rem;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 2.5rem;
+        line-height: 3.75rem;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-cine-h2 {
+    font-size: 3.5rem;
+    line-height: 3.75rem;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 2.875rem;
+        line-height: 4.25rem;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-cine-h2-mobile {
+    font-size: 2.125rem;
+    line-height: 2.375rem;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 1.875rem;
+        line-height: 2.875rem;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-slate {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.16em;
+    font-weight: 600;
+    text-transform: uppercase;
+
+    @media (width >= 64rem) {
+        font-size: 0.75rem;
+        letter-spacing: 0.18em;
+    }
+
+    &:where([dir='rtl'] *) {
+        font-size: 0.8125rem;
+        line-height: 1.25rem;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+}
+
+@utility type-stat {
+    font-size: 2.75rem;
+    line-height: 3rem;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+
+    @media (width >= 64rem) {
+        font-size: 4.5rem;
+        line-height: 4.5rem;
+    }
+}
+
+@utility type-stat-label {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    text-transform: uppercase;
+
+    &:where([dir='rtl'] *) {
+        font-size: 1rem;
+        line-height: 1.5rem;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+}
+
+@utility type-card-title {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        line-height: 2.125rem;
+        letter-spacing: 0;
+    }
+}
+
+/* Display gradients (§3.2): the hero accent runs right → left in Arabic; stat numbers use the 2-stop light gradient. */
+@utility text-gradient-cine {
+    background-image: linear-gradient(90deg, #9c8cff 0%, #6e56ff 45%, #1ad5c8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    &:where([dir='rtl'] *) {
+        background-image: linear-gradient(270deg, #9c8cff 0%, #6e56ff 45%, #1ad5c8 100%);
+    }
+}
+
+@utility text-gradient-cine-light {
+    background-image: linear-gradient(90deg, #9c8cff 0%, #1ad5c8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Glass over imagery (§4.5): surface at 62% + 20px blur, hairline, inner top light. Solid surface fallback. */
+@utility glass-cine {
+    background-color: rgb(14 17 36 / 0.62);
+    border: 1px solid var(--color-cine-hairline);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        background-color: rgb(14 17 36 / 0.94);
+    }
+}
+
+/* Scrims (§3.2, all void #05060D). "Start side" flips to the right in RTL. */
+@utility scrim-hero {
+    background-image:
+        linear-gradient(to bottom, rgb(5 6 13 / 0) 60%, rgb(5 6 13 / 0.85) 100%),
+        linear-gradient(to right, rgb(5 6 13 / 0.92) 0%, rgb(5 6 13 / 0.6) 40%, rgb(5 6 13 / 0) 70%);
+
+    &:where([dir='rtl'] *) {
+        background-image:
+            linear-gradient(to bottom, rgb(5 6 13 / 0) 60%, rgb(5 6 13 / 0.85) 100%),
+            linear-gradient(to left, rgb(5 6 13 / 0.92) 0%, rgb(5 6 13 / 0.6) 40%, rgb(5 6 13 / 0) 70%);
+    }
+}
+
+@utility scrim-hero-mobile {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.78) 0%, rgb(5 6 13 / 0.55) 36%, rgb(5 6 13 / 0.05) 50%, rgb(5 6 13 / 0.2) 66%, rgb(5 6 13 / 0.9) 80%, rgb(5 6 13 / 1) 100%);
+}
+
+@utility scrim-section {
+    background-image:
+        linear-gradient(to bottom, rgb(5 6 13 / 0.9) 0%, rgb(5 6 13 / 0) 18%, rgb(5 6 13 / 0.3) 50%, rgb(5 6 13 / 1) 100%),
+        linear-gradient(to right, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.78) 45%, rgb(5 6 13 / 0.25) 80%, rgb(5 6 13 / 0.2) 100%);
+
+    &:where([dir='rtl'] *) {
+        background-image:
+            linear-gradient(to bottom, rgb(5 6 13 / 0.9) 0%, rgb(5 6 13 / 0) 18%, rgb(5 6 13 / 0.3) 50%, rgb(5 6 13 / 1) 100%),
+            linear-gradient(to left, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.78) 45%, rgb(5 6 13 / 0.25) 80%, rgb(5 6 13 / 0.2) 100%);
+    }
+
+    @media (width < 64rem) {
+        /* Mobile (§3.2 --cine-scrim-section-mobile, strengthened: the measured lead over the offset still was < 4.5:1). */
+        background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.9) 0%, rgb(5 6 13 / 0.82) 30%, rgb(5 6 13 / 0.8) 60%, rgb(5 6 13 / 1) 100%);
+    }
+}
+
+@utility scrim-poster {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0) 20%, rgb(5 6 13 / 0.78) 55%, rgb(5 6 13 / 0.97) 100%);
+}
+
+@utility scrim-cta {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.88) 0%, rgb(5 6 13 / 0.75) 60%, rgb(5 6 13 / 0.45) 100%);
+
+    @media (width >= 64rem) {
+        background-image: linear-gradient(to right, rgb(5 6 13 / 0.92) 0%, rgb(5 6 13 / 0.72) 55%, rgb(5 6 13 / 0.2) 100%);
+
+        &:where([dir='rtl'] *) {
+            background-image: linear-gradient(to left, rgb(5 6 13 / 0.92) 0%, rgb(5 6 13 / 0.72) 55%, rgb(5 6 13 / 0.2) 100%);
+        }
+    }
+}
+
+@utility scrim-stats {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.85), rgb(5 6 13 / 0.72) 50%, rgb(5 6 13 / 0.85));
+}
+
+@utility scrim-footer {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 1) 0%, rgb(5 6 13 / 0.78) 45%, rgb(5 6 13 / 0.45) 100%);
+}
+
+@utility vignette-cine {
+    background-image: radial-gradient(ellipse at center, transparent 55%, rgb(5 6 13 / 0.75) 100%);
+}
+
+/* Anamorphic flare (§3.2): a 1px teal line with a soft halo, drawn toward the copy. Sweeps once on load (motion-safe). */
+@utility flare-cine {
+    height: 1px;
+    background-image: linear-gradient(90deg, transparent, #1ad5c8);
+    background-size: 200% 100%;
+    background-position: 0 0;
+    box-shadow: 0 0 6px #1ad5c8;
+
+    &:where([dir='rtl'] *) {
+        background-image: linear-gradient(270deg, transparent, #1ad5c8);
+    }
+}
+
+/*
+ * One-shot light sweep (§3.2 --cine-sweep) on hover, for buttons and cards. A ::before band whose gradient position
+ * travels across the element (background-position, so the element never needs overflow: hidden and keyboard focus
+ * rings stay visible). Pointer devices only; none under reduced motion.
+ */
+@utility sweep {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: inherit;
+        pointer-events: none;
+        background-image: linear-gradient(120deg, transparent 38%, rgb(255 255 255 / 0.12) 50%, transparent 62%);
+        background-size: 300% 100%;
+        background-position: 100% 0;
+        background-repeat: no-repeat;
+        opacity: 0;
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        &:hover::before {
+            animation: cine-sweep var(--sweep-duration, 900ms) ease-out 1;
+        }
+    }
+}
+
+@keyframes cine-sweep {
+    0% {
+        opacity: 1;
+        background-position: 100% 0;
+    }
+
+    100% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+}
+
+/* Film grain (§3.7): one fixed overlay, a 6-frame jitter every 0.4s (transform only), static under reduced motion. */
+[data-site]::after {
+    content: '';
+    position: fixed;
+    inset: -4rem;
+    z-index: 45;
+    pointer-events: none;
+    background-image: url('/images/cinematic/grain-128.png');
+    background-size: 128px 128px;
+    opacity: 0.12;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-site]::after {
+        animation: cine-grain 0.4s steps(6) infinite;
+    }
+}
+
+@keyframes cine-grain {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    20% {
+        transform: translate3d(-2rem, 1rem, 0);
+    }
+
+    40% {
+        transform: translate3d(1.5rem, -2rem, 0);
+    }
+
+    60% {
+        transform: translate3d(-1rem, 2.5rem, 0);
+    }
+
+    80% {
+        transform: translate3d(2.5rem, 1.5rem, 0);
+    }
+
+    100% {
+        transform: translate3d(-1.5rem, -1rem, 0);
+    }
+}
+
+/*
+ * Header (§4.1, States & Motion "01 — Header"). The header overlays the top of the page (negative bottom margin in the
+ * layout) so it can shrink 80 → 64 after 8px of scroll without moving content (no CLS). Without JavaScript it always
+ * shows the night-glass state; header-scroll.js marks it [data-scroll-enhanced] and toggles .is-scrolled.
  */
 [data-site-header] {
     transition:
-        background-color 200ms ease-out,
-        box-shadow 200ms ease-out,
-        backdrop-filter 200ms ease-out;
+        background-color 240ms ease-out,
+        box-shadow 240ms ease-out,
+        backdrop-filter 240ms ease-out;
+}
+
+[data-site-header] [data-header-bar] {
+    transition: height 240ms ease-out;
+}
+
+[data-site-header].is-scrolled [data-header-bar] {
+    height: 4rem;
 }
 
 [data-site-header]:not([data-scroll-enhanced]),
 [data-site-header].is-scrolled,
 [data-site-header]:has([data-nav-toggle][aria-expanded='true']) {
-    background-color: var(--color-v2-glass);
-    backdrop-filter: blur(16px) saturate(180%);
+    background-color: rgb(7 9 26 / 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
     box-shadow:
-        var(--shadow-v2-header),
-        inset 0 -1px 0 var(--color-v2-hairline);
+        inset 0 -1px 0 rgb(255 255 255 / 0.08),
+        0 24px 48px rgb(5 6 13 / 0.3);
+}
+
+[data-site-header]:has([data-nav-toggle][aria-expanded='true']) {
+    background-color: rgb(7 9 26 / 0.96);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     [data-site-header]:not([data-scroll-enhanced]),
-    [data-site-header].is-scrolled,
-    [data-site-header]:has([data-nav-toggle][aria-expanded='true']) {
-        background-color: #fff;
+    [data-site-header].is-scrolled {
+        background-color: rgb(7 9 26 / 0.96);
     }
 }
 
-[data-site-header]:has([data-nav-toggle][aria-expanded='true']) {
-    background-color: #fff;
+/* Wordmark on dark (§4.1): "code" #F3F4FA (text-fg), "fanz" indigo-300. */
+[data-site] [data-logo-accent] {
+    color: #9c8cff;
 }
 
 /*
- * v2 reveal on scroll (§6). reveal.js adds .reveal-ready to <html> only once it runs, so content is never hidden
- * without JavaScript; elements already in view are marked revealed before the class lands. Stagger comes from
- * --reveal-delay (60ms steps, max 6). Reduced motion: opacity only, 150ms, no translate.
+ * Home hero (§4.2). Letterbox bars open from 12vh to their end state (80/56px desktop, 64/24px mobile) by translating
+ * oversized bars, so nothing reflows; the copy rises 200ms later; the still runs one 20s Ken Burns drift toward the
+ * inline end. All CSS (no JavaScript needed); every effect is skipped under reduced motion.
+ */
+.cine-bar-top,
+.cine-bar-bottom {
+    --bar-extra: 6vh;
+}
+
+.cine-bar-top {
+    transform: translateY(calc(var(--bar-extra) * -1));
+}
+
+.cine-bar-bottom {
+    transform: translateY(var(--bar-extra));
+}
+
+.cine-kenburns {
+    --kb-shift: 1.5%;
+    transform-origin: center;
+}
+
+[dir='rtl'] .cine-kenburns {
+    --kb-shift: -1.5%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cine-bar-top {
+        animation: cine-bar-top 900ms var(--ease-cine-bars) both;
+    }
+
+    .cine-bar-bottom {
+        animation: cine-bar-bottom 900ms var(--ease-cine-bars) both;
+    }
+
+    .cine-rise {
+        animation: cine-rise 700ms var(--ease-cine) 200ms both;
+    }
+
+    .cine-kenburns {
+        animation: cine-kenburns 20s ease-out both;
+    }
+
+    .flare-cine {
+        animation: cine-flare 1.2s ease-out 300ms both;
+    }
+}
+
+@keyframes cine-bar-top {
+    from {
+        transform: translateY(0);
+    }
+}
+
+@keyframes cine-bar-bottom {
+    from {
+        transform: translateY(0);
+    }
+}
+
+@keyframes cine-rise {
+    from {
+        opacity: 0;
+        transform: translateY(1.5rem);
+    }
+}
+
+@keyframes cine-kenburns {
+    from {
+        transform: scale(1) translateX(0);
+    }
+
+    to {
+        transform: scale(1.08) translateX(var(--kb-shift));
+    }
+}
+
+@keyframes cine-flare {
+    from {
+        background-position: 100% 0;
+    }
+}
+
+/*
+ * Blur-fade reveal (§6). reveal.js adds .reveal-ready to <html> only once it runs, so content is never hidden without
+ * JavaScript; elements already in view are marked revealed before the class lands. Stagger comes from --reveal-delay
+ * (80ms steps, max 6). Reduced motion: opacity only, 150ms.
  */
 .reveal-ready [data-reveal]:not(.is-revealed) {
     opacity: 0;
-    transform: translateY(1rem);
+    transform: translateY(1.5rem);
+    filter: blur(8px);
 }
 
 .reveal-ready [data-reveal] {
-    /* Keeps the cards' own 200ms hover transitions (translate, shadow, border) alongside the reveal. */
+    /* Keeps the cards' own hover transitions (translate, shadow, border) alongside the reveal. */
     transition:
-        opacity 300ms var(--ease-v2) var(--reveal-delay, 0ms),
-        transform 300ms var(--ease-v2) var(--reveal-delay, 0ms),
-        translate 200ms ease-out,
-        box-shadow 200ms ease-out,
-        border-color 200ms ease-out,
-        background-color 200ms ease-out;
+        opacity 600ms var(--ease-cine) var(--reveal-delay, 0ms),
+        transform 600ms var(--ease-cine) var(--reveal-delay, 0ms),
+        filter 600ms var(--ease-cine) var(--reveal-delay, 0ms),
+        translate 240ms ease-out,
+        box-shadow 240ms ease-out,
+        border-color 240ms ease-out,
+        background-color 240ms ease-out;
+}
+
+.reveal-ready [data-reveal].is-revealed {
+    filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .reveal-ready [data-reveal]:not(.is-revealed) {
         transform: none;
+        filter: none;
     }
 
     .reveal-ready [data-reveal] {
         transition: opacity 150ms linear !important;
     }
 
-    [data-site-header] {
+    [data-site-header],
+    [data-site-header] [data-header-bar] {
         transition: none;
-    }
-}
-
-/* Hero image: slow ±6px float, motion-safe only. */
-@keyframes hero-float {
-    0%,
-    100% {
-        transform: translateY(-6px);
-    }
-
-    50% {
-        transform: translateY(6px);
     }
 }
 
@@ -922,5 +1423,10 @@ html:has([data-consent-banner]:not([hidden])) {
     .reveal-ready [data-reveal] {
         opacity: 1 !important;
         transform: none !important;
+        filter: none !important;
+    }
+
+    [data-site]::after {
+        display: none;
     }
 }

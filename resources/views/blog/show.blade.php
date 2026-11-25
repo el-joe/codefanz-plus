@@ -144,7 +144,7 @@
                 @if ($cover)
                     <x-media.picture :media="$cover" sizes="(min-width: 1440px) 1280px, 100vw" :eager="true" class="size-full object-cover" />
                 @else
-                    <x-site.image :name="\App\Services\SiteImages::coverFor($post->id, \App\Services\SiteImages::ARTICLE_COVERS)" sizes="(min-width: 1440px) 1280px, 100vw" eager class="size-full object-cover" />
+                    <x-site.image :name="\App\Services\SiteImages::articleCover($post)" sizes="(min-width: 1440px) 1280px, 100vw" eager class="size-full object-cover" />
                 @endif
             </div>
         </header>

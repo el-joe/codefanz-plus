@@ -1,6 +1,7 @@
 {{--
-    Figma "Card/Article" (v2): radius-20 cover with the card shadow, meta, title link, excerpt and author. Expects $post loaded
-    with Post::cardRelations(). Without an uploaded cover it uses the generated article fallback for the post id.
+    Cinematic "Card/Article" (§4.5): no box; a 16:9 radius-20 cover with a hairline, meta, title link, excerpt and author.
+    Expects $post loaded with Post::cardRelations(). Without an uploaded cover it uses the cinematic still for its
+    category (SiteImages::articleCover: Engineering, Design, Strategy, Cloud).
 --}}
 @php
     $cardLocale = app()->getLocale();
@@ -12,11 +13,11 @@
 @endphp
 
 <li class="group relative flex flex-col items-start gap-4" data-post-card>
-    <div class="relative aspect-[41/23] w-full overflow-hidden rounded-xl border border-v2-hairline bg-v2-tint shadow-v2-card transition-shadow duration-200 group-hover:shadow-v2-lift">
+    <div class="relative aspect-[41/23] w-full overflow-hidden rounded-[1.25rem] border border-cine-hairline bg-cine-surface shadow-cine-card transition duration-240 group-hover:border-white/22 group-hover:shadow-cine-card-hover">
         @if ($cardCover)
             <x-media.picture :media="$cardCover" :sizes="$cardCoverSizes" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
         @else
-            <x-site.image :name="\App\Services\SiteImages::coverFor($post->id, \App\Services\SiteImages::ARTICLE_COVERS)" :sizes="$cardCoverSizes" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+            <x-site.image :name="\App\Services\SiteImages::articleCover($post)" :sizes="$cardCoverSizes" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
         @endif
     </div>
     <p class="flex flex-wrap items-center gap-2">

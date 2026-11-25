@@ -64,7 +64,7 @@
                     @if ($featuredCover)
                         <x-media.picture :media="$featuredCover" sizes="(min-width: 1024px) 640px, 100vw" :eager="true" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
                     @else
-                        <x-site.image :name="\App\Services\SiteImages::coverFor($featured->id, \App\Services\SiteImages::ARTICLE_COVERS)" sizes="(min-width: 1024px) 640px, 100vw" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+                        <x-site.image :name="\App\Services\SiteImages::articleCover($featured)" sizes="(min-width: 1024px) 640px, 100vw" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
                     @endif
                 </div>
                 <div class="flex flex-col items-start gap-4">

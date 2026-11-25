@@ -3,14 +3,14 @@
 test('the arabic home page renders right to left', function () {
     $this->get('/ar')
         ->assertSuccessful()
-        ->assertSee('<html lang="ar" dir="rtl">', false)
+        ->assertSee('<html lang="ar" dir="rtl" class="dark" data-theme="cinematic">', false)
         ->assertSee('نحوّل أفكارك إلى');
 });
 
 test('the english home page renders left to right with hreflang alternates', function () {
     $this->get('/en')
         ->assertSuccessful()
-        ->assertSee('<html lang="en" dir="ltr">', false)
+        ->assertSee('<html lang="en" dir="ltr" class="dark" data-theme="cinematic">', false)
         ->assertSee('hreflang="ar"', false);
 });
 

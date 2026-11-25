@@ -1,4 +1,5 @@
-@props(['title', 'description' => null, 'alternates' => [], 'robots' => null, 'image' => null, 'ogType' => 'website', 'canonical' => null, 'seoable' => null])
+{{-- letterbox = the page opens on a full-bleed letterboxed still whose top bar holds the header (home), so <main> gets no header offset. --}}
+@props(['title', 'description' => null, 'alternates' => [], 'robots' => null, 'image' => null, 'ogType' => 'website', 'canonical' => null, 'seoable' => null, 'letterbox' => false])
 
 @php
     $menus = app(\App\Services\MenuResolver::class);
@@ -77,11 +78,11 @@
             <meta property="og:image:height" content="{{ $ogImage->height }}">
             <meta property="og:image:alt" content="{{ $image->altText() }}">
         @else
-            {{-- Design v2 default OG image: 1200×630 crop of the hero artwork. --}}
-            <meta property="og:image" content="{{ asset(\App\Services\SiteImages::PUBLIC_DIRECTORY.'/'.\App\Services\SiteImages::OG_IMAGE) }}">
+            {{-- Default OG image: 1200×630 JPEG crop of the cinematic home hero (social crawlers do not read AVIF). --}}
+            <meta property="og:image" content="{{ asset(\App\Services\SiteImages::OG_IMAGE) }}">
             <meta property="og:image:width" content="1200">
             <meta property="og:image:height" content="630">
-            <meta property="og:image:alt" content="{{ \App\Services\SiteImages::alt('hero-glass-shapes') }}">
+            <meta property="og:image:alt" content="{{ \App\Services\SiteImages::alt(\App\Services\SiteImages::OG_SOURCE) }}">
         @endif
         <meta name="twitter:card" content="summary_large_image">
         {{ $structuredData->script($structuredData->organization()) }}
@@ -94,9 +95,12 @@
         {{ $head ?? '' }}
     </x-slot:meta>
 
-    {{-- v2 glass header: transparent at the top, glass after 8px of scroll (header-scroll.js; glass without JavaScript). --}}
-    <header data-site-header class="sticky top-0 z-30">
-        <div class="container-page flex items-center gap-4 py-3 lg:py-4">
+    {{--
+        Cinematic header (§4.1): overlays the top of the page (negative bottom margin) and is transparent inside the hero
+        letterbox; night glass and 64px after 8px of scroll (header-scroll.js; glass without JavaScript).
+    --}}
+    <header data-site-header class="sticky top-0 z-30 -mb-16 lg:-mb-20">
+        <div data-header-bar class="container-page flex h-16 items-center gap-4 lg:h-20">
             <a href="{{ route('home') }}" class="shrink-0 rounded-md" aria-label="{{ __('CodeFanz home') }}"><x-ui.logo :size="34" class="lg:hidden" /><x-ui.logo :size="40" class="max-lg:hidden" /></a>
 
             <nav class="hidden flex-1 justify-center xl:flex" aria-label="{{ __('Main navigation') }}" data-main-nav>
@@ -111,12 +115,12 @@
                             <li class="relative" data-nav-item>
                                 <a href="{{ $link['url'] }}" {!! $newTab($link) !!} aria-haspopup="true" aria-expanded="false" aria-controls="nav-submenu-{{ $loop->index }}" data-nav-trigger
                                    @if ($isCurrent($link['url'])) aria-current="page" @endif
-                                   class="inline-flex items-center gap-1 rounded-sm py-2 type-label-md whitespace-nowrap text-fg transition-colors hover:text-fg-brand aria-expanded:text-fg-brand">
+                                   class="inline-flex items-center gap-1 rounded-sm py-2 type-label-md whitespace-nowrap text-fg decoration-cine-teal decoration-2 underline-offset-8 transition-colors hover:text-fg-brand aria-expanded:text-fg-brand aria-[current=page]:underline">
                                     {{ $link['label'] }}
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 transition-transform" data-nav-chevron><path d="m6 9 6 6 6-6"/></svg>
                                 </a>
                                 <div class="absolute start-0 top-full z-40 pt-3" data-nav-dropdown>
-                                    <ul id="nav-submenu-{{ $loop->index }}" class="w-64 rounded-2xl border border-v2-hairline bg-surface-raised p-2 shadow-v2-lift">
+                                    <ul id="nav-submenu-{{ $loop->index }}" class="w-64 rounded-cine-media border border-cine-hairline-strong bg-cine-surface-2/95 p-2 shadow-cine-card backdrop-blur-[20px]">
                                         <li><a href="{{ $link['url'] }}" class="block rounded-md px-3 py-2 type-label-md text-fg hover:bg-subtle hover:text-fg-brand focus-visible:bg-subtle">{{ __('All :item', ['item' => mb_strtolower($link['label'])]) }}</a></li>
                                         @foreach ($link['children'] as $child)
                                             <li><a href="{{ $child['url'] }}" {!! $newTab($child) !!} class="block rounded-md px-3 py-2 type-body-sm text-fg hover:bg-subtle hover:text-fg-brand focus-visible:bg-subtle">{{ $child['label'] }}</a></li>
@@ -127,7 +131,7 @@
                         @else
                             <li>
                                 <a href="{{ $link['url'] }}" {!! $newTab($link) !!} @if ($isCurrent($link['url'])) aria-current="page" @endif
-                                   class="rounded-sm py-2 type-label-md whitespace-nowrap text-fg-secondary transition-colors hover:text-fg aria-[current=page]:text-fg">{{ $link['label'] }}</a>
+                                   class="rounded-sm py-2 type-label-md whitespace-nowrap text-fg decoration-cine-teal decoration-2 underline-offset-8 transition-colors hover:text-fg-brand aria-[current=page]:underline">{{ $link['label'] }}</a>
                             </li>
                         @endif
                     @endforeach
@@ -139,7 +143,7 @@
                 <x-ui.button :href="route('login')" variant="ghost" class="whitespace-nowrap max-lg:hidden">{{ __('Client Portal') }}</x-ui.button>
                 <x-ui.button :href="$quoteUrl" class="whitespace-nowrap max-md:hidden" arrow>{{ __('Start Your Project') }}</x-ui.button>
                 <button type="button" hidden data-nav-toggle aria-controls="mobile-nav" aria-expanded="false"
-                        class="flex size-10 items-center justify-center rounded-full border border-v2-hairline bg-surface text-icon-primary hover:bg-v2-tint aria-expanded:border-line-brand aria-expanded:text-fg-brand xl:hidden">
+                        class="flex size-10 items-center justify-center rounded-cine-control border border-white/16 bg-white/6 text-icon-primary backdrop-blur-[12px] hover:bg-white/10 aria-expanded:border-line-brand aria-expanded:text-fg-brand xl:hidden">
                     <span class="sr-only" data-nav-label-open>{{ __('Open menu') }}</span>
                     <span class="sr-only" data-nav-label-close hidden>{{ __('Close menu') }}</span>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -148,7 +152,7 @@
         </div>
 
         {{-- Mobile navigation: visible without JavaScript; the nav module turns it into a full-height drawer (data-enhanced). --}}
-        <nav id="mobile-nav" data-nav-panel class="border-t border-v2-hairline bg-surface xl:hidden data-enhanced:absolute data-enhanced:inset-x-0 data-enhanced:top-full data-enhanced:h-[calc(100dvh-4rem)] data-enhanced:overflow-y-auto data-enhanced:shadow-lg" aria-label="{{ __('Mobile navigation') }}">
+        <nav id="mobile-nav" data-nav-panel class="border-t border-cine-hairline bg-cine-night xl:hidden data-enhanced:absolute data-enhanced:inset-x-0 data-enhanced:top-full data-enhanced:h-[calc(100dvh-4rem)] data-enhanced:overflow-y-auto data-enhanced:shadow-cine-card" aria-label="{{ __('Mobile navigation') }}">
             <ul class="container-page flex flex-col py-4">
                 @foreach ($header as $link)
                     <li class="border-b border-line-subtle last:border-b-0">
@@ -180,9 +184,14 @@
         </nav>
     </header>
 
-    <main id="main">{{ $slot }}</main>
+    <main id="main" @class(['pt-16 lg:pt-20' => ! $letterbox])>{{ $slot }}</main>
 
-    <footer class="dark bg-v2-night text-fg">
+    {{-- Textured footer (§4.7): void + footer-texture (bottom-anchored, lazy, decorative) under the footer scrim, top hairline. --}}
+    <footer class="relative isolate overflow-hidden border-t border-cine-hairline bg-cine-void text-fg">
+        <div class="absolute inset-0 -z-10" aria-hidden="true">
+            <x-site.image name="footer-texture" sizes="100vw" class="size-full object-cover" />
+            <div class="absolute inset-0 scrim-footer"></div>
+        </div>
         <div class="container-page flex flex-col gap-12 pt-14 pb-8 lg:pt-16">
             <div class="flex flex-col gap-10 lg:flex-row lg:justify-between lg:gap-16">
                 <div class="flex flex-col gap-5 lg:w-[21.25rem] lg:shrink-0">

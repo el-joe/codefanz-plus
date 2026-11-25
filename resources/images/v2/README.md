@@ -22,3 +22,5 @@ Generation budget: 8 images in total (the hero plus 7 new), with 1 regeneration 
 Where each image is used, its alt text in EN and AR, and its crop rules are listed in the image map in `docs/DESIGN_V2.md`.
 
 **Optimisation note for the website agent:** these are 44–68 KB JPEGs. Serve them through the existing media/Vite pipeline as responsive WebP/AVIF at 1x and 2x, keep the JPEG as the fallback, and never hotlink the Figma asset URLs (they expire after 7 days).
+
+**Cinematic redesign (2026-11-25):** the public website now uses the cinematic set (`resources/images/cinematic`, built by `php artisan site-images:build` into `public/images/cinematic`). The v2 sources and variants that nothing referenced any more were removed: `hero-glass-shapes`, `process-glass-steps`, `cover-indigo-torus`, `cover-teal-arch`, `cover-violet-orbit` and `cta-dark-glow` (and the v2 `og-default.jpg`). `about-glass-stack` (inner page hero accent) and `not-found-lost-cube` (404) stay until the inner pages and error pages get their cinematic pass.

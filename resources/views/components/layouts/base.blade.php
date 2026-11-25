@@ -5,7 +5,8 @@
     $direction = \App\Models\Language::active()[$locale]['direction'] ?? 'ltr';
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', $locale) }}" dir="{{ $direction }}">
+{{-- The public website is always the dark cinematic theme (docs/DESIGN_CINEMATIC_SCREENS.md); admin/portal keep their toggle. --}}
+<html lang="{{ str_replace('_', '-', $locale) }}" dir="{{ $direction }}"@if ($site) class="dark" data-theme="cinematic"@endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

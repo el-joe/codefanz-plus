@@ -30,7 +30,7 @@
     $shortNames = ['ar' => 'عربي'];
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $locale }}" dir="{{ $direction }}">
+<html lang="{{ $locale }}" dir="{{ $direction }}" class="dark" data-theme="cinematic">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

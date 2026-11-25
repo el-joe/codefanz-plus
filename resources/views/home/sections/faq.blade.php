@@ -1,5 +1,5 @@
 <x-site.section :tone="$tone" aria-labelledby="{{ $headingId }}" data-section="faq">
-    <x-site.section-heading :id="$headingId" :eyebrow="$copy['eyebrow']" :heading="$copy['heading']" :subheading="$copy['subheading']" />
+    <x-site.section-heading :id="$headingId" :number="$number" :eyebrow="$copy['eyebrow']" :heading="$copy['heading']" :subheading="$copy['subheading']" />
     <div class="mx-auto flex w-full max-w-[50rem] flex-col gap-3">
         @foreach ($data as $faq)
             <x-site.faq-item :translation="$faq->exactTranslation(app()->getLocale())" :open="$loop->first" />

@@ -22,7 +22,7 @@
     </x-slot:head>
 
     {{-- Figma "Service Detail" hero: filled brand icon tile, title, lead and the two actions. --}}
-    <x-site.page-hero :title="$translation->title" :lead="$translation->summary" :crumbs="$crumbs" image="process-glass-steps">
+    <x-site.page-hero :title="$translation->title" :lead="$translation->summary" :crumbs="$crumbs" image="section-process">
         <x-slot:before>
             <span class="flex size-14 items-center justify-center rounded-lg tile-v2-product text-fg-on-brand" aria-hidden="true"><x-ui.icon :name="$service->icon ?? 'code'" :size="28" /></span>
         </x-slot:before>

@@ -50,7 +50,7 @@
                 <x-media.picture :media="$mainImage" sizes="(min-width: 1440px) 1280px, 100vw" :eager="true" class="aspect-[16/7] w-full rounded-4xl border border-v2-hairline object-cover shadow-v2-card max-sm:rounded-3xl" />
             @else
                 <div class="aspect-[16/10] overflow-hidden rounded-3xl border border-v2-hairline bg-v2-tint shadow-v2-card sm:aspect-[16/7] lg:rounded-4xl">
-                    <x-site.image :name="\App\Services\SiteImages::coverFor($product->id)" sizes="(min-width: 1440px) 1280px, 100vw" class="size-full object-cover" />
+                    <x-site.image :name="\App\Services\SiteImages::productCover($product)" sizes="(min-width: 1440px) 1280px, 100vw" class="size-full object-cover" />
                 </div>
             @endif
             @if ($thumbnails->isNotEmpty())

@@ -5,11 +5,11 @@
         <x-ui.button :href="route('home', ['locale' => $locale])" size="lg">{{ __('Go to homepage') }}</x-ui.button>
         <x-ui.button :href="route('contact', ['locale' => $locale])" variant="secondary" size="lg">{{ __('Contact us') }}</x-ui.button>
     </div>
-    <form method="GET" action="{{ route('search', ['locale' => $locale]) }}" role="search" class="flex h-12 w-full max-w-md items-center gap-2 rounded-full border border-v2-hairline bg-surface ps-4 pe-1.5 shadow-v2-card focus-within:border-line-focus focus-within:ring-4 focus-within:ring-brand/20">
-        <label for="error-search" class="sr-only">{{ __('Search the site') }}</label>
+    {{-- Search only: no field label/helper from the contact form (designer QA); the input is named by aria-label. --}}
+    <form method="GET" action="{{ route('search', ['locale' => $locale]) }}" role="search" aria-label="{{ __('Search the site') }}" class="flex h-12 w-full max-w-md items-center gap-2 rounded-cine-control border border-white/14 bg-cine-surface ps-4 pe-1.5 focus-within:border-cine-indigo-300 focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-cine-indigo-300">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-icon-secondary"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="error-search" type="search" name="q" maxlength="80" required placeholder="{{ __('Search the site…') }}" class="w-full bg-transparent type-body-md text-fg placeholder:text-fg-tertiary focus:outline-none">
-        <button type="submit" class="rounded-full px-4 py-1.5 type-label-md text-fg-brand hover:bg-brand-subtle">{{ __('Search') }}</button>
+        <input id="error-search" type="search" name="q" maxlength="80" required aria-label="{{ __('Search the site') }}" placeholder="{{ __('Search the site…') }}" class="w-full bg-transparent type-body-md text-fg placeholder:text-cine-placeholder focus:outline-none">
+        <button type="submit" class="rounded-lg px-4 py-1.5 type-label-md text-fg-brand hover:bg-white/8">{{ __('Search') }}</button>
     </form>
     <nav aria-label="{{ __('Popular pages') }}">
         <ul class="flex flex-wrap justify-center gap-2">
