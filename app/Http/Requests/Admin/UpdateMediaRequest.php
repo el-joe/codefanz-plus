@@ -20,11 +20,13 @@ class UpdateMediaRequest extends FormRequest
     {
         $rules = [
             'alt' => ['required', 'array'],
+            'caption' => ['nullable', 'array'],
             'folder' => ['nullable', 'string', 'max:60', 'alpha_dash'],
         ];
 
         foreach (Language::active()->keys() as $code) {
             $rules["alt.{$code}"] = ['nullable', 'string', 'max:255'];
+            $rules["caption.{$code}"] = ['nullable', 'string', 'max:300'];
         }
 
         $rules['alt.'.Language::defaultCode()] = ['required', 'string', 'max:255'];

@@ -64,6 +64,7 @@ class PostController extends Controller
         $post->setRelation('translations', new EloquentCollection);
         $post->setRelation('tags', new EloquentCollection);
         $post->setRelation('cover', new EloquentCollection);
+        $post->setRelation('localeMedia', new EloquentCollection);
         $post->setRelation('checklistItems', new EloquentCollection);
         $post->setRelation('author', $request->user());
 
@@ -87,7 +88,7 @@ class PostController extends Controller
     {
         Gate::authorize('update', $post);
 
-        $post->load(['translations', 'tags', 'cover', 'category', 'checklistItems', 'author', 'reviewer']);
+        $post->load(['translations', 'tags', 'cover', 'localeMedia', 'category', 'checklistItems', 'author', 'reviewer']);
 
         return view('admin.posts.form', [
             ...$this->formOptions(),

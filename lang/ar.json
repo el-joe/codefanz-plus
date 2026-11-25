@@ -3523,5 +3523,13 @@
     "Releases": "الإصدارات",
     "More from the blog": "المزيد من المدونة",
     "Show image :number of :total": "عرض الصورة :number من :total",
-    "A glass residential tower glows at night behind a still pool where a key of teal light floats.": "برج سكني زجاجي يتوهج ليلاً خلف بركة ساكنة يطفو فوقها مفتاح من الضوء الفيروزي."
+    "A glass residential tower glows at night behind a still pool where a key of teal light floats.": "برج سكني زجاجي يتوهج ليلاً خلف بركة ساكنة يطفو فوقها مفتاح من الضوء الفيروزي.",
+    ":language version (optional)": "نسخة :language (اختياري)",
+    "Same as the default image": "نفس الصورة الافتراضية",
+    "Shown on the :language site instead of the default image.": "تظهر في موقع :language بدلًا من الصورة الافتراضية.",
+    "Gallery — :language version": "المعرض — نسخة :language",
+    "Optional. When set, the :language site shows these images instead of the default gallery.": "اختياري. عند تحديدها، يعرض موقع :language هذه الصور بدلًا من المعرض الافتراضي.",
+    "Screenshots — :language version": "لقطات الشاشة — نسخة :language",
+    "Optional. When set, the :language site shows these images instead of the default screenshots.": "اختياري. عند تحديدها، يعرض موقع :language هذه الصور بدلًا من لقطات الشاشة الافتراضية.",
+    "Caption (:language, optional)": "التعليق (:language، اختياري)"
 }

@@ -144,13 +144,15 @@ function initLauncherHandOff() {
 
 /**
  * Project film strip ([data-gallery]): a thumb click shows that image in the main frame (a clone of the thumb's
- * <picture> with the main frame's `sizes`) and moves aria-current. Without JavaScript the thumbs link to the images.
+ * <picture> with the main frame's `sizes`), updates the optional caption and moves aria-current. Without JavaScript
+ * the thumbs link to the images.
  */
 function initGalleries() {
     document.querySelectorAll('[data-gallery]').forEach((gallery) => {
         const main = gallery.querySelector('[data-gallery-main]');
         const thumbs = [...gallery.querySelectorAll('[data-gallery-thumb]')];
         const mainImage = main?.querySelector('img');
+        const caption = gallery.querySelector('[data-gallery-caption]');
 
         if (!main || !mainImage || thumbs.length < 2) {
             return;
@@ -175,6 +177,10 @@ function initGalleries() {
                 image.setAttribute('sizes', mainSizes);
                 image.loading = 'eager';
                 main.replaceChildren(clone);
+
+                if (caption) {
+                    caption.textContent = thumb.dataset.caption ?? '';
+                }
                 thumbs.forEach((other) => other.removeAttribute('aria-current'));
                 thumb.setAttribute('aria-current', 'true');
             });

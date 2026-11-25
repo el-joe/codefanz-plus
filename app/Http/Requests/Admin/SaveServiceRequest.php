@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Enums\ContentIcon;
 use App\Enums\MediaStatus;
 use App\Enums\ServiceTier;
+use App\Http\Requests\Admin\Concerns\ValidatesLibraryImages;
 use App\Http\Requests\Admin\Concerns\ValidatesTranslations;
 use App\Models\Language;
 use App\Models\Service;
@@ -15,7 +16,7 @@ use Illuminate\Validation\Validator;
 
 class SaveServiceRequest extends FormRequest
 {
-    use ValidatesTranslations;
+    use ValidatesLibraryImages, ValidatesTranslations;
 
     public const MAX_CHILD_ROWS = 30;
 
@@ -66,6 +67,7 @@ class SaveServiceRequest extends FormRequest
                     ->where(fn ($query) => $query->where('mime_type', 'like', 'image/%'))
                     ->whereNull('deleted_at'),
             ],
+            ...$this->localeImageRules('localized_cover_media_id'),
             'technology_ids' => ['nullable', 'array', 'max:60'],
             'technology_ids.*' => ['integer', 'distinct', Rule::exists('technologies', 'id')->whereNull('deleted_at')],
             'features' => ['array', 'max:'.self::MAX_CHILD_ROWS],

@@ -54,6 +54,18 @@ class Language extends Model
         return $rows !== [] ? collect($rows) : collect(config('codefanz.languages'))->keyBy('code');
     }
 
+    /**
+     * Active languages other than the default (the ones that may have their own images, etc.).
+     *
+     * @return Collection<string, array{code: string, name: string, native_name: string, direction: string, is_default: bool}>
+     */
+    public static function alternates(): Collection
+    {
+        $default = static::defaultCode();
+
+        return static::active()->reject(fn (array $language): bool => $language['code'] === $default);
+    }
+
     public static function defaultCode(): string
     {
         return static::active()->firstWhere('is_default', true)['code'] ?? config('app.locale');

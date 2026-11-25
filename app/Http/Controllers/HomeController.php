@@ -77,7 +77,7 @@ class HomeController extends Controller
                 ->publiclyListed()->translatedIn()
                 ->with(PortfolioController::cardRelations())
                 ->orderByDesc('is_featured')->ordered()->limit($limit)->get(),
-            PageSectionType::Products => Product::query()->published()->translatedIn()->with(['translations', 'cover.variants'])->ordered()->limit($limit)->get(),
+            PageSectionType::Products => Product::query()->published()->translatedIn()->with(['translations', 'localizedCover.variants'])->ordered()->limit($limit)->get(),
             PageSectionType::Industries => Industry::query()->published()->translatedIn()->with('translations')->ordered()->limit($limit)->get(),
             PageSectionType::Statistics => Statistic::query()->published()->translatedIn()->with('translations')->ordered()->limit($limit)->get(),
             PageSectionType::Testimonials => Testimonial::query()

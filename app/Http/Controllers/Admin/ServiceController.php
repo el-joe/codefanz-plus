@@ -57,7 +57,7 @@ class ServiceController extends Controller
     {
         Gate::authorize('update', $service);
 
-        $service->load(['translations', 'features.translations', 'faqs.translations', 'technologies', 'cover', 'children']);
+        $service->load(['translations', 'features.translations', 'faqs.translations', 'technologies', 'cover', 'localeMedia', 'children']);
 
         return view('admin.services.form', [
             ...$this->formOptions($service),

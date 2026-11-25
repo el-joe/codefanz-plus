@@ -47,7 +47,7 @@ class ServiceController extends Controller
                 'features.translations',
                 'faqs.translations',
                 'technologies' => fn ($query) => $query->where('is_visible', true)->withProficiency()->with('translations')->ordered(),
-                'cover.variants',
+                'localizedCover.variants',
             ])
             ->findOrFail($translation->service_id);
 

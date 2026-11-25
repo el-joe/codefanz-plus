@@ -122,7 +122,7 @@ class Post extends Model implements Approvable
      */
     public static function cardRelations(): array
     {
-        return ['translations', 'category.translations', 'author', 'cover.variants'];
+        return ['translations', 'category.translations', 'author', 'localizedCover.variants'];
     }
 
     /**
@@ -181,9 +181,22 @@ class Post extends Model implements Approvable
         return $this->mediaIn('cover');
     }
 
+    /**
+     * Default cover plus the current locale's own cover (public pages); resolve with coverImage().
+     *
+     * @return MorphToMany<Media, $this>
+     */
+    public function localizedCover(): MorphToMany
+    {
+        return $this->localizedMediaIn('cover');
+    }
+
+    /**
+     * The current locale's cover when `localizedCover` is loaded and has one, otherwise the default cover.
+     */
     public function coverImage(): ?Media
     {
-        return $this->cover->first();
+        return $this->resolveLocalizedMedia('localizedCover', 'cover')->first();
     }
 
     public function approvableVersion(): int

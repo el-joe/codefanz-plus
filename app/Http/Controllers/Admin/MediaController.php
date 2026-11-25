@@ -54,10 +54,15 @@ class MediaController extends Controller
 
     public function update(UpdateMediaRequest $request, Media $media, AuditLogger $audit): RedirectResponse
     {
-        $before = $media->only(['alt', 'folder']);
-        $media->update(['alt' => array_filter($request->validated('alt')), 'folder' => $request->validated('folder')]);
+        $before = $media->only(['alt', 'caption', 'folder']);
+        $caption = array_filter((array) $request->validated('caption', []));
+        $media->update([
+            'alt' => array_filter($request->validated('alt')),
+            'caption' => $caption !== [] ? $caption : null,
+            'folder' => $request->validated('folder'),
+        ]);
 
-        $audit->record(operation: 'media.updated', auditable: $media, user: $request->user(), before: $before, after: $media->only(['alt', 'folder']));
+        $audit->record(operation: 'media.updated', auditable: $media, user: $request->user(), before: $before, after: $media->only(['alt', 'caption', 'folder']));
 
         return back()->with('toast', __('Media details saved.'));
     }
