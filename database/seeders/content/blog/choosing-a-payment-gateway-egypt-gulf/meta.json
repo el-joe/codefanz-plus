@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "payments",
+        "ecommerce",
+        "mena",
+        "architecture"
+    ],
+    "cover_alt": {
+        "en": "Three stone archways in a desert at night, each glowing with a different light",
+        "ar": "ثلاثة أقواس حجرية في الصحراء ليلًا، يضيء كلٌّ منها بلون مختلف"
+    },
+    "en": {
+        "title": "Choosing a Payment Gateway in Egypt and the Gulf",
+        "excerpt": "The right gateway is the one that can onboard your company, settle in your currency and accept the methods your customers actually use. Here are the questions to ask before you sign.",
+        "seo_title": "Choosing a Payment Gateway in Egypt and the Gulf",
+        "seo_description": "A practical guide to choosing a payment gateway in Egypt and the Gulf: entity, methods, integration style, refunds, webhooks and onboarding.",
+        "focus_keyword": "payment gateway"
+    },
+    "ar": {
+        "title": "اختيار بوابة الدفع المناسبة في مصر والخليج",
+        "excerpt": "البوابة المناسبة هي التي تقبل شركتك وتسوّي الأموال بعملتك وتدعم وسائل الدفع التي يستخدمها عملاؤك فعلًا. إليك الأسئلة التي يجب طرحها قبل التوقيع.",
+        "seo_title": "اختيار بوابة الدفع المناسبة في مصر والخليج",
+        "seo_description": "دليل عملي لاختيار بوابة الدفع في مصر والخليج: الكيان القانوني ووسائل الدفع وأسلوب الربط والاسترداد والإشعارات ومتطلبات التسجيل.",
+        "focus_keyword": "بوابة الدفع"
+    }
+}

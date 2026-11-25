@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "accessibility",
+        "rtl",
+        "ux",
+        "laravel"
+    ],
+    "cover_alt": {
+        "en": "A wide stone staircase leading up to a softly glowing indigo doorway",
+        "ar": "درج حجري عريض يصعد نحو مدخل يتوهج بضوء نيلي هادئ"
+    },
+    "en": {
+        "title": "Accessible Forms for Bilingual Arabic and English Products",
+        "excerpt": "Labels, text direction, Arabic-Indic digits, names, phone numbers, dates and error messages: how to build accessible forms that work in both Arabic and English.",
+        "seo_title": "Accessible Forms for Bilingual Products",
+        "seo_description": "Build accessible bilingual forms: visible labels, LTR fields in RTL pages, connected error messages, Arabic-Indic digit handling and autocomplete.",
+        "focus_keyword": "accessible forms"
+    },
+    "ar": {
+        "title": "نماذج إدخال سهلة الوصول للمنتجات ثنائية اللغة",
+        "excerpt": "عناوين الحقول واتجاه النص والأرقام الهندية والأسماء وأرقام الهواتف والتواريخ ورسائل الخطأ: كيف تبني نماذج إدخال سهلة الوصول تعمل بالعربية والإنجليزية معًا.",
+        "seo_title": "نماذج إدخال سهلة الوصول للمنتجات ثنائية اللغة",
+        "seo_description": "ابنِ نماذج ثنائية اللغة سهلة الوصول: عناوين ظاهرة، وحقول من اليسار لليمين، ورسائل خطأ مربوطة بحقولها، وتحويل الأرقام الهندية، وإكمال تلقائي.",
+        "focus_keyword": "نماذج إدخال سهلة الوصول"
+    }
+}

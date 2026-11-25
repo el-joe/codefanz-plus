@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "arabic",
+        "rtl",
+        "ux",
+        "performance"
+    ],
+    "cover_alt": {
+        "en": "A ribbon of dark silk curving like a brushstroke, lit in indigo and teal with a thin amber edge",
+        "ar": "شريط من الحرير الداكن ينساب كضربة فرشاة، مضاء بالنيلي والفيروزي بحافة كهرمانية رفيعة"
+    },
+    "en": {
+        "title": "Arabic Typography on the Web: Fonts, Sizes and Spacing",
+        "excerpt": "How to choose an Arabic web font, pair it with Latin, set size and line height per language, avoid letter-spacing and fake italics, and load fonts efficiently with unicode-range.",
+        "seo_title": "Arabic Typography on the Web: A Practical Guide",
+        "seo_description": "Choose Arabic web fonts, pair them with Latin, tune size and line height with :lang(ar), avoid clipped diacritics and split fonts with unicode-range.",
+        "focus_keyword": "Arabic typography"
+    },
+    "ar": {
+        "title": "الخطوط العربية على الويب: الاختيار والأحجام والتباعد",
+        "excerpt": "كيف تختار خطًا عربيًا للويب، وتزاوجه مع خط لاتيني، وتضبط الحجم وارتفاع السطر لكل لغة، وتتجنب تباعد الحروف والمائل المزيف، وتحمّل الخطوط بكفاءة عبر unicode-range.",
+        "seo_title": "الخطوط العربية على الويب: دليل عملي",
+        "seo_description": "دليل عملي لاختيار الخطوط العربية على الويب ومزاوجتها مع اللاتينية، وضبط الحجم وارتفاع السطر، وتجنب قص الحركات، وتحميل الخطوط بكفاءة.",
+        "focus_keyword": "الخطوط العربية على الويب"
+    }
+}

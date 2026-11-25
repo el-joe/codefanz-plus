@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "project-management",
+        "checklist",
+        "security"
+    ],
+    "cover_alt": {
+        "en": "An antique brass key resting on folded velvet on a stone pedestal under a beam of teal light",
+        "ar": "مفتاح نحاسي عتيق على قماش مخملي مطوي فوق قاعدة حجرية تحت شعاع فيروزي"
+    },
+    "en": {
+        "title": "Software Handover Checklist: What You Should Receive at Launch",
+        "excerpt": "A client-side software handover checklist: source code with history, accounts in your name, credentials handed over securely, runbooks, tested backups, third-party services and training.",
+        "seo_title": "Software Handover Checklist for Clients",
+        "seo_description": "What a client should receive at launch: code, accounts in their name, secure credentials, runbooks, tested backups, service owners and training.",
+        "focus_keyword": "software handover checklist"
+    },
+    "ar": {
+        "title": "قائمة تحقق تسليم المشروع البرمجي: ما يجب أن تستلمه عند الإطلاق",
+        "excerpt": "ما يجب أن تستلمه عند تسليم المشروع البرمجي: الكود بتاريخه الكامل، والحسابات باسمك، وبيانات الدخول بطريقة آمنة، ودليل النشر، ونسخ احتياطية مجرّبة، وقائمة الخدمات الخارجية، والتدريب.",
+        "seo_title": "قائمة تحقق تسليم المشروع البرمجي للعميل",
+        "seo_description": "ما يجب أن يستلمه العميل عند الإطلاق: الكود والحسابات باسمه وبيانات الدخول بأمان ودليل النشر ونسخ احتياطية مجرّبة وتدريب الفريق.",
+        "focus_keyword": "تسليم المشروع البرمجي"
+    }
+}

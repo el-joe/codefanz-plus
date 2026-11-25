@@ -1,0 +1,24 @@
+{
+    "tags": [
+        "project-management",
+        "checklist"
+    ],
+    "cover_alt": {
+        "en": "A brass balance scale holding a solid dark cube on one side and teal glass beads on the other",
+        "ar": "ميزان نحاسي في إحدى كفتيه مكعب داكن وفي الأخرى خرز زجاجي فيروزي"
+    },
+    "en": {
+        "title": "Fixed Price or Time and Materials? Choosing a Contract Model",
+        "excerpt": "Fixed price and time and materials put project risk in different places. Here is when each fits, how a hybrid works, and what a good statement of work should include.",
+        "seo_title": "Fixed Price vs Time and Materials Contracts",
+        "seo_description": "How to choose between fixed-price and time-and-materials software contracts, with a hybrid option, change request handling and red flags to watch for.",
+        "focus_keyword": "choosing a contract model"
+    },
+    "ar": {
+        "title": "السعر الثابت أم الوقت والمواد؟ اختيار نموذج التعاقد",
+        "excerpt": "يضع السعر الثابت والوقت والمواد مخاطرة المشروع في مكانين مختلفين. نشرح متى يناسب كل منهما، وكيف يعمل النموذج الهجين، وما يجب أن يتضمنه نطاق العمل المكتوب.",
+        "seo_title": "السعر الثابت أم الوقت والمواد في المشاريع البرمجية",
+        "seo_description": "كيف تختار بين التعاقد بالسعر الثابت والتعاقد بالوقت والمواد في المشاريع البرمجية، مع نموذج هجين وإدارة طلبات التغيير وعلامات التحذير.",
+        "focus_keyword": "اختيار نموذج التعاقد"
+    }
+}
