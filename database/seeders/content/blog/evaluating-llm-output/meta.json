@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "ai",
+        "llm",
+        "laravel",
+        "arabic"
+    ],
+    "cover_alt": {
+        "en": "A brass loupe on a stand examining small cut crystals on dark velvet",
+        "ar": "عدسة مكبّرة نحاسية على حامل تفحص بلورات صغيرة على قماش مخملي داكن"
+    },
+    "en": {
+        "title": "Evaluating LLM Output: Build a Test Set That Matters",
+        "excerpt": "Spot-checking a few prompts is not evaluation. Build a test set from real Arabic, English and mixed inputs, define clear criteria, automate checks and rerun them on every change.",
+        "seo_title": "Evaluating LLM Output with a Real Test Set",
+        "seo_description": "A practical guide to evaluating LLM output: real test cases, clear rubrics, automated and model-graded checks, and regression runs on every change.",
+        "focus_keyword": "evaluating LLM output"
+    },
+    "ar": {
+        "title": "تقييم مخرجات النماذج اللغوية: بناء مجموعة اختبار مفيدة",
+        "excerpt": "تجربة بضعة أسئلة ليست تقييمًا. ابنِ مجموعة اختبار من مدخلات حقيقية بالعربية والإنجليزية والنصوص المختلطة، وحدد معايير واضحة، وأتمت الفحوص وأعد تشغيلها مع كل تغيير.",
+        "seo_title": "تقييم مخرجات النماذج اللغوية بمجموعة اختبار حقيقية",
+        "seo_description": "دليل عملي لتقييم مخرجات النماذج اللغوية: حالات اختبار من بيانات حقيقية، ومعايير واضحة، وفحوص آلية، واختبارات انحدار مع كل تغيير.",
+        "focus_keyword": "مخرجات النماذج اللغوية"
+    }
+}

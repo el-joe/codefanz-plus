@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "project-management",
+        "checklist",
+        "rtl"
+    ],
+    "cover_alt": {
+        "en": "Glowing teal blueprint lines of a building floating above a dark table beside a brass compass",
+        "ar": "خطوط مخطط معماري مضيئة بالفيروزي فوق طاولة داكنة بجوار بوصلة نحاسية"
+    },
+    "en": {
+        "title": "How to Write a Software Project Brief Developers Can Estimate",
+        "excerpt": "What to put in a software project brief, what to leave out, and how to turn vague wishes into requirements a development team can estimate with confidence.",
+        "seo_title": "How to Write a Software Project Brief",
+        "seo_description": "A practical guide for founders: what a software project brief should contain, vague vs estimable requirements, and how teams turn it into an estimate.",
+        "focus_keyword": "software project brief"
+    },
+    "ar": {
+        "title": "كيف تكتب موجز مشروع برمجي يمكن تقديره بدقة",
+        "excerpt": "ما الذي يجب أن يتضمنه موجز المشروع البرمجي، وما الذي يُستحسن تركه، وكيف تحوّل الأفكار العامة إلى متطلبات يستطيع فريق التطوير تقدير تكلفتها ومدتها بثقة.",
+        "seo_title": "كيف تكتب موجز مشروع برمجي واضح وقابل للتقدير",
+        "seo_description": "دليل عملي لأصحاب المشاريع: ما يتضمنه موجز مشروع برمجي جيد، والفرق بين المتطلبات الغامضة والقابلة للتقدير، وكيف يحوّله المطورون إلى تقدير.",
+        "focus_keyword": "موجز مشروع برمجي"
+    }
+}

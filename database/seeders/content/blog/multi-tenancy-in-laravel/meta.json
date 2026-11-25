@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "laravel",
+        "saas",
+        "architecture",
+        "security"
+    ],
+    "cover_alt": {
+        "en": "A dark glass tower at night, each floor glowing as its own sealed compartment",
+        "ar": "برج زجاجي داكن ليلًا، يضيء كل طابق فيه كحيّز مستقل ومغلق"
+    },
+    "en": {
+        "title": "Multi-Tenancy in Laravel: Choosing a Data Isolation Strategy",
+        "excerpt": "Shared tables, a database per tenant or separate deployments? A practical guide to choosing a multi-tenancy strategy in Laravel and enforcing isolation in code, queues, caches and tests.",
+        "seo_title": "Multi-Tenancy in Laravel: Data Isolation Guide",
+        "seo_description": "Compare shared tables, database per tenant and separate deployments, then enforce tenant isolation in Laravel with global scopes and leak tests.",
+        "focus_keyword": "multi-tenancy in Laravel"
+    },
+    "ar": {
+        "title": "تعدد المستأجرين في Laravel: اختيار طريقة عزل البيانات",
+        "excerpt": "جداول مشتركة أم قاعدة بيانات لكل مستأجر أم نشر منفصل؟ دليل عملي لاختيار طريقة العزل في Laravel وفرضها في الكود والطوابير والـ cache والاختبارات.",
+        "seo_title": "تعدد المستأجرين في Laravel: دليل عزل البيانات",
+        "seo_description": "قارن بين الجداول المشتركة وقاعدة البيانات لكل مستأجر والنشر المنفصل، ثم افرض العزل في Laravel عبر global scopes واختبارات التسريب.",
+        "focus_keyword": "تعدد المستأجرين في Laravel"
+    }
+}

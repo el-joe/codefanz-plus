@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "flutter",
+        "mobile",
+        "architecture"
+    ],
+    "cover_alt": {
+        "en": "Glass cubes floating in the dark, linked by thin beams of light to a glowing indigo cube",
+        "ar": "مكعبات زجاجية تطفو في الظلام وتتصل بخيوط ضوئية بمكعب نيلي مضيء"
+    },
+    "en": {
+        "title": "Flutter State Management: Provider, Riverpod or Bloc?",
+        "excerpt": "Provider, Riverpod or Bloc? A practical comparison of Flutter state management options by concept, team fit, testability and boilerplate, with short Cubit and Riverpod examples.",
+        "seo_title": "Flutter State Management: Provider vs Riverpod vs Bloc",
+        "seo_description": "Compare setState, Provider, Riverpod and Bloc/Cubit for Flutter apps: when each fits, how to test it, and how to keep business logic out of widgets.",
+        "focus_keyword": "Flutter state management"
+    },
+    "ar": {
+        "title": "إدارة الحالة في Flutter: Provider أم Riverpod أم Bloc؟",
+        "excerpt": "Provider أم Riverpod أم Bloc؟ مقارنة عملية بين أساليب إدارة الحالة في Flutter من حيث الفكرة وملاءمتها للفريق وسهولة الاختبار، مع أمثلة قصيرة على Cubit وRiverpod.",
+        "seo_title": "إدارة الحالة في Flutter: Provider وRiverpod وBloc",
+        "seo_description": "مقارنة بين setState وProvider وRiverpod وBloc في تطبيقات Flutter: متى يناسب كل منها، وكيف تختبره، وكيف تُبعد منطق العمل عن الواجهات.",
+        "focus_keyword": "إدارة الحالة"
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "laravel",
+        "api",
+        "checklist",
+        "security"
+    ],
+    "cover_alt": {
+        "en": "A dark tiled floor stretching to the horizon with a straight path outlined in teal light",
+        "ar": "أرضية من البلاط الداكن تمتد حتى الأفق ويحدّد مسارًا مستقيمًا فيها ضوء فيروزي"
+    },
+    "en": {
+        "title": "A Practical Checklist for Designing Laravel APIs",
+        "excerpt": "Naming, versioning, resources, validation, pagination, auth, rate limiting, idempotency and tests: a checklist of decisions to make once and apply to every endpoint of your Laravel API.",
+        "seo_title": "Checklist for Designing Laravel APIs",
+        "seo_description": "A practical checklist for designing Laravel APIs: versioning, API Resources, Form Requests, pagination, Sanctum, policies, rate limits and Pest tests.",
+        "focus_keyword": "designing Laravel APIs"
+    },
+    "ar": {
+        "title": "قائمة تحقق عملية لتصميم واجهات API في Laravel",
+        "excerpt": "التسمية والإصدارات والموارد والتحقق والترقيم والمصادقة وتحديد المعدل ومنع التكرار والاختبارات: قرارات تتخذها مرة واحدة وتطبقها على كل نقطة في واجهات Laravel البرمجية.",
+        "seo_title": "قائمة تحقق لتصميم واجهات API في Laravel",
+        "seo_description": "قائمة تحقق عملية لتصميم واجهات API في Laravel: الإصدارات وAPI Resources وForm Requests والترقيم وSanctum والسياسات واختبارات Pest.",
+        "focus_keyword": "تصميم واجهات API"
+    }
+}

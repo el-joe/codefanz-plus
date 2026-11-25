@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "ecommerce",
+        "payments",
+        "ux",
+        "mena"
+    ],
+    "cover_alt": {
+        "en": "A pierced brass lantern casting indigo and teal patterns across a dark wall",
+        "ar": "فانوس نحاسي مخرّم يلقي نقوشًا ضوئية نيلية وفيروزية على جدار داكن"
+    },
+    "en": {
+        "title": "Designing Checkout for MENA: Cards, Wallets and Cash on Delivery",
+        "excerpt": "A checkout for the region has to handle cards, wallets, cash on delivery and reference-code payments, plus local addresses, phone numbers and RTL. Here is how to design and build it.",
+        "seo_title": "Designing Checkout for MENA E-commerce Stores",
+        "seo_description": "How to design checkout for MENA: payment methods per market, cash on delivery, address and phone forms, RTL, VAT clarity and failed-payment recovery.",
+        "focus_keyword": "checkout for MENA"
+    },
+    "ar": {
+        "title": "تصميم صفحة الدفع للأسواق العربية: بطاقات ومحافظ ودفع عند الاستلام",
+        "excerpt": "صفحة الدفع في المنطقة يجب أن تستوعب البطاقات والمحافظ والدفع عند الاستلام والدفع برقم مرجعي، مع عناوين وأرقام جوال محلية وواجهة RTL. إليك كيف تصممها وتبنيها.",
+        "seo_title": "تصميم صفحة الدفع للمتاجر في الأسواق العربية",
+        "seo_description": "كيف تصمم صفحة الدفع للأسواق العربية: وسائل الدفع لكل سوق والدفع عند الاستلام ونماذج العنوان والجوال وRTL ووضوح الضريبة واسترداد الدفع الفاشل.",
+        "focus_keyword": "صفحة الدفع للأسواق العربية"
+    }
+}
