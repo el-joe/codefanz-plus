@@ -9,8 +9,8 @@
     $resourceCard = 'flex flex-col items-start gap-3 rounded-cine-card border border-cine-hairline bg-surface p-6 shadow-cine-card';
     $resourceTile = 'flex size-11 items-center justify-center rounded-lg tile-v2 text-icon-brand';
     // The cover (or the cinematic product still) is the hero key art; the screenshots get their own film strip below.
-    $mainImage = $product->screenshots->first();
-    $thumbnails = $product->screenshots->slice(1);
+    $mainImage = $product->screenshotImages()->first();
+    $thumbnails = $product->screenshotImages()->slice(1);
     $slate = 0;
     $nextSlate = function () use (&$slate): string {
         return str_pad((string) ++$slate, 2, '0', STR_PAD_LEFT);

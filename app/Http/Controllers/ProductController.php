@@ -32,8 +32,8 @@ class ProductController extends Controller
                 'translations',
                 'versions.translations',
                 'technologies' => fn ($query) => $query->where('is_visible', true)->withProficiency()->with('translations')->ordered(),
-                'cover.variants',
-                'screenshots.variants',
+                'localizedCover.variants',
+                'localizedScreenshots.variants',
             ])
             ->findOrFail($translation->product_id);
 

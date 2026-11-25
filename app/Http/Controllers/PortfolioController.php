@@ -28,7 +28,7 @@ class PortfolioController extends Controller
             'translations',
             'industry' => fn ($query) => $query->published()->with('translations'),
             'technologies' => fn ($query) => $query->where('is_visible', true)->with('translations')->ordered(),
-            'cover.variants',
+            'localizedCover.variants',
         ];
     }
 
@@ -100,7 +100,7 @@ class PortfolioController extends Controller
                 'technologies' => fn ($query) => $query->where('is_visible', true)->withProficiency()->with('translations')->ordered(),
                 'category.translations',
                 'services' => fn ($query) => $query->published()->translatedIn($locale)->with('translations')->ordered(),
-                'gallery.variants',
+                'localizedGallery.variants',
             ])
             ->findOrFail($translation->portfolio_project_id);
 

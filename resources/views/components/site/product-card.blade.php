@@ -2,14 +2,14 @@
     Cinematic "Card/Product" (§4.5): solid surface, radius 24, padding 32; a 236px cover (180 on mobile, radius 16) that
     fades into the surface, then the icon tile, name + tagline (availability badge unless generally available), three key
     features with teal checks and the demo (contact form, topic=demo) / learn-more actions. The cover is the uploaded one
-    when `cover.variants` is loaded, otherwise the cinematic product still (SiteImages::productCover). Expects translations loaded.
+    when `localizedCover.variants` is loaded, otherwise the cinematic product still (SiteImages::productCover). Expects translations loaded.
 --}}
 @props(['product', 'headingTag' => 'h3'])
 
 @php
     $translation = $product->exactTranslation(app()->getLocale());
     $url = route('products.show', ['slug' => $translation->slug]);
-    $cover = $product->relationLoaded('cover') ? $product->coverImage() : null;
+    $cover = $product->relationLoaded('localizedCover') ? $product->coverImage() : null;
     $coverSizes = '(min-width: 1024px) 562px, calc(100vw - 6.5rem)';
 @endphp
 

@@ -39,6 +39,7 @@ class SavePortfolioProjectRequest extends FormRequest
             'is_client_public' => $this->boolean('is_client_public'),
             'key_facts' => array_values((array) $this->input('key_facts', [])),
             'gallery_media_ids' => $this->filledIds('gallery_media_ids'),
+            ...($this->has('localized_gallery_media_ids') ? ['localized_gallery_media_ids' => $this->filledLocaleIds('localized_gallery_media_ids')] : []),
         ]);
     }
 
@@ -74,6 +75,8 @@ class SavePortfolioProjectRequest extends FormRequest
             'cover_media_id' => ['nullable', 'integer', $this->libraryImageRule()],
             'gallery_media_ids' => ['array', 'max:'.self::MAX_GALLERY],
             'gallery_media_ids.*' => ['integer', 'distinct', $this->libraryImageRule()],
+            ...$this->localeImageRules('localized_cover_media_id'),
+            ...$this->localeImageRules('localized_gallery_media_ids', multiple: true, max: self::MAX_GALLERY),
             'technology_ids' => ['nullable', 'array', 'max:60'],
             'technology_ids.*' => ['integer', 'distinct', Rule::exists('technologies', 'id')->whereNull('deleted_at')],
             'service_ids' => ['nullable', 'array', 'max:30'],

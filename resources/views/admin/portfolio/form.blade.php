@@ -76,6 +76,17 @@
                 'selected' => $selectedGallery,
             ])
 
+            @foreach (\App\Models\Language::alternates() as $code => $language)
+                @include('admin.portfolio._media-list', [
+                    'name' => 'localized_gallery_media_ids['.$code.']',
+                    'errorKey' => 'localized_gallery_media_ids.'.$code,
+                    'title' => __('Gallery — :language version', ['language' => $language['native_name']]),
+                    'description' => __('Optional. When set, the :language site shows these images instead of the default gallery.', ['language' => $language['native_name']]),
+                    'label' => __('Gallery image'),
+                    'selected' => array_values(array_filter((array) old('localized_gallery_media_ids.'.$code, $project->exists ? ($project->localeMediaIds('gallery')[$code] ?? []) : []))),
+                ])
+            @endforeach
+
             @include('admin.portfolio._technologies', [
                 'selected' => $selectedTechnologies,
                 'legend' => __('Technologies used in this project. When the project is published and public, they show as “Verified in projects”.'),
@@ -158,9 +169,12 @@
             </x-ui.card>
 
             <x-ui.card :title="__('Cover image')">
+                <div class="flex flex-col gap-4">
                 <x-ui.select name="cover_media_id" form="project-form" :label="__('Image from the media library')" :value="$coverId" :placeholder="__('No cover image')"
                              :options="$images->mapWithKeys(fn ($image) => [$image->id => $image->original_name])->all()"
                              :helper="__('Only optimized images are listed. Upload new images in the media library.')" />
+                @include('admin.media._locale-cover', ['name' => 'localized_cover_media_id', 'form' => 'project-form', 'selected' => $project->exists ? array_map(fn (array $ids): ?int => $ids[0] ?? null, $project->localeMediaIds('cover')) : []])
+                </div>
             </x-ui.card>
 
             @if ($project->exists)

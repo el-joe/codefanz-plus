@@ -17,9 +17,9 @@
         'github' => $project->github_url ? [__('Source code'), $project->github_url, 'secondary'] : null,
     ]);
     // Key art: the uploaded cover, else the first gallery image, else the cinematic still for the project's industry.
-    $keyArt = $cover ?? $project->gallery->first();
+    $keyArt = $cover ?? $project->galleryImages()->first();
     // Film strip: the project's real screenshots only (no placeholders in production).
-    $gallery = $project->gallery;
+    $gallery = $project->galleryImages();
     $slate = 0;
     $nextSlate = function () use (&$slate): string {
         return str_pad((string) ++$slate, 2, '0', STR_PAD_LEFT);
@@ -76,11 +76,14 @@
                 <div data-gallery-main class="overflow-hidden rounded-cine-card border border-cine-hairline bg-cine-night shadow-cine-card lg:rounded-cine-band">
                     <x-media.picture :media="$gallery->first()" sizes="(min-width: 1440px) 1280px, 100vw" class="aspect-[16/9] w-full object-cover sm:aspect-[32/15]" />
                 </div>
+                @if ($gallery->contains(fn ($image) => $image->captionText() !== ''))
+                    <p data-gallery-caption class="type-body-sm text-fg-secondary" aria-live="polite">{{ $gallery->first()->captionText() }}</p>
+                @endif
                 @if ($gallery->count() > 1)
                     <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-4">
                         @foreach ($gallery as $image)
                             <li>
-                                <a href="{{ ($image->largestVariant('webp') ?? $image->largestVariant('avif'))?->url() }}" data-gallery-thumb @if ($loop->first) aria-current="true" @endif
+                                <a href="{{ ($image->largestVariant('webp') ?? $image->largestVariant('avif'))?->url() }}" data-gallery-thumb data-caption="{{ $image->captionText() }}" @if ($loop->first) aria-current="true" @endif
                                    class="block overflow-hidden rounded-cine-media border-2 border-transparent opacity-70 transition hover:opacity-100 aria-[current=true]:border-cine-indigo-300 aria-[current=true]:opacity-100">
                                     <span class="sr-only">{{ __('Show image :number of :total', ['number' => $loop->iteration, 'total' => $loop->count]) }}</span>
                                     <x-media.picture :media="$image" sizes="(min-width: 1024px) 308px, 50vw" class="aspect-[77/45] w-full object-cover" />

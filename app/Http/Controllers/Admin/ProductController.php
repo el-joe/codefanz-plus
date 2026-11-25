@@ -54,7 +54,7 @@ class ProductController extends Controller
     {
         Gate::authorize('update', $product);
 
-        $product->load(['translations', 'technologies', 'cover', 'screenshots', 'versions.translations']);
+        $product->load(['translations', 'technologies', 'cover', 'screenshots', 'localeMedia', 'versions.translations']);
 
         return view('admin.products.form', [
             ...$this->formOptions(),
