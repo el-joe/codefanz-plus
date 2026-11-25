@@ -29,7 +29,9 @@ test('the site images ship avif and webp only while og stays jpeg, and the v2 se
     $files = SiteImages::expectedFiles();
     $formats = collect($files)->map(fn (string $file): string => pathinfo($file, PATHINFO_EXTENSION))->countBy()->all();
 
-    expect($formats)->toBe(['jpg' => 1, 'png' => 1, 'avif' => $formats['avif'], 'webp' => $formats['avif']])
+    // One extra AVIF: the grain tile, whose PNG is the image-set() fallback.
+    expect($formats)->toBe(['jpg' => 1, 'png' => 1, 'avif' => $formats['webp'] + 1, 'webp' => $formats['webp']])
+        ->and($files)->toContain(SiteImages::GRAIN_AVIF)
         ->and(collect($files)->every(fn (string $file): bool => str_starts_with($file, 'images/cinematic/')))->toBeTrue()
         ->and(SiteImages::OG_IMAGE)->toEndWith('.jpg')
         ->and(SiteImages::fallback('hero-home'))->toBe(['width' => 1024, 'format' => 'webp'])
@@ -52,6 +54,8 @@ test('the build command writes variants at their native aspect plus the og image
         ->and([$og[0], $og[1], $og['mime']])->toBe([1200, 630, 'image/jpeg'])
         ->and([$grain[0], $grain[1]])->toBe([128, 128])
         ->and(filesize($output.'/'.SiteImages::GRAIN_IMAGE))->toBeLessThan(6 * 1024)
+        ->and(substr((string) File::get($output.'/'.SiteImages::GRAIN_AVIF), 4, 8))->toBe('ftypavif')
+        ->and(filesize($output.'/'.SiteImages::GRAIN_AVIF))->toBeLessThan(8 * 1024)
         ->and(File::exists("{$output}/images/cinematic/hero-home-mobile-864.webp"))->toBeTrue()
         ->and(File::exists("{$output}/images/cinematic/hero-home-mobile-640.jpg"))->toBeFalse();
 

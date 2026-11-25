@@ -14,7 +14,7 @@
 
 <x-layouts.public
     :title="$hero['copy']['heading'] ?? __('Turning Ideas Into Powerful Digital Products')"
-    :description="$hero['copy']['subheading'] ?? __('CodeFanz designs, builds and scales web platforms, mobile apps, SaaS products and AI-powered automation.')"
+    :description="mb_strlen($hero['copy']['subheading'] ?? '') > 0 && mb_strlen($hero['copy']['subheading']) <= 160 ? $hero['copy']['subheading'] : __('CodeFanz designs, builds and scales web platforms, mobile apps, SaaS products and AI-powered automation.')"
     :alternates="\App\Models\Language::active()->keys()->mapWithKeys(fn ($code) => [$code => route('home', ['locale' => $code])])->all()"
     :letterbox="($blocks->first()['section'] ?? null)?->type === \App\Enums\PageSectionType::Hero">
     @if ($hero)

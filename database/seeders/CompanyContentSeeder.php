@@ -71,7 +71,7 @@ class CompanyContentSeeder extends Seeder
      * The byline account for articles written by the team. It has no roles, is inactive (cannot sign in) and its
      * password is random and never stored anywhere.
      */
-    public const TEAM_AUTHOR_EMAIL = 'team-author@codefanz.invalid';
+    public const TEAM_AUTHOR_EMAIL = User::TEAM_AUTHOR_EMAIL;
 
     private string $directory;
 

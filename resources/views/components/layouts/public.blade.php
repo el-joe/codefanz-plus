@@ -19,10 +19,11 @@
     $isCurrent = fn (string $url): bool => rtrim($url, '/') === rtrim($current, '/');
     $newTab = fn (array $link): string => $link['new_tab'] ? 'target="_blank" rel="noopener noreferrer"' : '';
     $quoteUrl = route('quote');
-    // OpenGraph: locale as language_TERRITORY; the image is the cover's ~1200px WebP variant when there is one.
+    // OpenGraph: locale as language_TERRITORY; the image is the cover's 1200×630 JPEG share card (social crawlers do
+    // not read AVIF), or its ~1200px WebP variant for media uploaded before share cards existed.
     $ogLocale = fn (string $code): string => ['en' => 'en_US', 'ar' => 'ar_AR'][$code] ?? $code;
     $ogImage = $image instanceof \App\Models\Media
-        ? ($image->variantsFor('webp')->first(fn ($variant) => $variant->width >= 1200) ?? $image->largestVariant('webp'))
+        ? ($image->largestVariant('jpg') ?? $image->variantsFor('webp')->first(fn ($variant) => $variant->width >= 1200) ?? $image->largestVariant('webp'))
         : null;
     // SEO editor overrides (Admin → SEO): content items pass :seoable; fixed site pages are matched by route name.
     $seoResolver = app(\App\Services\Seo\SeoMetaResolver::class);
@@ -36,6 +37,22 @@
         $canonical = $canonical ?: $seoMeta['canonical_url'];
         $robots = $seoMeta['noindex'] ? 'noindex, follow' : $robots;
     }
+    $hreflang = $alternates;
+    // Listing policy: ?page=N (N ≥ 2) is its own indexable page (self canonical with the page number, numbered title,
+    // no hreflang because the other language paginates differently); any other query (search, filters) is
+    // noindex, follow with the unfiltered page as canonical. Tracking parameters are ignored.
+    $listingPage = filter_var(request()->query('page'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+    $filters = collect(request()->query())->keys()->reject(fn ($key) => $key === 'page' || str_starts_with((string) $key, 'utm_') || in_array($key, ['gclid', 'fbclid', 'msclkid'], true));
+    if ($filters->isNotEmpty()) {
+        $robots ??= 'noindex, follow';
+    } elseif ($listingPage > 1) {
+        $canonical = $canonical ?: url()->current().'?page='.$listingPage;
+        $title = __(':title – Page :number', ['title' => $title, 'number' => $listingPage]);
+        $description = $description ? __('Page :number: :description', ['number' => $listingPage, 'description' => $description]) : null;
+        $hreflang = [];
+    }
+    // Search results show about 160 characters; longer descriptions are cut at a word boundary.
+    $description = $description ? \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($description), 160, '…', preserveWords: true) : null;
     $structuredData = app(\App\Services\Seo\StructuredData::class);
     $consent = app(\App\Services\Analytics\AnalyticsConsent::class);
     $gaMeasurementId = $consent->shouldLoadGa4(request()) ? $consent->measurementId() : null;
@@ -53,11 +70,11 @@
         @if ($robots)
             <meta name="robots" content="{{ $robots }}">
         @endif
-        @foreach ($alternates as $code => $url)
+        @foreach ($hreflang as $code => $url)
             <link rel="alternate" hreflang="{{ $code }}" href="{{ $url }}">
         @endforeach
-        @isset($alternates[\App\Models\Language::defaultCode()])
-            <link rel="alternate" hreflang="x-default" href="{{ $alternates[\App\Models\Language::defaultCode()] }}">
+        @isset($hreflang[\App\Models\Language::defaultCode()])
+            <link rel="alternate" hreflang="x-default" href="{{ $hreflang[\App\Models\Language::defaultCode()] }}">
         @endisset
         <link rel="canonical" href="{{ $canonical ?: url()->current() }}">
         <meta property="og:site_name" content="CodeFanz">
@@ -66,7 +83,7 @@
         @if ($description)
             <meta property="og:description" content="{{ $description }}">
         @endif
-        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:url" content="{{ $listingPage > 1 && $filters->isEmpty() ? url()->current().'?page='.$listingPage : url()->current() }}">
         <meta property="og:locale" content="{{ $ogLocale($locale) }}">
         @foreach (array_keys($alternates) as $code)
             @continue($code === $locale)
@@ -84,7 +101,18 @@
             <meta property="og:image:height" content="630">
             <meta property="og:image:alt" content="{{ \App\Services\SiteImages::alt(\App\Services\SiteImages::OG_SOURCE) }}">
         @endif
+        @if ($ogImage)
+            <meta property="og:image:type" content="{{ ['jpg' => 'image/jpeg', 'webp' => 'image/webp', 'gif' => 'image/gif'][$ogImage->format] ?? 'image/jpeg' }}">
+        @else
+            <meta property="og:image:type" content="image/jpeg">
+        @endif
         <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ $title }}">
+        @if ($description)
+            <meta name="twitter:description" content="{{ $description }}">
+        @endif
+        <meta name="twitter:image" content="{{ $ogImage ? url($ogImage->url()) : asset(\App\Services\SiteImages::OG_IMAGE) }}">
+        <meta name="twitter:image:alt" content="{{ $ogImage ? $image->altText() : \App\Services\SiteImages::alt(\App\Services\SiteImages::OG_SOURCE) }}">
         {{ $structuredData->script($structuredData->organization()) }}
         {{ $structuredData->script($structuredData->website()) }}
         @if ($gaMeasurementId)

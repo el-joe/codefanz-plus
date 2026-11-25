@@ -1,6 +1,6 @@
 <x-layouts.public
     :title="__('Frequently asked questions')"
-    :description="__('Answers about pricing, timelines, payments, ownership and support.')"
+    :description="__('Answers about pricing, timelines, payments, code ownership and support for web, mobile and SaaS projects built with CodeFanz.')"
     :alternates="\App\Models\Language::active()->keys()->mapWithKeys(fn ($code) => [$code => route('faq.index', ['locale' => $code])])->all()">
     <x-site.page-hero :eyebrow="__('Help center')" :title="__('Frequently asked questions')"
                       :lead="__('Answers about pricing, timelines, payments, ownership and support.')"

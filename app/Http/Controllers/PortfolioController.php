@@ -57,13 +57,18 @@ class PortfolioController extends Controller
             ? $listed()->where('is_featured', true)->with([...self::cardRelations(), 'category.translations'])->ordered()->first()
             : null;
 
+        $listingPage = $projects
+            ->when($featured, fn (Builder $query) => $query->whereKeyNot($featured->getKey()))
+            ->with(self::cardRelations())
+            ->ordered()
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
+
+        // A page number past the last page is not a real listing page (404, never an empty indexable page).
+        abort_if($listingPage->currentPage() > max(1, $listingPage->lastPage()), 404);
+
         return view('portfolio.index', [
-            'projects' => $projects
-                ->when($featured, fn (Builder $query) => $query->whereKeyNot($featured->getKey()))
-                ->with(self::cardRelations())
-                ->ordered()
-                ->paginate(self::PER_PAGE)
-                ->withQueryString(),
+            'projects' => $listingPage,
             'featured' => $featured,
             'categories' => PortfolioCategory::query()
                 ->translatedIn($locale)

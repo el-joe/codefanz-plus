@@ -796,7 +796,7 @@ class PortfolioContentSeeder extends Seeder
                         ['label' => 'Model', 'value' => 'Fare bidding'],
                         ['label' => 'Stack', 'value' => 'Laravel 13 · Reverb · MySQL'],
                     ],
-                    'seo_title' => 'Delivery Plus: fare-bidding ride & delivery platform | Case study',
+                    'seo_title' => 'Delivery Plus: fare-bidding ride & delivery app | Case study',
                     'seo_description' => 'A ride-hailing and goods-delivery platform for Egypt with fare bidding, ten vehicle types, live tracking, zones and wallets. Backend and admin by CodeFanz.',
                 ],
                 'ar' => [
