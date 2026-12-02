@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "flutter",
+        "mobile",
+        "architecture",
+        "api"
+    ],
+    "cover_alt": {
+        "en": "A teal lantern on a rock ledge beside a still underground pool in a cave",
+        "ar": "فانوس فيروزي على حافة صخرية بجوار بركة ساكنة داخل كهف"
+    },
+    "en": {
+        "title": "Offline-First Flutter Apps: Sync Without Surprises",
+        "excerpt": "How to build offline-first Flutter apps that sync reliably: a local database, an outbox queue with client-generated IDs, conflict strategies and a Laravel API designed for sync.",
+        "seo_title": "Offline-First Flutter Apps: Reliable Sync",
+        "seo_description": "Build offline-first Flutter apps with a local database, an outbox queue, clear conflict rules and an idempotent Laravel sync API.",
+        "focus_keyword": "offline-first Flutter"
+    },
+    "ar": {
+        "title": "تطبيقات Flutter تعمل دون اتصال: مزامنة بلا مفاجآت",
+        "excerpt": "كيف تبني تطبيقات Flutter تعمل دون اتصال وتتزامن بموثوقية: قاعدة بيانات محلية، وطابور صادر بمعرّفات من الجهاز، واستراتيجيات للتعارض، وواجهة API في Laravel مصممة للمزامنة.",
+        "seo_title": "تطبيقات Flutter تعمل دون اتصال بالإنترنت",
+        "seo_description": "ابنِ تطبيق Flutter يعمل دون اتصال بقاعدة بيانات محلية وطابور صادر وقواعد واضحة للتعارض وواجهة مزامنة آمنة لإعادة المحاولة في Laravel.",
+        "focus_keyword": "تعمل دون اتصال"
+    }
+}

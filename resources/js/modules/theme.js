@@ -4,9 +4,10 @@
 const KEY = 'codefanz-theme';
 
 export function applyStoredTheme() {
-    // Only the admin and portal offer a theme toggle; the public site always uses the designed light theme.
+    // Only the admin and portal offer a theme toggle. The public website is always the dark cinematic theme
+    // (server-rendered <html class="dark" data-theme="cinematic">); other pages without a toggle stay light.
     if (!document.querySelector('meta[name="codefanz-themeable"]')) {
-        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.toggle('dark', document.documentElement.dataset.theme === 'cinematic');
 
         return;
     }

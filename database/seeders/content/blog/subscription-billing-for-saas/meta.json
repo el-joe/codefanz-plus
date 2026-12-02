@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "saas",
+        "payments",
+        "laravel",
+        "mena"
+    ],
+    "cover_alt": {
+        "en": "Interlocking brass gears turning in the dark under indigo and teal light",
+        "ar": "تروس نحاسية متشابكة تدور في الظلام تحت ضوء نيلي وفيروزي"
+    },
+    "en": {
+        "title": "Subscription Billing for SaaS: Plans, Trials and Proration",
+        "excerpt": "Plans and entitlements, trials, proration, invoices, failed renewals and cancellations: the decisions to make before you write subscription billing code for a SaaS product.",
+        "seo_title": "Subscription Billing for SaaS: Plans, Trials, Proration",
+        "seo_description": "Design SaaS subscription billing: separate plans from entitlements, choose a trial model, handle proration, dunning, cancellations and tax.",
+        "focus_keyword": "subscription billing"
+    },
+    "ar": {
+        "title": "الفوترة بالاشتراك لمنتجات SaaS: الخطط والتجارب والاحتساب النسبي",
+        "excerpt": "الخطط والصلاحيات، والفترات التجريبية، والاحتساب النسبي، والفواتير، والتجديدات المتعثرة، والإلغاء: قرارات يجب حسمها قبل كتابة كود الفوترة بالاشتراك لمنتج SaaS.",
+        "seo_title": "الفوترة بالاشتراك لمنتجات SaaS: دليل عملي",
+        "seo_description": "صمّم نظام الفوترة بالاشتراك لمنتج SaaS: افصل الخطط عن الصلاحيات، واختر نوع التجربة، وتعامل مع الاحتساب النسبي والتحصيل والإلغاء والضرائب.",
+        "focus_keyword": "الفوترة بالاشتراك"
+    }
+}

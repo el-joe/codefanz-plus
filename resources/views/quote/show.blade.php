@@ -19,22 +19,23 @@
     $oldServices = array_map('intval', (array) old('services', $selectedServices));
     $oldPlatforms = (array) old('platforms', []);
     $oldTechnologies = array_map('intval', (array) old('technologies', []));
-    $textareaClass = fn (string $field) => 'w-full rounded-md border bg-surface px-3 py-2.5 type-body-md text-fg placeholder:text-fg-tertiary focus:border-line-focus focus:outline-none focus:ring-4 focus:ring-brand/20 '.($errors->has($field) ? 'border-line-danger' : 'border-line-strong');
-    $checkboxCard = 'flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 type-body-sm text-fg transition-colors hover:border-line-strong has-checked:border-line-brand has-checked:bg-brand-subtle';
-    $checkboxInline = 'flex items-center gap-2 type-body-md text-fg';
-    $stepCard = 'flex flex-col gap-5 rounded-3xl border border-v2-hairline bg-surface p-5 shadow-v2-card sm:p-8';
+    // Field skin (dark surface, radius 12, focus halo, error border) comes from the public form styles in app.css (§4.9).
+    $textareaClass = fn (string $field) => 'w-full px-3 py-2.5 type-body-md';
+    $checkboxCard = 'flex cursor-pointer items-center gap-2.5 rounded-cine-control border border-cine-hairline-strong bg-cine-surface px-3 py-2.5 type-body-sm text-fg transition-colors hover:border-white/24 has-checked:border-cine-indigo-300/60 has-checked:bg-cine-indigo/15 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cine-indigo-300';
+    $checkboxInline = 'flex cursor-pointer items-center gap-2.5 type-body-md text-fg';
+    $stepCard = 'flex flex-col gap-5 rounded-cine-card border border-cine-hairline bg-cine-night p-5 shadow-cine-card sm:p-8';
     $stepTitle = 'flex items-center gap-3 type-h5 text-fg sm:type-h4';
-    $stepNumber = 'flex size-7 shrink-0 items-center justify-center rounded-full bg-brand type-label-md text-fg-on-brand';
+    $stepNumber = 'flex size-8 shrink-0 items-center justify-center rounded-cine-control tile-v2 type-label-md text-cine-indigo-300';
     $fieldLabel = 'type-label-md text-fg';
 @endphp
 
 <x-layouts.public
-    :title="__('Request a Quote')"
+    :title="__('Request a quote for your software project')"
     :description="__('Tell us about your project in four short steps. We reply within one business day with next steps.')"
     :alternates="$languages->keys()->mapWithKeys(fn ($code) => [$code => route('quote', ['locale' => $code])])->all()">
     <x-site.page-hero :eyebrow="__('Start your project')" :title="__('Tell us what you want to build')"
                       :lead="__('Takes about 5 minutes. You’ll receive a free preliminary estimate — no payment or commitment required.')"
-                      :crumbs="[__('Request a Quote') => null]">
+                      :crumbs="[__('Request a Quote') => null]" size="sm">
         <a href="{{ route('assistant') }}" class="inline-flex w-fit items-center gap-2 rounded-sm type-label-md text-fg-brand hover:underline">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M8 14h.01M16 14h.01M9 18h6"/></svg>
             {{ __('Prefer chatting? Use the AI Project Assistant') }}
@@ -42,7 +43,7 @@
         </a>
     </x-site.page-hero>
 
-    <x-site.section tone="surface" inner="grid items-start gap-8 lg:grid-cols-[minmax(0,43.25rem)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,43.25rem)_20rem] xl:justify-between">
+    <x-site.section tone="canvas" inner="grid items-start gap-8 lg:grid-cols-[minmax(0,43.25rem)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,43.25rem)_20rem] xl:justify-between">
         <div class="min-w-0">
             @if ($sent)
                 <x-ui.alert tone="success" :title="__('Thank you — your request is on its way.')" data-quote-sent>
@@ -75,9 +76,9 @@
                     {{-- Progress (shown by the stepper script only). --}}
                     <ol class="hidden flex-wrap gap-2" data-stepper-progress aria-label="{{ __('Progress') }}">
                         @foreach ($steps as $number => $label)
-                            <li class="group/step flex items-center gap-2 rounded-full border border-line bg-surface py-1 ps-1 pe-3 type-label-md text-fg-secondary data-[state=current]:border-line-brand data-[state=current]:bg-brand-subtle data-[state=current]:text-fg-brand data-[state=done]:text-fg"
+                            <li class="group/step flex items-center gap-2 rounded-full border border-cine-hairline-strong bg-cine-surface/70 py-1 ps-1 pe-3 type-label-md text-cine-text-muted backdrop-blur-[12px] data-[state=current]:border-cine-indigo-300/60 data-[state=current]:bg-cine-indigo/20 data-[state=current]:text-fg data-[state=done]:text-fg"
                                 data-stepper-indicator="{{ $number }}">
-                                <span class="flex size-6 items-center justify-center rounded-full bg-muted type-label-sm text-fg-secondary group-data-[state=current]/step:bg-brand group-data-[state=current]/step:text-fg-on-brand group-data-[state=done]/step:bg-accent group-data-[state=done]/step:text-ink-900">{{ $number }}</span>
+                                <span class="flex size-6 items-center justify-center rounded-full bg-white/8 type-label-sm text-cine-text-soft group-data-[state=current]/step:bg-brand group-data-[state=current]/step:text-fg-on-brand group-data-[state=done]/step:bg-accent group-data-[state=done]/step:text-ink-900">{{ $number }}</span>
                                 <span class="max-sm:sr-only">{{ $label }}</span>
                             </li>
                         @endforeach
@@ -116,7 +117,7 @@
                                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     @foreach ($services as $service)
                                         <label class="{{ $checkboxCard }}">
-                                            <input type="checkbox" name="services[]" value="{{ $service->id }}" @checked(in_array($service->id, $oldServices, true)) class="size-4 accent-brand">
+                                            <input type="checkbox" name="services[]" value="{{ $service->id }}" @checked(in_array($service->id, $oldServices, true))>
                                             <span dir="auto">{{ $service->translation()?->title }}</span>
                                         </label>
                                     @endforeach
@@ -131,7 +132,7 @@
                             <div class="flex flex-wrap gap-x-6 gap-y-2">
                                 @foreach (\App\Enums\ProjectPlatform::options() as $value => $label)
                                     <label class="{{ $checkboxInline }}">
-                                        <input type="checkbox" name="platforms[]" value="{{ $value }}" @checked(in_array($value, $oldPlatforms, true)) class="size-4 accent-brand">
+                                        <input type="checkbox" name="platforms[]" value="{{ $value }}" @checked(in_array($value, $oldPlatforms, true))>
                                         {{ $label }}
                                     </label>
                                 @endforeach
@@ -171,7 +172,7 @@
                                 <div class="flex flex-wrap gap-2 px-3 pb-3">
                                     @foreach ($technologies as $technology)
                                         <label class="{{ $checkboxCard }}">
-                                            <input type="checkbox" name="technologies[]" value="{{ $technology->id }}" @checked(in_array($technology->id, $oldTechnologies, true)) class="size-4 accent-brand">
+                                            <input type="checkbox" name="technologies[]" value="{{ $technology->id }}" @checked(in_array($technology->id, $oldTechnologies, true))>
                                             <span dir="auto">{{ $technology->translation()?->name }}</span>
                                         </label>
                                     @endforeach
@@ -210,8 +211,8 @@
 
                         <div class="flex flex-col gap-1.5">
                             <span class="{{ $fieldLabel }}" id="attachments-label">{{ __('Attachments') }}</span>
-                            <div class="relative flex flex-col items-center gap-2 rounded-lg border border-dashed border-line-strong bg-subtle px-4 py-6 text-center transition-colors focus-within:border-line-focus focus-within:ring-4 focus-within:ring-brand/20 hover:border-line-brand data-dragging:border-line-brand data-dragging:bg-brand-subtle" data-dropzone>
-                                <span class="flex size-10 items-center justify-center rounded-full bg-surface text-icon-brand shadow-xs" aria-hidden="true">
+                            <div class="relative flex flex-col items-center gap-2 px-4 py-8 text-center transition-colors" data-dropzone>
+                                <span class="flex size-11 items-center justify-center rounded-cine-control tile-v2 text-icon-brand" aria-hidden="true">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m-4 4 4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
                                 </span>
                                 <p class="type-body-sm text-fg-secondary" aria-hidden="true"><span class="type-label-md text-fg-brand">{{ __('Click to upload') }}</span> {{ __('or drag and drop') }}</p>
@@ -223,7 +224,7 @@
                                 @else
                                     <p id="attachments-help" class="type-body-xs text-fg-tertiary">{{ __('PDF, Word, Excel, PowerPoint, PNG, JPG or ZIP — up to :size MB each, max :count files.', ['size' => $maxMb, 'count' => $attachmentRules['max_files']]) }}</p>
                                 @endif
-                                <ul id="attachments-list" hidden class="relative z-10 flex flex-wrap justify-center gap-2 type-label-sm text-fg [&>li]:rounded-full [&>li]:bg-surface [&>li]:px-3 [&>li]:py-1 [&>li]:shadow-xs" aria-live="polite"></ul>
+                                <ul id="attachments-list" hidden class="relative z-10 flex flex-wrap justify-center gap-2 type-label-sm text-fg [&>li]:rounded-full [&>li]:border [&>li]:border-cine-hairline-strong [&>li]:bg-cine-surface-2 [&>li]:px-3 [&>li]:py-1" aria-live="polite"></ul>
                             </div>
                         </div>
 
@@ -232,7 +233,7 @@
                                 <legend class="mb-2 {{ $fieldLabel }}">{{ __('Preferred contact method') }} *</legend>
                                 @foreach (\App\Enums\ContactMethod::options() as $value => $label)
                                     <label class="{{ $checkboxInline }}">
-                                        <input type="radio" name="preferred_contact" value="{{ $value }}" required @checked(old('preferred_contact', 'email') === $value) class="size-4 accent-brand">
+                                        <input type="radio" name="preferred_contact" value="{{ $value }}" required @checked(old('preferred_contact', 'email') === $value)>
                                         {{ $label }}
                                     </label>
                                 @endforeach
@@ -242,7 +243,7 @@
                                 <legend class="mb-2 {{ $fieldLabel }}">{{ __('Preferred language') }} *</legend>
                                 @foreach ($languages as $code => $language)
                                     <label class="{{ $checkboxInline }}">
-                                        <input type="radio" name="preferred_locale" value="{{ $code }}" required @checked(old('preferred_locale', app()->getLocale()) === $code) class="size-4 accent-brand">
+                                        <input type="radio" name="preferred_locale" value="{{ $code }}" required @checked(old('preferred_locale', app()->getLocale()) === $code)>
                                         <span lang="{{ $code }}">{{ $language['native_name'] }}</span>
                                     </label>
                                 @endforeach
@@ -252,7 +253,7 @@
 
                         <div class="flex flex-col gap-1.5">
                             <label class="flex items-start gap-3 type-body-md text-fg">
-                                <input type="checkbox" name="consent" value="1" required @checked(old('consent')) @error('consent') aria-invalid="true" aria-describedby="consent-error" @enderror class="mt-1 size-4 shrink-0 accent-brand">
+                                <input type="checkbox" name="consent" value="1" required @checked(old('consent')) @error('consent') aria-invalid="true" aria-describedby="consent-error" @enderror class="mt-0.5">
                                 <span>{{ __('I agree to the Privacy Policy and consent to CodeFanz storing my request.') }}</span>
                             </label>
                             @error('consent')
@@ -274,7 +275,8 @@
             @endif
         </div>
 
-        <aside aria-labelledby="quote-next-title" class="dark h-fit rounded-3xl border border-v2-hairline-dark bg-v2-night p-6 text-fg shadow-v2-lift lg:sticky lg:top-24">
+        <aside aria-labelledby="quote-next-title" class="relative isolate h-fit overflow-hidden rounded-cine-card glass-cine p-6 text-fg shadow-cine-card lg:sticky lg:top-24">
+            <div class="pointer-events-none absolute -end-24 -top-24 -z-10 size-64 rounded-full bg-[radial-gradient(closest-side,rgb(26_213_200/0.16),transparent)]" aria-hidden="true"></div>
             <h2 id="quote-next-title" class="type-h5 text-fg">{{ __('What happens next') }}</h2>
             <ol class="mt-5 flex flex-col gap-4 type-body-sm text-fg">
                 @foreach ([
@@ -284,7 +286,7 @@
                     __('Kick-off once you approve the proposal'),
                 ] as $index => $stepText)
                     <li class="flex items-start gap-3">
-                        <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent type-label-sm text-ink-900" aria-hidden="true">{{ $index + 1 }}</span>
+                        <span class="flex size-6 shrink-0 items-center justify-center rounded-full border border-cine-teal/50 type-label-sm text-cine-teal" aria-hidden="true" dir="ltr">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
                         <span>{{ $stepText }}</span>
                     </li>
                 @endforeach

@@ -13,6 +13,7 @@ use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -109,9 +110,40 @@ class Product extends Model implements Approvable
         return $this->mediaIn('screenshots');
     }
 
+    /**
+     * @return MorphToMany<Media, $this>
+     */
+    public function localizedScreenshots(): MorphToMany
+    {
+        return $this->localizedMediaIn('screenshots');
+    }
+
+    /**
+     * Screenshots for the current locale (its own set when it has one), falling back to the default set.
+     *
+     * @return Collection<int, Media>
+     */
+    public function screenshotImages(): Collection
+    {
+        return $this->resolveLocalizedMedia('localizedScreenshots', 'screenshots');
+    }
+
+    /**
+     * Default cover plus the current locale's own cover (public pages); resolve with coverImage().
+     *
+     * @return MorphToMany<Media, $this>
+     */
+    public function localizedCover(): MorphToMany
+    {
+        return $this->localizedMediaIn('cover');
+    }
+
+    /**
+     * The current locale's cover when `localizedCover` is loaded and has one, otherwise the default cover.
+     */
     public function coverImage(): ?Media
     {
-        return $this->cover->first();
+        return $this->resolveLocalizedMedia('localizedCover', 'cover')->first();
     }
 
     /**

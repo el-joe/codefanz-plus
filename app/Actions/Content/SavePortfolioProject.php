@@ -19,7 +19,7 @@ class SavePortfolioProject
     public function __construct(private AuditLogger $audit) {}
 
     /**
-     * @param  array{portfolio_category_id?: int|null, industry_id?: int|null, type: string, client_name?: string|null, is_client_public?: bool, project_date?: string|null, live_url?: string|null, android_url?: string|null, ios_url?: string|null, github_url?: string|null, video_url?: string|null, is_featured?: bool, visibility: string, sort_order: int, cover_media_id?: int|null, gallery_media_ids?: list<int|null>|null, technology_ids?: list<int>|null, service_ids?: list<int>|null, lock_version?: int|null, translations: array<string, array<string, string|null>>, key_facts?: list<array{translations?: array<string, array<string, string|null>>}>}  $data
+     * @param  array{portfolio_category_id?: int|null, industry_id?: int|null, type: string, client_name?: string|null, is_client_public?: bool, project_date?: string|null, live_url?: string|null, android_url?: string|null, ios_url?: string|null, github_url?: string|null, video_url?: string|null, is_featured?: bool, visibility: string, sort_order: int, cover_media_id?: int|null, gallery_media_ids?: list<int|null>|null, localized_cover_media_id?: array<string, int|null>, localized_gallery_media_ids?: array<string, list<int>>, technology_ids?: list<int>|null, service_ids?: list<int>|null, lock_version?: int|null, translations: array<string, array<string, string|null>>, key_facts?: list<array{translations?: array<string, array<string, string|null>>}>}  $data
      */
     public function handle(?PortfolioProject $project, array $data, User $editor): PortfolioProject
     {
@@ -71,6 +71,12 @@ class SavePortfolioProject
             $project->services()->sync($data['service_ids'] ?? []);
             $project->syncMediaCollection('cover', array_filter([(int) ($data['cover_media_id'] ?? 0)]));
             $project->syncMediaCollection('gallery', array_values(array_unique(array_filter(array_map('intval', $data['gallery_media_ids'] ?? [])))));
+            if (array_key_exists('localized_cover_media_id', $data)) {
+                $project->syncLocaleMediaCollections('cover', (array) ($data['localized_cover_media_id'] ?? []));
+            }
+            if (array_key_exists('localized_gallery_media_ids', $data)) {
+                $project->syncLocaleMediaCollections('gallery', (array) ($data['localized_gallery_media_ids'] ?? []));
+            }
 
             $this->audit->record(
                 operation: $before === null ? 'portfolio_project.created' : 'portfolio_project.updated',
@@ -100,6 +106,7 @@ class SavePortfolioProject
             'service_ids' => $project->services()->pluck('services.id')->all(),
             'cover_media_id' => $project->cover()->value('media.id'),
             'gallery_media_ids' => $project->gallery()->pluck('media.id')->all(),
+            'locale_media' => $project->localeMediaSnapshot(),
         ];
     }
 }

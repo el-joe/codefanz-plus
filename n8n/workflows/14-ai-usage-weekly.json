@@ -1,0 +1,210 @@
+{
+  "id": "cfzAiUsageWeek14",
+  "name": "14 - AI usage & limits weekly report",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b1d2d8e2-2752-587f-9535-318fd5a68a4f",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 14 · AI usage & limits — weekly (Sunday 09:00 Cairo)\nSigned `GET ai-usage?days=7` + `platform-health` (91) → Arabic report: calls, failure rate, **fallback rate**\n(successes on a later attempt of the Laravel failover chain), tokens, estimated cost, budget %, per provider / model / feature,\ntop errors, models cooling down now, hints → **90**.",
+        "height": 200,
+        "width": 640,
+        "color": 7
+      },
+      "id": "0dfea14d-d79f-5d51-8665-55d1b532ae60",
+      "name": "About 14",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 0"
+            }
+          ]
+        }
+      },
+      "id": "540a2bca-2fb5-589e-a222-3e88097648c2",
+      "name": "Every Sunday 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { label: 'usage', method: 'GET', report: 'ai-usage', query: { days: 7 } } },\n  { json: { label: 'health', method: 'GET', report: 'platform-health' } },\n];\n"
+      },
+      "id": "5249352c-1ac4-5f98-9ead-f373a6a2f573",
+      "name": "Requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cfzLaravelApiR91"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "63bb2bd9-8a28-5fbc-9e48-a99c33b8e800",
+      "name": "Get AI usage (signed)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const SITE = String($env.CODEFANZ_SITE_URL || '').replace(/\\/+$/, '');\nconst num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });\nconst pct = (v) => (v === null || v === undefined) ? '—' : num(v) + '%';\nconst usd = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });\nconst clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst cairo = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '—';\nconst VERDICT_AR = { apply: 'يستحق التقدم', maybe: 'ربما', skip: 'غير مناسب', not_analyzed: 'بدون تحليل' };\nconst requireOk = (results) => {\n  const bad = results.filter((r) => !r.ok);\n  if (bad.length) throw new Error('CodeFanz API failed: ' + bad.map((r) => `${r.label} -> ${r.status} ${r.error}`).join('; '));\n};\n\nconst res = $input.all().map((i) => i.json);\nrequireOk(res);\nconst u = res.find((r) => r.label === 'usage').data;\nconst h = res.find((r) => r.label === 'health').data;\nconst t = u.totals || {};\nconst b = u.budget || {};\nconst row = (name, g) => `- ${name}: ${num(g.calls)} طلب · فشل ${pct(g.failure_rate)} · ${num(g.input_tokens + g.output_tokens)} توكن · ${usd(g.cost_usd)} · ${num(g.avg_latency_ms)}ms`;\nconst lines = [\n  `الفترة: آخر ${u.window.days} أيام`,\n  `• الطلبات: ${num(t.calls)} (نجح ${num(t.succeeded)} / فشل ${num(t.failed)} = ${pct(t.failure_rate)})`,\n  `• الاعتماد على البديل (fallback): ${pct(t.fallback_rate)} من الطلبات الناجحة (${num(t.fallback_successes)})`,\n  `• التوكنات: ${num(t.input_tokens)} إدخال / ${num(t.output_tokens)} إخراج — التكلفة التقديرية: ${usd(t.cost_usd)} — متوسط الزمن ${num(t.avg_latency_ms)}ms`,\n  `• ميزانية الشهر: ${usd(b.spent_this_month_usd)} من ${usd(b.monthly_limit_usd)} (${pct(b.used_percent)})${b.exceeded ? ' ⚠️ تم تجاوزها' : ''}`,\n];\nconst prov = Object.entries(u.by_provider || {});\nif (prov.length) lines.push('', 'حسب المزوّد / Provider:', ...prov.map(([k, g]) => row(k, g)));\nconst models = Object.entries(u.by_model || {}).slice(0, 6);\nif (models.length) lines.push('', 'حسب النموذج / Model (أعلى 6):', ...models.map(([k, g]) => row(k, g)));\nconst feats = Object.entries(u.by_feature || {});\nif (feats.length) lines.push('', 'حسب الميزة / Feature:', ...feats.map(([k, g]) => row(k, g)));\nif ((u.top_errors || []).length) lines.push('', 'أكثر الأخطاء:', ...u.top_errors.map((e) => `- (${e.count}×) ${clip(e.error, 120)}`));\nconst ai = h.ai || {};\nlines.push('', `النماذج الآن: ${num(ai.models_available)} متاح من ${num(ai.models_enabled)} مفعّل` + ((ai.models || []).filter((m) => m.cooling_down).length ? ' — في تهدئة: ' + ai.models.filter((m) => m.cooling_down).map((m) => m.provider + '/' + m.model).join('، ') : ''));\nconst hints = [];\nif (t.calls === 0) hints.push('لا توجد طلبات ذكاء اصطناعي هذا الأسبوع: هل الميزات مفعّلة ومفاتيح المزوّدين صحيحة؟');\nif (t.failure_rate >= 20) hints.push('نسبة الفشل مرتفعة (≥ 20%): راجع مفاتيح المزوّدين وحدود الاستخدام في Admin → AI providers.');\nif (t.fallback_rate >= 30) hints.push('أكثر من 30% من النجاحات جاءت من البديل: النموذج الأول غير مستقر — غيّر الأولوية أو المزوّد.');\nif ((b.used_percent || 0) >= 80) hints.push('استُهلك 80% أو أكثر من ميزانية الشهر.');\nif (ai.all_cooling_down) hints.push('كل النماذج في تهدئة الآن — ميزات الذكاء الاصطناعي متوقفة مؤقتًا.');\nif (hints.length) lines.push('', 'ملاحظات:', ...hints.map((x) => '- ' + x));\nreturn [{ json: { title: 'تقرير استخدام الذكاء الاصطناعي الأسبوعي', text: lines.join('\\n'), level: hints.length ? 'warning' : 'info',\n  source: '14-ai-usage-weekly', link: u.admin_url, totals: t } }];\n"
+      },
+      "id": "9d93045d-2909-5d5c-954b-f5e033efb355",
+      "name": "Build Arabic report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cfzNotifyOwner90"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "45e9f529-c43a-58e1-8923-5b53bef7d399",
+      "name": "Notify owner",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Every Sunday 09:00": {
+      "main": [
+        [
+          {
+            "node": "Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Requests": {
+      "main": [
+        [
+          {
+            "node": "Get AI usage (signed)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get AI usage (signed)": {
+      "main": [
+        [
+          {
+            "node": "Build Arabic report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Arabic report": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "cfzErrorHandle00"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "versionId": "bc3e726e-2e5c-5235-a2f7-3b4415558f70"
+}

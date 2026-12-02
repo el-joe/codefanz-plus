@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "mobile",
+        "flutter",
+        "checklist"
+    ],
+    "cover_alt": {
+        "en": "A dark rocket sculpture on a launch platform in a misty desert at night",
+        "ar": "منحوتة صاروخ داكنة على منصة إطلاق في صحراء يلفّها الضباب ليلًا"
+    },
+    "en": {
+        "title": "The App Store and Google Play Release Checklist",
+        "excerpt": "A practical release checklist for shipping a Flutter app to the App Store and Google Play: accounts, signing keys, bilingual listings, privacy forms, testing tracks and rollout.",
+        "seo_title": "App Store and Google Play Release Checklist",
+        "seo_description": "Ship your app without surprises: accounts, signing keys, Arabic and English listings, privacy forms, testing tracks, versioning and staged rollout.",
+        "focus_keyword": "release checklist"
+    },
+    "ar": {
+        "title": "قائمة تحقق نشر التطبيقات على App Store وGoogle Play",
+        "excerpt": "قائمة عملية لنشر التطبيقات على App Store وGoogle Play: الحسابات ومفاتيح التوقيع وصفحة المتجر بالعربية والإنجليزية ونماذج الخصوصية ومسارات الاختبار والإطلاق التدريجي.",
+        "seo_title": "قائمة تحقق نشر التطبيقات على المتاجر",
+        "seo_description": "انشر تطبيقك دون مفاجآت: الحسابات ومفاتيح التوقيع وصفحات المتجر باللغتين ونماذج الخصوصية ورقم الإصدار والإطلاق التدريجي.",
+        "focus_keyword": "نشر التطبيقات"
+    }
+}

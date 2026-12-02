@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "flutter",
+        "rtl",
+        "arabic",
+        "mobile"
+    ],
+    "cover_alt": {
+        "en": "A crescent sculpture of dark glass standing on desert dunes at blue hour",
+        "ar": "منحوتة هلال من الزجاج الداكن على كثبان الصحراء عند الغسق"
+    },
+    "en": {
+        "title": "Building Arabic RTL Apps in Flutter the Right Way",
+        "excerpt": "Flutter handles right-to-left layouts well, if you let it. A practical setup for Arabic: gen-l10n and ARB files, directional widgets, mirrored icons, intl formatting, fonts and RTL tests.",
+        "seo_title": "Building Arabic RTL Apps in Flutter",
+        "seo_description": "Set up Arabic and RTL in Flutter: flutter_localizations, ARB files with gen-l10n, directional padding and alignment, icon mirroring, intl formatting and tests.",
+        "focus_keyword": "RTL apps in Flutter"
+    },
+    "ar": {
+        "title": "بناء تطبيقات عربية تدعم RTL في Flutter بالطريقة الصحيحة",
+        "excerpt": "يدعم Flutter الاتجاه من اليمين لليسار جيدًا إن تركته يعمل. إعداد عملي للتطبيقات العربية: ملفات ARB، والعناصر الاتجاهية، وعكس الأيقونات، وتنسيق الأرقام والتواريخ، والخطوط والاختبارات.",
+        "seo_title": "بناء تطبيقات عربية تدعم RTL في Flutter",
+        "seo_description": "كيف تجهّز تطبيق Flutter للعربية: الترجمة بملفات ARB، والمسافات والمحاذاة الاتجاهية، وعكس الأيقونات، وتنسيق الأرقام والتواريخ، واختبار الاتجاهين.",
+        "focus_keyword": "تطبيقات عربية"
+    }
+}

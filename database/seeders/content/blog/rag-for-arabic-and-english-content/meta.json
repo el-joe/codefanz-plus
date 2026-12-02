@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "ai",
+        "llm",
+        "arabic",
+        "architecture"
+    ],
+    "cover_alt": {
+        "en": "Threads of teal light reaching from library shelves to a glowing indigo orb in the aisle",
+        "ar": "خيوط من الضوء الفيروزي تمتد من رفوف مكتبة نحو كرة نيلية مضيئة في الممر"
+    },
+    "en": {
+        "title": "RAG for Arabic and English Content: A Practical Guide",
+        "excerpt": "How to build retrieval-augmented generation over bilingual content: chunking per language, Arabic normalisation, multilingual embeddings, hybrid search and citations.",
+        "seo_title": "RAG for Arabic and English Content: A Guide",
+        "seo_description": "Build RAG over Arabic and English content: chunking, Arabic text normalisation, multilingual embeddings, hybrid search, filters and evaluation.",
+        "focus_keyword": "RAG for Arabic"
+    },
+    "ar": {
+        "title": "الاسترجاع المعزز (RAG) للمحتوى العربي والإنجليزي",
+        "excerpt": "كيف تبني نظام استرجاع معزز بالتوليد فوق محتوى ثنائي اللغة: تقسيم المقاطع حسب اللغة، وتوحيد الكتابة العربية، والتضمينات متعددة اللغات، والبحث الهجين، والإحالة إلى المصادر.",
+        "seo_title": "الاسترجاع المعزز RAG للمحتوى العربي والإنجليزي",
+        "seo_description": "دليل عملي لبناء الاسترجاع المعزز على محتوى عربي وإنجليزي: التقسيم، وتوحيد الكتابة العربية، والتضمينات، والبحث الهجين، والتقييم.",
+        "focus_keyword": "الاسترجاع المعزز"
+    }
+}

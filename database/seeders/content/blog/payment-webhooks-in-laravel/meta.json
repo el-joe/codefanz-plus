@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "laravel",
+        "payments",
+        "api",
+        "security"
+    ],
+    "cover_alt": {
+        "en": "A beam of teal light crossing a dark mountain valley to a glowing stone cairn",
+        "ar": "شعاع من الضوء الفيروزي يعبر واديًا جبليًا مظلمًا نحو كومة حجارة مضيئة"
+    },
+    "en": {
+        "title": "Handling Payment Webhooks in Laravel Without Losing Orders",
+        "excerpt": "Verify the signature, store the raw event, respond fast and process in a queue. A practical baseline for payment webhooks in Laravel, with idempotency, an enum state machine and reconciliation.",
+        "seo_title": "Handling Payment Webhooks in Laravel Safely",
+        "seo_description": "How to handle payment webhooks in Laravel: CSRF exclusion, signature checks, idempotent storage, queued jobs, an order state machine and reconciliation.",
+        "focus_keyword": "payment webhooks"
+    },
+    "ar": {
+        "title": "معالجة إشعارات الدفع (Webhooks) في Laravel دون فقدان الطلبات",
+        "excerpt": "تحقّق من التوقيع، وخزّن الحدث كما وصل، وردّ سريعًا، ثم عالج في الطابور. إعداد عملي لإشعارات الدفع في Laravel يمنع التكرار ويضبط حالات الطلب ويطابق المدفوعات العالقة.",
+        "seo_title": "معالجة إشعارات الدفع في Laravel بأمان",
+        "seo_description": "كيف تعالج إشعارات الدفع في Laravel: استثناء CSRF والتحقق من التوقيع ومنع التكرار والمهام في الطابور وآلة حالات الطلب والمطابقة الدورية.",
+        "focus_keyword": "إشعارات الدفع"
+    }
+}

@@ -1,6 +1,6 @@
 <x-site.section :tone="$tone" aria-labelledby="{{ $headingId }}" data-section="featured_projects">
     <div class="flex flex-col items-start gap-5 md:flex-row md:items-end">
-        <x-site.section-heading :id="$headingId" align="start" :eyebrow="$copy['eyebrow']" :heading="$copy['heading']" :subheading="$copy['subheading']" />
+        <x-site.section-heading :id="$headingId" align="start" :number="$number" :eyebrow="$copy['eyebrow']" :heading="$copy['heading']" :subheading="$copy['subheading']" />
         @if ($copy['cta_label'])
             <x-ui.button :href="route('portfolio.index')" variant="secondary" class="shrink-0" arrow>{{ $copy['cta_label'] }}</x-ui.button>
         @endif

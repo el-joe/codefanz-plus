@@ -1,0 +1,128 @@
+{
+    "ar_slug": "تطوير-المواقع",
+    "tier": "core",
+    "icon": "globe",
+    "featured": true,
+    "technologies": [
+        "php",
+        "laravel",
+        "javascript",
+        "typescript",
+        "tailwindcss",
+        "mysql",
+        "redis",
+        "livewire",
+        "nextjs",
+        "react"
+    ],
+    "cover_alt": {
+        "en": "An open lattice of glass panes and light beams rises from a mirror-black floor.",
+        "ar": "هيكل شبكي مفتوح من ألواح زجاجية وأشعة ضوء يرتفع فوق أرضية سوداء عاكسة."
+    },
+    "en": {
+        "title": "Web Development",
+        "summary": "Custom web platforms, portals and dashboards built on Laravel: fast, secure, bilingual from day one and handed over with the code and documentation.",
+        "seo_title": "Web development with Laravel | CodeFanz",
+        "seo_description": "CodeFanz builds custom Laravel web platforms, customer portals and admin dashboards in Arabic and English, with clean code you own and a clear handover."
+    },
+    "ar": {
+        "title": "تطوير المواقع",
+        "summary": "منصات ويب وبوابات ولوحات تحكم مخصّصة مبنية على Laravel: سريعة وآمنة وثنائية اللغة من اليوم الأول، وتُسلَّم مع الكود والتوثيق.",
+        "seo_title": "تطوير مواقع ومنصات ويب بـ Laravel | CodeFanz",
+        "seo_description": "تبني CodeFanz منصات ويب مخصّصة وبوابات عملاء ولوحات تحكم بـ Laravel بالعربية والإنجليزية، بكود نظيف تملكه وتسليم واضح."
+    },
+    "deliverables": [
+        {
+            "en": {
+                "title": "Custom Laravel platform",
+                "description": "Business logic, roles and permissions built around your workflows."
+            },
+            "ar": {
+                "title": "منصة Laravel مخصّصة",
+                "description": "منطق العمل والأدوار والصلاحيات مبنية حول طريقة عملك."
+            }
+        },
+        {
+            "en": {
+                "title": "Admin dashboard",
+                "description": "Manage content, orders, users and reports without a developer."
+            },
+            "ar": {
+                "title": "لوحة تحكم إدارية",
+                "description": "إدارة المحتوى والطلبات والمستخدمين والتقارير دون الحاجة إلى مطوّر."
+            }
+        },
+        {
+            "en": {
+                "title": "Arabic and English interface",
+                "description": "Full right-to-left layouts, not a mirrored afterthought."
+            },
+            "ar": {
+                "title": "واجهة عربية وإنجليزية",
+                "description": "تخطيط كامل من اليمين لليسار، وليس انعكاسًا متأخرًا."
+            }
+        },
+        {
+            "en": {
+                "title": "Integrations",
+                "description": "Payment gateways, email, WhatsApp, maps and third-party APIs."
+            },
+            "ar": {
+                "title": "التكاملات",
+                "description": "بوابات الدفع والبريد وواتساب والخرائط وواجهات API الخارجية."
+            }
+        },
+        {
+            "en": {
+                "title": "Technical SEO and performance",
+                "description": "Clean URLs, metadata, sitemaps and fast pages."
+            },
+            "ar": {
+                "title": "السيو التقني والأداء",
+                "description": "روابط واضحة وبيانات وصفية وخرائط موقع وصفحات سريعة."
+            }
+        },
+        {
+            "en": {
+                "title": "Source code and documentation",
+                "description": "Your repository, deployment notes and admin guide."
+            },
+            "ar": {
+                "title": "الكود المصدري والتوثيق",
+                "description": "المستودع الخاص بك وملاحظات النشر ودليل لوحة التحكم."
+            }
+        }
+    ],
+    "faqs": [
+        {
+            "en": {
+                "question": "Do I own the source code?",
+                "answer": "Yes. Once the project is paid for, the code, designs and documentation are yours. We work in a repository you can access from the start."
+            },
+            "ar": {
+                "question": "هل أملك الكود المصدري؟",
+                "answer": "نعم. بعد سداد قيمة المشروع يصبح الكود والتصاميم والتوثيق ملكك، ونعمل في مستودع يمكنك الوصول إليه منذ البداية."
+            }
+        },
+        {
+            "en": {
+                "question": "Can you take over an existing Laravel project?",
+                "answer": "Usually, yes. We start with a short code review to understand its state, then agree what to fix first."
+            },
+            "ar": {
+                "question": "هل يمكنكم استلام مشروع Laravel قائم؟",
+                "answer": "غالبًا نعم. نبدأ بمراجعة قصيرة للكود لفهم حالته، ثم نتفق على ما يجب إصلاحه أولًا."
+            }
+        },
+        {
+            "en": {
+                "question": "Why Laravel?",
+                "answer": "It is mature, well documented and widely known, so your platform is not tied to us. It is also our main expertise."
+            },
+            "ar": {
+                "question": "لماذا Laravel؟",
+                "answer": "لأنه ناضج وموثّق جيدًا ومعروف على نطاق واسع، فلا تبقى منصتك مرتبطة بنا وحدنا، كما أنه مجال خبرتنا الأساسي."
+            }
+        }
+    ]
+}

@@ -1,0 +1,52 @@
+{{--
+    Figma "Note Card" (139:1470). One note in the masonry grid; $note = null renders the empty <template> copy the notes
+    script fills for notes created or restored in the page. data-note-json carries the same shape the write endpoints
+    return. Without JavaScript the stretched link opens the edit page and every action is a plain form.
+--}}
+@php
+    $data = $note
+        ? \App\Http\Resources\Admin\NoteResource::make($note)->resolve(request())
+        : ['id' => null, 'title' => null, 'content' => null, 'color' => \App\Enums\NoteColor::Default->value, 'is_pinned' => false, 'updated_at' => null, 'updated_human' => null, 'group' => null, 'urls' => ['edit' => '#', 'pin' => '#', 'group' => '#', 'destroy' => '#']];
+    $titled = filled($data['title']);
+    $pinned = (bool) $data['is_pinned'];
+    $openLabel = $titled ? __('Open note: :title', ['title' => $data['title']]) : __('Open note: :title', ['title' => \Illuminate\Support\Str::limit((string) $data['content'], 40)]);
+@endphp
+<article data-note data-note-tone="{{ $data['color'] }}" data-titled="{{ $titled ? 'true' : 'false' }}" data-pinned="{{ $pinned ? 'true' : 'false' }}"
+         data-note-json="{{ json_encode($data) }}"
+         class="group/card relative mb-4 flex break-inside-avoid flex-col gap-2 rounded-[14px] border border-(--note-border) bg-(--note-bg) px-4 pt-4 pb-3 text-note-text transition-shadow duration-150 hover:shadow-md has-[[open]]:shadow-md">
+    <a href="{{ $data['urls']['edit'] }}" data-note-open aria-label="{{ $openLabel }}" class="absolute inset-0 rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-line-focus"></a>
+
+    <div class="flex items-start gap-2 group-data-[titled=false]/card:hidden">
+        <x-ui.icon name="pin-filled" size="14" data-note-pin-mark class="mt-1 hidden shrink-0 text-icon-brand" />
+        <h3 data-note-title dir="auto" class="line-clamp-2 min-w-0 flex-1 text-base/6 font-semibold break-words">{{ $data['title'] }}</h3>
+        @include('admin.notes._pin', ['data' => $data, 'pinned' => $pinned, 'placement' => 'header'])
+    </div>
+
+    <p data-note-body dir="auto" class="line-clamp-8 text-sm/[22px] break-words whitespace-pre-line" @if (blank($data['content'])) hidden @endif>{{ $data['content'] }}</p>
+
+    <div class="flex h-8 items-center gap-1">
+        <span data-note-group-tag @if (! $data['group']) hidden @endif
+              class="inline-flex h-5 max-w-[45%] shrink-0 items-center gap-1 rounded-[10px] bg-surface/70 px-2 text-[11px]/4 font-semibold text-note-text">
+            <span class="size-2 shrink-0 rounded-full bg-(--note-dot) data-[note-tone=default]:border data-[note-tone=default]:border-note-swatch-ring" data-note-tone="{{ $data['group']['color'] ?? 'default' }}" data-note-group-dot aria-hidden="true"></span>
+            <span data-note-group-name dir="auto" class="truncate">{{ $data['group']['name'] ?? '' }}</span>
+        </span>
+        <time data-note-time datetime="{{ $data['updated_at'] }}" class="min-w-0 flex-1 truncate ps-1 text-xs/[18px] text-note-text-muted">{{ $data['updated_human'] ? __('Edited :time', ['time' => $data['updated_human']]) : '' }}</time>
+        {{-- List view on phones: one "⋯" button replaces the inline actions (Figma "Note Row / Mobile"). --}}
+        <button type="button" data-note-more aria-haspopup="menu" aria-expanded="false" aria-label="{{ __('Note actions') }}" title="{{ __('Note actions') }}"
+                class="relative z-10 hidden size-9 shrink-0 items-center justify-center rounded-full text-note-icon hover:bg-black/5 dark:hover:bg-white/10">
+            <x-ui.icon name="more-horizontal" size="20" />
+        </button>
+        <div data-note-actions class="flex items-center gap-1">
+            @include('admin.notes._pin', ['data' => $data, 'pinned' => $pinned, 'placement' => 'footer'])
+            @include('admin.notes._group-menu', ['data' => $data, 'groups' => $groups])
+            <form method="POST" action="{{ $data['urls']['destroy'] }}" data-note-delete-form class="relative z-10 opacity-0 transition-opacity group-hover/card:opacity-100 group-focus-within/card:opacity-100 group-has-[[open]]/card:opacity-100 pointer-coarse:opacity-100">
+                @csrf
+                @method('DELETE')
+                <button type="submit" aria-label="{{ __('Delete note') }}" title="{{ __('Delete note') }}"
+                        class="flex size-8 items-center justify-center rounded-full text-note-icon hover:bg-black/5 focus-visible:opacity-100 dark:hover:bg-white/10">
+                    <x-ui.icon name="trash" size="18" />
+                </button>
+            </form>
+        </div>
+    </div>
+</article>

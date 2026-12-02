@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\MediaStatus;
+use App\Http\Requests\Admin\Concerns\ValidatesLibraryImages;
 use App\Http\Requests\Admin\Concerns\ValidatesTranslations;
 use App\Models\Language;
 use App\Models\Post;
@@ -13,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 class SavePostRequest extends FormRequest
 {
-    use ValidatesTranslations;
+    use ValidatesLibraryImages, ValidatesTranslations;
 
     public const MAX_BODY = 200000;
 
@@ -66,6 +67,7 @@ class SavePostRequest extends FormRequest
                     ->where(fn ($query) => $query->where('mime_type', 'like', 'image/%'))
                     ->whereNull('deleted_at'),
             ],
+            ...$this->localeImageRules('localized_cover_media_id'),
             'checklist' => ['array'],
             'checklist.*' => ['boolean'],
             ...$this->translationRules([

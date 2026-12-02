@@ -1,0 +1,125 @@
+[
+    {
+        "slug": "laravel-developer",
+        "ar_slug": "مطور-laravel",
+        "employment_type": "full_time",
+        "en": {
+            "title": "Laravel Developer",
+            "department": "Engineering",
+            "summary": "Build and maintain bilingual web platforms, APIs and admin dashboards on Laravel.",
+            "responsibilities": [
+                "Build features across Laravel back ends, Blade views and APIs",
+                "Write automated tests for the code you ship",
+                "Integrate payment gateways and third-party services",
+                "Review code and help keep projects documented"
+            ],
+            "requirements": [
+                "Solid experience with PHP and Laravel",
+                "Good knowledge of MySQL and Eloquent",
+                "Experience writing tests (Pest or PHPUnit)",
+                "Comfortable working in Arabic and English"
+            ],
+            "body": "You will work on client platforms and our own SaaS products, from discovery through launch and support."
+        },
+        "ar": {
+            "title": "مطور Laravel",
+            "department": "الهندسة",
+            "summary": "بناء منصات ويب ثنائية اللغة وواجهات API ولوحات تحكم على Laravel وصيانتها.",
+            "responsibilities": [
+                "بناء الميزات في خوادم Laravel وواجهات Blade وواجهات API",
+                "كتابة اختبارات آلية للكود الذي تسلّمه",
+                "ربط بوابات الدفع والخدمات الخارجية",
+                "مراجعة الكود والمساعدة في توثيق المشاريع"
+            ],
+            "requirements": [
+                "خبرة جيدة في PHP وLaravel",
+                "معرفة جيدة بـ MySQL وEloquent",
+                "خبرة في كتابة الاختبارات (Pest أو PHPUnit)",
+                "إجادة العمل بالعربية والإنجليزية"
+            ],
+            "body": "ستعمل على منصات العملاء ومنتجات SaaS الخاصة بنا، من الاستكشاف حتى الإطلاق والدعم."
+        }
+    },
+    {
+        "slug": "flutter-developer",
+        "ar_slug": "مطور-flutter",
+        "employment_type": "full_time",
+        "en": {
+            "title": "Flutter Developer",
+            "department": "Mobile",
+            "summary": "Build cross-platform iOS and Android apps that work naturally in Arabic and English.",
+            "responsibilities": [
+                "Build Flutter apps against documented Laravel APIs",
+                "Implement right-to-left layouts and Arabic typography properly",
+                "Prepare builds and help with app store releases",
+                "Write tests and keep the codebase maintainable"
+            ],
+            "requirements": [
+                "Experience shipping Flutter apps to the App Store or Google Play",
+                "Good understanding of state management and REST APIs",
+                "Attention to detail in UI and RTL layouts",
+                "Comfortable working in Arabic and English"
+            ],
+            "body": "You will work closely with our Laravel and design team on customer and employee apps."
+        },
+        "ar": {
+            "title": "مطور Flutter",
+            "department": "تطبيقات الجوال",
+            "summary": "بناء تطبيقات لنظامي iOS وAndroid تعمل بطبيعية بالعربية والإنجليزية.",
+            "responsibilities": [
+                "بناء تطبيقات Flutter تعمل مع واجهات API موثّقة بـ Laravel",
+                "تنفيذ التخطيط من اليمين لليسار والخطوط العربية بإتقان",
+                "تجهيز النسخ والمساعدة في النشر على المتاجر",
+                "كتابة الاختبارات والحفاظ على كود سهل الصيانة"
+            ],
+            "requirements": [
+                "خبرة في نشر تطبيقات Flutter على App Store أو Google Play",
+                "فهم جيد لإدارة الحالة وواجهات REST",
+                "اهتمام بالتفاصيل في الواجهات والتخطيط من اليمين لليسار",
+                "إجادة العمل بالعربية والإنجليزية"
+            ],
+            "body": "ستعمل عن قرب مع فريق Laravel والتصميم على تطبيقات العملاء والموظفين."
+        }
+    },
+    {
+        "slug": "ui-ux-designer",
+        "ar_slug": "مصمم-واجهات-وتجربة-مستخدم",
+        "employment_type": "full_time",
+        "en": {
+            "title": "UI/UX Designer (Arabic & English)",
+            "department": "Design",
+            "summary": "Design web and mobile products in Arabic and English, from flows to design systems.",
+            "responsibilities": [
+                "Map user flows and design key screens in both languages",
+                "Build and maintain design systems developers can implement",
+                "Run quick usability checks and refine designs",
+                "Review the built product against the designs"
+            ],
+            "requirements": [
+                "A portfolio of web or mobile product design",
+                "Experience designing right-to-left Arabic interfaces",
+                "Strong typography and layout skills",
+                "Fluent in Arabic and English"
+            ],
+            "body": "You will shape how our clients’ products look and feel in both languages."
+        },
+        "ar": {
+            "title": "مصمم واجهات وتجربة مستخدم (عربي وإنجليزي)",
+            "department": "التصميم",
+            "summary": "تصميم منتجات الويب والجوال بالعربية والإنجليزية، من المسارات حتى أنظمة التصميم.",
+            "responsibilities": [
+                "رسم مسارات المستخدم وتصميم الشاشات الأساسية باللغتين",
+                "بناء أنظمة تصميم يطبّقها المطوّرون والحفاظ عليها",
+                "إجراء اختبارات استخدام سريعة وتحسين التصاميم",
+                "مطابقة المنتج المبني مع التصاميم"
+            ],
+            "requirements": [
+                "معرض أعمال في تصميم منتجات الويب أو الجوال",
+                "خبرة في تصميم واجهات عربية من اليمين لليسار",
+                "مهارات قوية في الخطوط والتخطيط",
+                "إتقان العربية والإنجليزية"
+            ],
+            "body": "ستشكّل شكل منتجات عملائنا وتجربتها باللغتين."
+        }
+    }
+]

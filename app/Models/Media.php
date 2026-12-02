@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
 
-#[Fillable(['uuid', 'original_disk', 'original_path', 'original_name', 'mime_type', 'size', 'checksum', 'width', 'height', 'is_animated', 'alt', 'folder', 'status', 'error', 'uploaded_by'])]
+#[Fillable(['uuid', 'original_disk', 'original_path', 'original_name', 'mime_type', 'size', 'checksum', 'width', 'height', 'is_animated', 'alt', 'caption', 'folder', 'status', 'error', 'uploaded_by'])]
 class Media extends Model
 {
     /** @use HasFactory<MediaFactory> */
@@ -27,6 +27,7 @@ class Media extends Model
         return [
             'status' => MediaStatus::class,
             'alt' => 'array',
+            'caption' => 'array',
             'is_animated' => 'boolean',
         ];
     }
@@ -73,6 +74,16 @@ class Media extends Model
         $alt = $this->alt ?? [];
 
         return $alt[$locale ?? app()->getLocale()] ?? $alt['en'] ?? '';
+    }
+
+    /**
+     * Optional caption in the given (or current) locale, falling back to English; empty when none is set.
+     */
+    public function captionText(?string $locale = null): string
+    {
+        $caption = $this->caption ?? [];
+
+        return $caption[$locale ?? app()->getLocale()] ?? $caption['en'] ?? '';
     }
 
     /**

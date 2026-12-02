@@ -17,7 +17,7 @@
                 <link>{{ $link }}</link>
                 <guid isPermaLink="false">{{ $post->ulid }}-{{ $locale }}</guid>
                 <pubDate>{{ $post->published_at->toRssString() }}</pubDate>
-                <dc:creator>{{ $post->author?->name ?? 'CodeFanz' }}</dc:creator>
+                <dc:creator>{{ $post->author?->authorName() ?? 'CodeFanz' }}</dc:creator>
                 @if ($categoryName = $post->category?->exactTranslation($locale)?->name)
                     <category>{{ $categoryName }}</category>
                 @endif

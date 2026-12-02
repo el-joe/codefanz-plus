@@ -19,7 +19,7 @@ class SaveProduct
     public function __construct(private AuditLogger $audit) {}
 
     /**
-     * @param  array{icon?: string|null, pricing_models: list<string>, availability: string, demo_enabled?: bool, docs_url?: string|null, sort_order: int, cover_media_id?: int|null, screenshot_media_ids?: list<int|null>|null, technology_ids?: list<int>|null, lock_version?: int|null, translations: array<string, array<string, string|null>>, features?: list<array{translations?: array<string, array<string, string|null>>}>}  $data
+     * @param  array{icon?: string|null, pricing_models: list<string>, availability: string, demo_enabled?: bool, docs_url?: string|null, sort_order: int, cover_media_id?: int|null, localized_cover_media_id?: array<string, int|null>, localized_screenshot_media_ids?: array<string, list<int>>, screenshot_media_ids?: list<int|null>|null, technology_ids?: list<int>|null, lock_version?: int|null, translations: array<string, array<string, string|null>>, features?: list<array{translations?: array<string, array<string, string|null>>}>}  $data
      */
     public function handle(?Product $product, array $data, User $editor): Product
     {
@@ -61,6 +61,12 @@ class SaveProduct
             $product->technologies()->sync($data['technology_ids'] ?? []);
             $product->syncMediaCollection('cover', array_filter([(int) ($data['cover_media_id'] ?? 0)]));
             $product->syncMediaCollection('screenshots', array_values(array_unique(array_filter(array_map('intval', $data['screenshot_media_ids'] ?? [])))));
+            if (array_key_exists('localized_cover_media_id', $data)) {
+                $product->syncLocaleMediaCollections('cover', (array) ($data['localized_cover_media_id'] ?? []));
+            }
+            if (array_key_exists('localized_screenshot_media_ids', $data)) {
+                $product->syncLocaleMediaCollections('screenshots', (array) ($data['localized_screenshot_media_ids'] ?? []));
+            }
 
             $this->audit->record(
                 operation: $before === null ? 'product.created' : 'product.updated',
@@ -88,6 +94,7 @@ class SaveProduct
             'technology_ids' => $product->technologies()->pluck('technologies.id')->all(),
             'cover_media_id' => $product->cover()->value('media.id'),
             'screenshot_media_ids' => $product->screenshots()->pluck('media.id')->all(),
+            'locale_media' => $product->localeMediaSnapshot(),
         ];
     }
 }

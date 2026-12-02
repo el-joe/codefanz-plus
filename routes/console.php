@@ -35,7 +35,7 @@ Schedule::command('social:publish-due')->everyMinute()->withoutOverlapping();
 Schedule::command('social:refresh-tokens')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('social:fetch-metrics')->everySixHours()->withoutOverlapping();
 
-// Freelance Radar (M10): API platforms are checked every five minutes; each platform's own cadence, hourly request
-// budget and switch decide whether it is actually called. The digest goes out once a day.
-Schedule::command('radar:fetch')->everyFiveMinutes()->withoutOverlapping();
-Schedule::command('radar:digest')->dailyAt((string) config('codefanz.radar.digest_time', '08:00'))->withoutOverlapping();
+// Mostaql watch: fallback for when the systemd watcher is not installed. Runs the Python watcher once every five
+// minutes; the watcher holds a file lock, so this is a no-op while the daemon is running.
+Schedule::command('mostaql:watch --once')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground()
+    ->when(fn (): bool => (bool) config('codefanz.project_watch.schedule'));

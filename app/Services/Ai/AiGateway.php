@@ -9,16 +9,20 @@ use App\Enums\AiUnavailableReason;
 use App\Enums\AiUsageStatus;
 use App\Exceptions\AiProviderException;
 use App\Exceptions\AiUnavailable;
+use App\Models\AiModel;
 use App\Models\AiUsageLog;
 use App\Services\KillSwitches;
 use App\Services\Settings;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 /**
- * The single entry point for AI calls (assistant, Content Studio, SEO suggestions, Radar). It picks the provider
- * from Settings, enforces the feature's kill switches, the monthly budget (hard stop) and the per-user / per-feature
- * usage caps before calling, and writes one ai_usage_logs row per provider call. Prompts and responses are never
- * logged here (the Content Studio keeps its own generation history).
+ * The single entry point for AI calls (assistant, Content Studio, SEO suggestions, social copy, Mostaql watch). It enforces the
+ * feature's kill switches and on/off setting, the monthly budget (hard stop) and the per-user / per-feature usage caps,
+ * then walks the failover chain (Admin → AI providers & models): the feature's preferred model, then every enabled
+ * model in priority order, skipping disabled or unconfigured providers, models cooling down and models over their own
+ * caps. A rate limit, outage or timeout cools the model down and the next one is tried; the call only fails when every
+ * candidate failed. One ai_usage_logs row is written per attempt. Prompts and responses are never logged here.
  */
 class AiGateway
 {
@@ -27,33 +31,68 @@ class AiGateway
         private KillSwitches $killSwitches,
         private AiBudget $budget,
         private AiUsageLimits $limits,
+        private AiProviders $providers,
+        private AiRoutingSettings $routing,
     ) {}
 
+    /**
+     * The default provider (Settings → Integrations, else AI_PROVIDER). Used on its own while the model list is empty.
+     */
     public function providerName(): AiProviderName
     {
         $configured = $this->settings->get('integrations', 'ai_provider');
 
         return AiProviderName::tryFrom(is_string($configured) ? $configured : '')
             ?? AiProviderName::tryFrom((string) config('codefanz.ai.default_provider'))
-            ?? AiProviderName::OpenAi;
+            ?? AiProviderName::FreeLlmApi;
     }
 
+    /**
+     * The provider the next call would try first (for display), or a NullAiProvider when none is configured.
+     */
     public function provider(): AiProvider
     {
-        $name = $this->providerName();
-        $key = $this->settings->get('integrations', $name->value.'_api_key');
+        $candidates = $this->candidates();
+        $first = collect($candidates)->first(fn (array $candidate): bool => $this->isAvailable($candidate)) ?? $candidates[0] ?? null;
 
-        if (! is_string($key) || $key === '') {
-            return new NullAiProvider($name->value);
+        return $first['provider'] ?? new NullAiProvider($this->providerName()->value);
+    }
+
+    /**
+     * Configured candidates in failover order (cooling-down and capped models included; complete() skips those).
+     * While no model is registered, the default provider with its configured model is the only candidate.
+     *
+     * @return list<array{provider: AiProvider, model: AiModel|null}>
+     */
+    public function candidates(?AiFeature $feature = null): array
+    {
+        $repairJson = $this->routing->jsonRepair();
+
+        if (! AiModel::query()->exists()) {
+            $name = $this->providerName();
+            $model = $this->settings->get('integrations', $name->value.'_model');
+            $model = is_string($model) && $model !== '' ? $model : (string) config('codefanz.ai.default_models.'.$name->value);
+            $provider = $this->providers->make($name, $model, $name->supportsJsonSchemaByDefault(), $repairJson);
+
+            return $provider->isConfigured() ? [['provider' => $provider, 'model' => null]] : [];
         }
 
-        $model = $this->settings->get('integrations', $name->value.'_model');
-        $model = is_string($model) && $model !== '' ? $model : (string) config('codefanz.ai.default_models.'.$name->value);
+        $configs = $this->providers->all();
+        $models = AiModel::query()->where('is_enabled', true)->ordered()->get()
+            ->filter(fn (AiModel $model): bool => $configs[$model->provider->value]->isConfigured());
 
-        return match ($name) {
-            AiProviderName::OpenAi => new OpenAiProvider($key, $model),
-            AiProviderName::Anthropic => new AnthropicProvider($key, $model),
-        };
+        $preferred = $feature !== null ? $this->routing->feature($feature)['preferred_model_id'] : null;
+
+        if ($preferred !== null) {
+            $models = $models->sortBy(fn (AiModel $model): int => $model->id === $preferred ? 0 : 1);
+        }
+
+        return $models->values()
+            ->map(fn (AiModel $model): array => [
+                'provider' => $this->providers->make($model->provider, $model->model, $model->supports_json_schema, $repairJson),
+                'model' => $model,
+            ])
+            ->all();
     }
 
     /**
@@ -62,14 +101,33 @@ class AiGateway
      */
     public function unavailableReason(AiFeature $feature, ?int $userId = null): ?AiUnavailableReason
     {
-        $paused = collect($feature->killSwitches())->contains(fn ($key): bool => $this->killSwitches->isActive($key));
+        if (collect($feature->killSwitches())->contains(fn ($key): bool => $this->killSwitches->isActive($key))) {
+            return AiUnavailableReason::Disabled;
+        }
 
-        return match (true) {
-            $paused => AiUnavailableReason::Disabled,
-            ! $this->provider()->isConfigured() => AiUnavailableReason::NotConfigured,
-            $this->budget->isExceeded() => AiUnavailableReason::BudgetExceeded,
-            default => $this->limits->exceededReason($feature, $userId),
-        };
+        if (! $this->routing->isEnabled($feature)) {
+            return AiUnavailableReason::FeatureOff;
+        }
+
+        $candidates = $this->candidates($feature);
+
+        if ($candidates === []) {
+            return AiUnavailableReason::NotConfigured;
+        }
+
+        if ($this->budget->isExceeded()) {
+            return AiUnavailableReason::BudgetExceeded;
+        }
+
+        $limitReason = $this->limits->exceededReason($feature, $userId);
+
+        if ($limitReason !== null) {
+            return $limitReason;
+        }
+
+        return collect($candidates)->contains(fn (array $candidate): bool => $this->isAvailable($candidate))
+            ? null
+            : AiUnavailableReason::RateLimited;
     }
 
     /**
@@ -85,27 +143,90 @@ class AiGateway
             throw new AiUnavailable($reason);
         }
 
-        $provider = $this->provider();
-        $startedAt = hrtime(true);
+        $request = $this->routing->apply($feature, $request);
+        $cacheKey = $this->cacheKey($feature, $request);
 
-        try {
-            $response = $provider->chat($request);
-        } catch (AiProviderException $exception) {
-            $this->log($feature, $provider->name(), $provider->model(), AiUsageStatus::Failed, $startedAt, $refs, error: $exception->getMessage());
+        if ($cacheKey !== null && is_array($cached = Cache::get($cacheKey))) {
+            $response = AiResponse::fromArray($cached);
 
-            Log::warning('AI provider call failed.', [
-                'feature' => $feature->value,
-                'provider' => $provider->name(),
-                'model' => $provider->model(),
-                'error' => $exception->getMessage(),
-            ]);
-
-            throw new AiUnavailable(AiUnavailableReason::Failed, $exception);
+            return $response->withProvider($response->provider, cached: true);
         }
 
-        $this->log($feature, $provider->name(), $response->model, AiUsageStatus::Succeeded, $startedAt, $refs, $response->inputTokens, $response->outputTokens);
+        $candidates = collect($this->candidates($feature))
+            ->filter(fn (array $candidate): bool => $this->isAvailable($candidate))
+            ->take(max(1, (int) config('codefanz.ai.max_attempts')))
+            ->values();
 
-        return $response;
+        if ($candidates->isEmpty()) {
+            throw new AiUnavailable(AiUnavailableReason::RateLimited);
+        }
+
+        $lastFailure = null;
+
+        foreach ($candidates as $index => $candidate) {
+            $provider = $candidate['provider'];
+            $model = $candidate['model'];
+            $attempt = $index + 1;
+            $startedAt = hrtime(true);
+            $attemptRequest = $model?->max_output_tokens !== null ? $request->withMaxTokens(min($request->maxTokens, $model->max_output_tokens)) : $request;
+
+            try {
+                $response = $provider->chat($attemptRequest);
+            } catch (AiProviderException $exception) {
+                $this->log($feature, $provider, $provider->model(), AiUsageStatus::Failed, $startedAt, $refs, $model, $attempt, error: $exception->getMessage());
+                $model?->recordFailure($exception);
+
+                Log::warning('AI provider call failed.', [
+                    'feature' => $feature->value,
+                    'provider' => $provider->name(),
+                    'model' => $provider->model(),
+                    'attempt' => $attempt,
+                    'status' => $exception->statusCode,
+                    'rate_limited' => $exception->isRateLimit(),
+                    'error' => $exception->getMessage(),
+                ]);
+
+                $lastFailure = $exception;
+
+                continue;
+            }
+
+            $model?->recordSuccess();
+            $this->log($feature, $provider, $response->model, AiUsageStatus::Succeeded, $startedAt, $refs, $model, $attempt, $response->inputTokens, $response->outputTokens);
+            $response = $response->withProvider($provider->name());
+
+            if ($cacheKey !== null) {
+                Cache::put($cacheKey, $response->toArray(), now()->addMinutes($this->routing->cacheMinutes()));
+            }
+
+            return $response;
+        }
+
+        throw new AiUnavailable(AiUnavailableReason::Failed, $lastFailure);
+    }
+
+    /**
+     * @param  array{provider: AiProvider, model: AiModel|null}  $candidate
+     */
+    private function isAvailable(array $candidate): bool
+    {
+        $model = $candidate['model'];
+
+        return $model === null || (! $model->isCoolingDown() && ! $model->isOverCaps());
+    }
+
+    /**
+     * Identical deterministic (low-temperature) requests share a cached answer while the cache is on.
+     */
+    private function cacheKey(AiFeature $feature, AiRequest $request): ?string
+    {
+        if ($this->routing->cacheMinutes() === 0 || $request->temperature === null || $request->temperature > (float) config('codefanz.ai.cache_max_temperature')) {
+            return null;
+        }
+
+        return 'ai.response.'.hash('sha256', (string) json_encode([
+            $feature->value, $request->system, $request->messages, $request->schema, $request->schemaName, $request->maxTokens, $request->temperature,
+        ]));
     }
 
     /**
@@ -113,22 +234,28 @@ class AiGateway
      */
     private function log(
         AiFeature $feature,
-        string $provider,
+        AiProvider $provider,
         string $model,
         AiUsageStatus $status,
         int|float $startedAt,
         array $refs,
+        ?AiModel $aiModel,
+        int $attempt,
         int $inputTokens = 0,
         int $outputTokens = 0,
         ?string $error = null,
     ): void {
+        $free = (bool) config('codefanz.ai.'.$provider->name().'.free', false);
+
         AiUsageLog::create([
             'feature' => $feature,
-            'provider' => $provider,
+            'provider' => $provider->name(),
             'model' => mb_substr($model, 0, 100),
+            'ai_model_id' => $aiModel?->getKey(),
+            'attempt' => min(255, $attempt),
             'input_tokens' => $inputTokens,
             'output_tokens' => $outputTokens,
-            'estimated_cost_minor' => $this->budget->estimateCostMinor($model, $inputTokens, $outputTokens),
+            'estimated_cost_minor' => $free ? 0.0 : $this->budget->estimateCostMinor($model, $inputTokens, $outputTokens),
             'currency' => 'USD',
             'latency_ms' => (int) round((hrtime(true) - $startedAt) / 1_000_000),
             'status' => $status,

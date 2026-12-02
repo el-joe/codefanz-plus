@@ -7,7 +7,6 @@ use App\Enums\ClientVisibility;
 use App\Enums\ContentStatus;
 use App\Enums\CustomerStatus;
 use App\Enums\CustomerType;
-use App\Enums\CustomerUserRole;
 use App\Enums\EmploymentType;
 use App\Enums\InvoiceStatus;
 use App\Enums\LeadActivityType;
@@ -64,18 +63,23 @@ use App\Services\Blog\PostRevisions;
 use App\Services\DocumentNumbers;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Clearly-sample bilingual catalog content for local demos and design reviews.
  *
- * Never called by DatabaseSeeder. Run with: php artisan db:seed --class=DemoContentSeeder
- * Re-running is safe: records are matched by slug/key and skipped when present.
+ * Never called by DatabaseSeeder, and refuses to run when APP_ENV=production. Run with:
+ * php artisan db:seed --class=DemoContentSeeder
+ * Re-running is safe: records are matched by slug/key and skipped when present. It creates no sign-in accounts.
  */
 class DemoContentSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->environment('production')) {
+            throw new RuntimeException('DemoContentSeeder never runs when APP_ENV=production (it adds sample content).');
+        }
+
         $technologies = $this->technologies();
         $this->services($technologies);
         $this->industries();
@@ -727,8 +731,8 @@ class DemoContentSeeder extends Seeder
     }
 
     /**
-     * A sample customer converted from the sample won lead, with one portal user (client.demo@example.test).
-     * The password is random: sign in locally through "Forgot password" (see docs/DEPLOYMENT_GUIDE.md).
+     * A sample customer converted from the sample won lead. It has no portal user: invite one from Admin → Customers
+     * to review the client portal locally.
      */
     private function customers(): void
     {
@@ -738,7 +742,7 @@ class DemoContentSeeder extends Seeder
 
         $lead = Lead::query()->where('status', LeadStatus::Won)->where('email', 'like', '%@example.test')->doesntHave('customer')->first();
 
-        $customer = Customer::create([
+        Customer::create([
             'type' => CustomerType::Company,
             'status' => CustomerStatus::Active,
             'company_name' => 'Sample Foods (demo customer)',
@@ -750,17 +754,6 @@ class DemoContentSeeder extends Seeder
             'notes' => 'Sample customer for layout review only. Not a real account.',
             'created_from_lead_id' => $lead?->getKey(),
         ]);
-
-        $user = User::query()->firstOrCreate(['email' => 'client.demo@example.test'], [
-            'name' => 'Sample Client',
-            'password' => Str::password(40),
-            'locale' => 'ar',
-            'timezone' => 'Africa/Cairo',
-            'is_active' => true,
-        ]);
-        $user->syncRoles([Role::Client->value]);
-
-        $customer->users()->syncWithoutDetaching([$user->getKey() => ['role' => CustomerUserRole::Owner, 'invited_at' => now()]]);
     }
 
     /**
@@ -816,6 +809,7 @@ class DemoContentSeeder extends Seeder
         $ticket = SupportTicket::create([
             'customer_id' => $customer->getKey(),
             'project_id' => $project->getKey(),
+            // The customer's first portal user if one was invited; otherwise none (shown as a former user).
             'opened_by' => $customer->users()->value('users.id'),
             'subject' => 'Sample ticket: question about the staging link',
             'category' => TicketCategory::Question,

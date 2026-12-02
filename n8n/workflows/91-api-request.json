@@ -1,0 +1,290 @@
+{
+  "id": "cfzLaravelApiR91",
+  "name": "91 - CodeFanz signed request (sub-workflow)",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 91 · Signed CodeFanz request (sub-workflow)\nSigns each item with the **CodeFanz HMAC scheme** and calls Laravel:\n- `GET` → read-only report endpoint (`CODEFANZ_REPORTS_URL/{report}`): `project-watch-digest`, `platform-health`, `ai-usage`, `stale-leads`\n- `POST` → inbound action endpoint (`lead_note` → adds a note to a lead)\n\nSecrets come from `n8n/.env` (written by `provision.sh`). No retries: every request has a unique delivery id and Laravel refuses replays.",
+        "height": 240,
+        "width": 640,
+        "color": 7
+      },
+      "id": "f7196d9e-6374-5b97-82ce-ae6d5f0dd172",
+      "name": "About 91",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "bdbb6ef0-86ee-5ed4-8eb0-31bea8c0b7e9",
+      "name": "When called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Signs requests for CodeFanz (same HMAC scheme as the webhooks, App\\Services\\Automation\\WebhookSigner):\n//   X-CodeFanz-Timestamp = unix seconds, X-CodeFanz-Delivery = unique id (replays are refused),\n//   X-CodeFanz-Signature = \"sha256=\" + hex HMAC-SHA256(secret, \"{timestamp}.{raw body}\").\n// Input items:\n//   { method: 'GET',  report: 'platform-health', query: { … }, label? }   → {CODEFANZ_REPORTS_URL}/{report}   (body '')\n//   { method: 'POST', action: 'lead_note', body: { … }, label? }          → CODEFANZ_LEAD_NOTE_URL            (JSON body)\nconst crypto = require('crypto');\nconst ACTIONS = { lead_note: ['CODEFANZ_LEAD_NOTE_URL', 'CODEFANZ_LEAD_NOTE_SECRET'] };\nreturn $input.all().map((item, i) => {\n  const j = item.json || {};\n  const method = String(j.method || 'GET').toUpperCase();\n  let url, secret, body = '';\n  if (method === 'GET') {\n    const base = String($env.CODEFANZ_REPORTS_URL || '').replace(/\\/+$/, '');\n    secret = String($env.CODEFANZ_REPORTS_SECRET || '');\n    if (!base || !secret) throw new Error('CODEFANZ_REPORTS_URL / CODEFANZ_REPORTS_SECRET missing in n8n/.env (run n8n/provision.sh, then restart n8n)');\n    const report = String(j.report || '');\n    if (!/^[a-z0-9-]+$/.test(report)) throw new Error('Invalid report: ' + report);\n    const query = j.query || {};\n    const qs = Object.entries(query).map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(String(v))).join('&');\n    url = base + '/' + report + (qs ? '?' + qs : '');\n  } else {\n    const env = ACTIONS[j.action];\n    if (!env) throw new Error('Unknown action: ' + j.action);\n    url = String($env[env[0]] || '');\n    secret = String($env[env[1]] || '');\n    if (!url || !secret) throw new Error(env.join(' / ') + ' missing in n8n/.env (run n8n/provision.sh, then restart n8n)');\n    body = JSON.stringify(j.body || {});\n  }\n  const ts = Math.floor(Date.now() / 1000).toString();\n  const delivery = `n8n-${$execution.id}-${i}-${crypto.randomBytes(6).toString('hex')}`;\n  const signature = 'sha256=' + crypto.createHmac('sha256', secret).update(ts + '.' + body).digest('hex');\n  return { json: { label: j.label || j.report || j.action, method, url, body, ts, delivery, signature } };\n});\n"
+      },
+      "id": "88ad5450-13a5-5377-ac78-f8db7a80d1d8",
+      "name": "Sign request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f3333e18-5381-5b4f-b425-45ae8e3b93c8",
+              "leftValue": "={{ $json.method === 'GET' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c6d44802-ff3c-5b90-8758-7ad68d93dd33",
+      "name": "GET?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-CodeFanz-Timestamp",
+              "value": "={{ $json.ts }}"
+            },
+            {
+              "name": "X-CodeFanz-Signature",
+              "value": "={{ $json.signature }}"
+            },
+            {
+              "name": "X-CodeFanz-Delivery",
+              "value": "={{ $json.delivery }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "User-Agent",
+              "value": "CodeFanz-n8n/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "e50322ec-2529-5f2b-801a-3f74f74e9d6a",
+      "name": "GET report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        -100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-CodeFanz-Timestamp",
+              "value": "={{ $json.ts }}"
+            },
+            {
+              "name": "X-CodeFanz-Signature",
+              "value": "={{ $json.signature }}"
+            },
+            {
+              "name": "X-CodeFanz-Delivery",
+              "value": "={{ $json.delivery }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "User-Agent",
+              "value": "CodeFanz-n8n/1.0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {
+          "timeout": 20000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "4fdb5630-2d50-50a9-b158-8dde3ffdfaa8",
+      "name": "POST action",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One result per request: { label, method, ok, status, data, error }. Never throws: callers decide (reports throw → error\n// handler; the health monitor alerts). Transport errors (connection refused, timeout) arrive as { error } via \"continue on fail\".\nreturn $input.all().map((item, i) => {\n  const req = ($('Sign request').itemMatching(i) || { json: {} }).json;\n  const r = item.json || {};\n  const base = { label: req.label, method: req.method };\n  if (r.error && r.statusCode === undefined) {\n    const msg = typeof r.error === 'string' ? r.error : (r.error.message || JSON.stringify(r.error));\n    return { json: { ...base, ok: false, status: 0, error: msg, data: null } };\n  }\n  let body = r.body !== undefined ? r.body : r.data;\n  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }\n  const ok = r.statusCode === 200 && !!body && body.status === 'ok';\n  const error = ok ? null : ((body && (body.message || body.error)) || ('HTTP ' + r.statusCode));\n  return { json: { ...base, ok, status: r.statusCode, error, data: ok ? (body.data !== undefined ? body.data : body.result) : null } };\n});\n"
+      },
+      "id": "65901956-42a0-5a50-a5e2-a4df387579ba",
+      "name": "Normalize response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "When called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Sign request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign request": {
+      "main": [
+        [
+          {
+            "node": "GET?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET?": {
+      "main": [
+        [
+          {
+            "node": "GET report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "POST action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET report": {
+      "main": [
+        [
+          {
+            "node": "Normalize response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST action": {
+      "main": [
+        [
+          {
+            "node": "Normalize response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "cfzErrorHandle00"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "versionId": "dd2f2642-ece7-5416-b5f2-d7326c5a4841"
+}

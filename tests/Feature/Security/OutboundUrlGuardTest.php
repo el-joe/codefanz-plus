@@ -3,15 +3,14 @@
 use App\Enums\AutomationRunStatus;
 use App\Enums\Role;
 use App\Enums\SeoIssueType;
-use App\Events\RadarProjectScored;
+use App\Events\WatchedProjectDiscovered;
 use App\Models\AutomationRun;
 use App\Models\AutomationWorkflow;
-use App\Models\RadarProject;
 use App\Models\SeoIssue;
 use App\Models\Service;
 use App\Models\User;
+use App\Models\WatchedProject;
 use App\Services\Security\OutboundUrlGuard;
-use Database\Seeders\RadarPlatformSeeder;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\Uri;
 use Illuminate\Http\Client\Request;
@@ -92,10 +91,9 @@ test('an outbound n8n workflow cannot target a private address', function (strin
 test('a stored workflow whose host now resolves privately is not called', function () {
     Http::preventStrayRequests();
     Http::fake();
-    $this->seed(RadarPlatformSeeder::class);
-    AutomationWorkflow::factory()->create(['events' => ['radar.project_scored'], 'url' => 'https://internal.example.test/webhook']);
+    AutomationWorkflow::factory()->create(['events' => ['project_watch.new_project'], 'url' => 'https://internal.example.test/webhook']);
 
-    event(new RadarProjectScored(RadarProject::factory()->create()));
+    event(new WatchedProjectDiscovered(WatchedProject::factory()->create(), true));
 
     $run = AutomationRun::query()->sole();
     expect($run->status)->toBe(AutomationRunStatus::Failed)

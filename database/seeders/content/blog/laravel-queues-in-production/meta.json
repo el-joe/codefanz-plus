@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "laravel",
+        "php",
+        "architecture"
+    ],
+    "cover_alt": {
+        "en": "A line of glass spheres travelling along a curved dark rail, one catching a warm amber glint",
+        "ar": "صف من الكرات الزجاجية يسير على مسار معدني منحنٍ، وإحداها تلمع بضوء كهرماني دافئ"
+    },
+    "en": {
+        "title": "Running Laravel Queues Reliably in Production",
+        "excerpt": "Drivers, supervised workers, timeouts, idempotent jobs and failure handling: the practical decisions that keep Laravel queues reliable once real customers depend on them.",
+        "seo_title": "Running Laravel Queues in Production",
+        "seo_description": "A practical guide to Laravel queues in production: drivers, Supervisor, worker flags, retry_after vs timeout, idempotent jobs and failed jobs.",
+        "focus_keyword": "Laravel queues"
+    },
+    "ar": {
+        "title": "تشغيل طوابير Laravel بموثوقية في بيئة الإنتاج",
+        "excerpt": "اختيار المشغّل، وإدارة العمّال، وضبط المهلات، وكتابة مهام آمنة عند التكرار، والتعامل مع الفشل: قرارات عملية تجعل طوابير Laravel موثوقة حين يعتمد عليها عملاؤك.",
+        "seo_title": "طوابير Laravel في بيئة الإنتاج",
+        "seo_description": "دليل عملي لتشغيل طوابير Laravel في بيئة الإنتاج: المشغّلات وSupervisor وخيارات العامل وretry_after والمهام الآمنة عند التكرار.",
+        "focus_keyword": "طوابير Laravel"
+    }
+}

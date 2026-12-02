@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "laravel",
+        "performance",
+        "seo"
+    ],
+    "cover_alt": {
+        "en": "Teal light trails racing along a dark highway at night",
+        "ar": "خطوط ضوئية فيروزية تنطلق على طريق سريع مظلم ليلًا"
+    },
+    "en": {
+        "title": "Core Web Vitals for Server-Rendered Laravel Sites",
+        "excerpt": "What LCP, INP and CLS measure, and the server, image, font and JavaScript changes that improve them on a server-rendered Laravel and Blade site.",
+        "seo_title": "Core Web Vitals for Laravel Sites",
+        "seo_description": "Improve Core Web Vitals on Laravel sites: caching, eager loading, modern images, font loading, Vite code splitting and field vs lab data.",
+        "focus_keyword": "Core Web Vitals"
+    },
+    "ar": {
+        "title": "مؤشرات Core Web Vitals لمواقع Laravel المعروضة من الخادم",
+        "excerpt": "ماذا تقيس مؤشرات LCP وINP وCLS، وما التغييرات في الخادم والصور والخطوط وJavaScript التي تحسّنها في موقع Laravel يعتمد على Blade.",
+        "seo_title": "مؤشرات Core Web Vitals لمواقع Laravel",
+        "seo_description": "حسّن مؤشرات Core Web Vitals في مواقع Laravel: التخزين المؤقت والتحميل المسبق للعلاقات والصور الحديثة والخطوط وتقسيم الكود عبر Vite.",
+        "focus_keyword": "مؤشرات Core Web Vitals"
+    }
+}

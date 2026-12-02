@@ -1,0 +1,114 @@
+{
+    "ar_slug": "تطوير-منتجات-saas",
+    "tier": "core",
+    "icon": "layers",
+    "featured": true,
+    "technologies": [
+        "laravel",
+        "php",
+        "mysql",
+        "redis",
+        "tailwindcss",
+        "livewire"
+    ],
+    "cover_alt": {
+        "en": "A tower of stacked glass layers, edge-lit in teal and violet, hovers above a dark floor.",
+        "ar": "برج من طبقات زجاجية متراصة تضيء حوافها بالفيروزي والبنفسجي فوق أرضية داكنة."
+    },
+    "en": {
+        "title": "SaaS Product Development",
+        "summary": "Multi-tenant SaaS products from first version to growth: tenant isolation, subscription plans, self-service sign-up and the admin tools to run the business behind them.",
+        "seo_title": "SaaS product development with Laravel | CodeFanz",
+        "seo_description": "CodeFanz builds multi-tenant SaaS products on Laravel: tenant isolation, plans and billing, self-service onboarding and bilingual Arabic and English interfaces."
+    },
+    "ar": {
+        "title": "تطوير منتجات SaaS",
+        "summary": "منتجات SaaS متعددة المستأجرين من النسخة الأولى حتى النمو: عزل بيانات كل عميل، وباقات الاشتراك، والتسجيل الذاتي، وأدوات الإدارة التي يعمل بها النشاط خلفها.",
+        "seo_title": "تطوير منتجات SaaS بـ Laravel | CodeFanz",
+        "seo_description": "تبني CodeFanz منتجات SaaS متعددة المستأجرين على Laravel: عزل البيانات والباقات والفوترة والتسجيل الذاتي وواجهات عربية وإنجليزية."
+    },
+    "deliverables": [
+        {
+            "en": {
+                "title": "Multi-tenant architecture",
+                "description": "Each customer’s data isolated, with custom domains where needed."
+            },
+            "ar": {
+                "title": "بنية متعددة المستأجرين",
+                "description": "بيانات كل عميل معزولة، مع نطاقات خاصة عند الحاجة."
+            }
+        },
+        {
+            "en": {
+                "title": "Plans and subscriptions",
+                "description": "Plans, feature limits, trials and online payment."
+            },
+            "ar": {
+                "title": "الباقات والاشتراكات",
+                "description": "باقات وحدود للميزات وفترات تجريبية ودفع إلكتروني."
+            }
+        },
+        {
+            "en": {
+                "title": "Self-service onboarding",
+                "description": "Sign-up, payment and setup without manual steps."
+            },
+            "ar": {
+                "title": "تسجيل ذاتي",
+                "description": "تسجيل ودفع وتهيئة دون خطوات يدوية."
+            }
+        },
+        {
+            "en": {
+                "title": "Platform owner dashboard",
+                "description": "Tenants, plans, payments and support in one place."
+            },
+            "ar": {
+                "title": "لوحة تحكم لمالك المنصة",
+                "description": "المستأجرون والباقات والمدفوعات والدعم في مكان واحد."
+            }
+        },
+        {
+            "en": {
+                "title": "Modular codebase",
+                "description": "Features grouped into modules that can grow independently."
+            },
+            "ar": {
+                "title": "كود مقسّم إلى وحدات",
+                "description": "ميزات مجمّعة في وحدات يمكن أن تنمو كل منها باستقلال."
+            }
+        }
+    ],
+    "faqs": [
+        {
+            "en": {
+                "question": "Separate databases or one shared database?",
+                "answer": "Both work. Separate databases give stronger isolation and easier per-customer backups; a shared database is simpler to operate at small scale. We recommend one after looking at your data and plans."
+            },
+            "ar": {
+                "question": "قواعد بيانات منفصلة أم قاعدة مشتركة؟",
+                "answer": "كلاهما ممكن. القواعد المنفصلة تمنح عزلًا أقوى ونسخًا احتياطية أسهل لكل عميل، والقاعدة المشتركة أبسط تشغيلًا في البداية. نوصي بأحدهما بعد دراسة بياناتك وخططك."
+            }
+        },
+        {
+            "en": {
+                "question": "Which payment gateways can a SaaS use?",
+                "answer": "We have integrated Stripe, PayPal, Paymob and Fawry among others. The right choice depends on where your customers are and how they prefer to pay."
+            },
+            "ar": {
+                "question": "ما بوابات الدفع التي يمكن أن يستخدمها منتج SaaS؟",
+                "answer": "دمجنا من قبل Stripe وPayPal وPaymob وFawry وغيرها. ويعتمد الاختيار المناسب على أماكن عملائك وطرق الدفع التي يفضّلونها."
+            }
+        },
+        {
+            "en": {
+                "question": "Can you rebuild our first version?",
+                "answer": "Yes. We review the current product, keep what customers rely on and plan a migration path for their data."
+            },
+            "ar": {
+                "question": "هل يمكنكم إعادة بناء نسختنا الأولى؟",
+                "answer": "نعم. نراجع المنتج الحالي، ونحافظ على ما يعتمد عليه العملاء، ونخطط مسارًا لنقل بياناتهم."
+            }
+        }
+    ]
+}

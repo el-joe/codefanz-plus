@@ -5,7 +5,8 @@ Milestone 12. Automated coverage lives in the Pest suite; this file records what
 
 **Environment (M11.2, 2026-11-13):** local dev server `http://localhost:8001` (`php artisan serve`), MySQL dev data
 (`DemoContentSeeder`), queue worker `queue:listen` in the developer's terminal, `MAIL_MAILER=log`, no payment or AI
-credentials configured. Sign-in accounts from `LocalDevAccountsSeeder` (see DEPLOYMENT_GUIDE §11). Browsers: the
+credentials configured. Sign-in accounts at the time came from the since-removed local QA seeder; today the only seeded
+account is the owner from `SEED_OWNER_*` (DEPLOYMENT_GUIDE §3.1 and §11), other staff and portal users are invited. Browsers: the
 Claude Code browser pane (Chromium) for public flows, and headless Google Chrome driven over the DevTools protocol for
 signed-in flows (real login form + TOTP 2FA challenge, credentials read from `.env` and never printed) and file uploads.
 
@@ -106,19 +107,28 @@ Run top to bottom on the production server; tick each line and note who/when. Co
       password manager.
 - [ ] First deploy with `deploy.sh deploy <tag> --approve-migrations --skip-backup --allow-check-failures`; later deploys
       without the last two flags.
+- [ ] `SEED_OWNER_NAME`, `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD` (12+ characters) set in `shared/.env` before the
+      first deploy; optional `SEED_OWNER_2FA_SECRET` added to the authenticator app by hand (DEPLOYMENT_GUIDE §3.1) and
+      `SEED_OWNER_RECOVERY_CODE` stored in the password manager.
 - [ ] Migrations applied (`php artisan migrate:status` shows none pending); `php artisan db:seed --force` ran (idempotent
-      system data: languages, roles/permissions, kill switches, AI studio, radar platforms, page sections, menus).
-- [ ] **Admin bootstrap:** `php artisan app:create-super-admin` (password at the hidden prompt only); first sign-in
-      completes **2FA setup**; recovery codes stored offline. Super Admin, Administrator and Finance Manager accounts
+      system data: languages, roles/permissions, kill switches, AI studio, page sections, menus; the
+      owner account; on the first run the site content — the deploy log shows "SiteContentSeeder" and the
+      `settings` row `system.site_content_seeded_at` exists; later deploys print "Site content was seeded before").
+- [ ] **Admin bootstrap:** sign in with the owner account (TOTP code from the authenticator, or the recovery code once —
+      it is single-use and replaced); without a seeded 2FA secret the first sign-in completes **2FA setup**; current
+      recovery codes stored offline. Then `SEED_OWNER_PASSWORD` and `SEED_OWNER_RECOVERY_CODE` blanked in
+      `shared/.env`. (Alternative: `php artisan app:create-super-admin`, password at the hidden prompt only.)
+- [ ] No other sign-in accounts exist besides the owner and invited staff (Admin → Users; the inactive "CodeFanz Team"
+      byline is expected). Super Admin, Administrator and Finance Manager accounts
       all have 2FA; staff invited from Admin → Users (no shared accounts).
 - [ ] Kill switches reviewed (Admin → Emergency `/admin/emergency`; all *off* = features enabled by default): decide for each of
-      `ai_automation`, `ai_assistant`, `ai_content_studio`, `ai_seo`, `ai_social`, `ai_radar`, `social_publishing`,
-      `mcp_access`, `mcp_writes`, `radar_collection`, `automation_webhooks` — switch on (disable) anything without credentials yet.
+      `ai_automation`, `ai_assistant`, `ai_content_studio`, `ai_seo`, `ai_social`, `ai_project_watch`, `social_publishing`,
+      `mcp_access`, `mcp_writes`, `project_watch_ingest`, `automation_webhooks` — switch on (disable) anything without credentials yet.
 - [ ] Settings → General / Contact filled in **both languages** (company name, tagline, e-mail, phone, WhatsApp,
       address, hours, meeting link); `SUPPORT_EMAIL` correct on error pages.
 - [ ] Legal pages (privacy policy, terms, cookies) reviewed and approved by the owner in EN and AR; footer links work.
-- [ ] Real content entered for every published section (portfolio, testimonials, stats come from the owner); no demo
-      data — `DemoContentSeeder` never runs on production.
+- [ ] Seeded real content reviewed for every published section (portfolio, testimonials, stats come from the owner); no
+      demo data — `DemoContentSeeder` refuses to run on production.
 - [ ] Error pages render branded, bilingual, without stack traces: 403, 404, 410, 419, 429, 500, 503 (`php artisan down`
       shows 503 with retry; `php artisan up`).
 - [ ] Rate limits answer 429 after repeated failed logins / 2FA codes, and on webhook and MCP floods (Nginx + app).
@@ -138,11 +148,12 @@ Run top to bottom on the production server; tick each line and note who/when. Co
       review approved; redirect URIs `https://{canonical}/admin/social/oauth/{linkedin|meta|x}/callback` registered;
       accounts connected; one test post published per platform (or manual export fallback documented).
 - [ ] 🔑 **n8n**: outbound workflows' URLs + secrets saved; inbound endpoints `https://{canonical}/webhooks/n8n/{key}`
-      signed (HMAC) and tested; Mostaql / PeoplePerHour alert e-mails forwarded to the "Radar alert email" endpoint.
+      signed (HMAC) and tested; a workflow subscribed to `project_watch.new_project` receives new Mostaql projects.
 - [ ] 🔑 **AI provider** (OpenAI or Anthropic key, monthly budget): assistant, Content Studio and SEO assistant answer;
       budget caps set; the assistant's no-AI fallback questionnaire still works with the key removed.
-- [ ] 🔑 **Freelance Radar**: Freelancer API token; Upwork API key (approved) — query fields re-checked against Upwork's
-      schema; Telegram bot token + chat ID → test alert and digest.
+- [ ] 🔑 **Mostaql watch**: watcher installed (`tools/mostaql-watcher/install-user-service.sh` or the system unit), its
+      `.env` holds the ingest URL + the secret from Admin → Mostaql watch → Settings, "Watcher online" shows there;
+      SMTP configured and the "Send test email" arrives (Arabic, right-to-left).
 - [ ] 🔑 **Google**: GA4 measurement ID (+ API secret for server events); **cookie consent banner** appears and GA4 loads
       only after consent; service account with GA4 property + Search Console access → `analytics:sync` succeeds.
 - [ ] 🔑 **Search Console**: property verified; `robots.txt` allows crawling and announces the sitemap; Settings → SEO →

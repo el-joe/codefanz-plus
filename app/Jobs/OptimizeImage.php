@@ -9,6 +9,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Imagick\Driver;
 use Intervention\Image\Encoders\AvifEncoder;
+use Intervention\Image\Encoders\JpegEncoder;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageInterface;
@@ -16,11 +17,17 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Generates responsive AVIF (preferred) and WebP (fallback) variants. Animated images are kept as-is.
+ * Generates responsive AVIF (preferred) and WebP (fallback) variants, plus one 1200×630 JPEG for Open Graph / Twitter
+ * cards (social crawlers do not read AVIF, and several not WebP). Pages only ever show the AVIF/WebP variants.
+ * Animated images are kept as-is.
  */
 class OptimizeImage implements ShouldQueue
 {
     use Queueable;
+
+    public const SHARE_CARD_WIDTH = 1200;
+
+    public const SHARE_CARD_HEIGHT = 630;
 
     public int $tries = 3;
 
@@ -65,6 +72,8 @@ class OptimizeImage implements ShouldQueue
                     $this->storeVariant($encoded, $format, $image->width(), $image->height());
                 }
             }
+
+            self::storeShareCardVariant($this->media, $manager, $source);
         }
 
         $this->media->forceFill([
@@ -74,6 +83,25 @@ class OptimizeImage implements ShouldQueue
             'status' => MediaStatus::Ready,
             'error' => null,
         ])->save();
+    }
+
+    /**
+     * The share-card JPEG: a centred 1200×630 crop (the size Facebook, LinkedIn and X recommend), progressive,
+     * metadata stripped. Also used by `media:share-cards` to backfill media uploaded before it existed.
+     */
+    public static function storeShareCardVariant(Media $media, ImageManager $manager, string $source): void
+    {
+        $encoded = (string) $manager->decode($source)->orient()->cover(self::SHARE_CARD_WIDTH, self::SHARE_CARD_HEIGHT)
+            ->encode(new JpegEncoder(quality: 82, progressive: true, strip: true));
+        $disk = config('codefanz.media.public_disk');
+        $path = "media/{$media->uuid}/share-".self::SHARE_CARD_WIDTH.'.jpg';
+
+        Storage::disk($disk)->put($path, $encoded);
+
+        $media->variants()->updateOrCreate(
+            ['format' => 'jpg', 'width' => self::SHARE_CARD_WIDTH],
+            ['height' => self::SHARE_CARD_HEIGHT, 'disk' => $disk, 'path' => $path, 'size' => strlen($encoded)],
+        );
     }
 
     public function failed(?Throwable $exception): void

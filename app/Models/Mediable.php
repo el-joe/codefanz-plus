@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 /**
  * Where a media item is used (enables usage references and unused-asset detection).
  */
-#[Fillable(['media_id', 'mediable_type', 'mediable_id', 'collection', 'sort_order'])]
+#[Fillable(['media_id', 'mediable_type', 'mediable_id', 'collection', 'locale', 'sort_order'])]
 class Mediable extends Model
 {
     /**

@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "ai",
+        "llm",
+        "ux",
+        "security"
+    ],
+    "cover_alt": {
+        "en": "A brass desk lamp leaning over a glass dome that holds a glowing indigo sphere",
+        "ar": "مصباح مكتب نحاسي ينحني فوق قبة زجاجية تحتضن كرة نيلية مضيئة"
+    },
+    "en": {
+        "title": "Human-in-the-Loop: Designing AI Workflows People Trust",
+        "excerpt": "Where people must review AI output, which review patterns scale, and how to design approvals, audit trails and reviewer screens so the model never approves its own work.",
+        "seo_title": "Human-in-the-Loop AI Workflows: A Design Guide",
+        "seo_description": "Design human-in-the-loop AI workflows: when review is required, routing by risk, reviewer UX, separate approval permissions and audit trails.",
+        "focus_keyword": "human-in-the-loop"
+    },
+    "ar": {
+        "title": "الإشراف البشري: تصميم سير عمل للذكاء الاصطناعي يثق به الناس",
+        "excerpt": "متى يجب أن يراجع إنسان مخرجات الذكاء الاصطناعي، وما أنماط المراجعة القابلة للتوسع، وكيف تصمم الاعتماد وسجل التدقيق وشاشة المراجعة بحيث لا يعتمد النموذج عمله بنفسه.",
+        "seo_title": "الإشراف البشري على الذكاء الاصطناعي: دليل التصميم",
+        "seo_description": "دليل عملي لتصميم سير عمل للذكاء الاصطناعي تحت الإشراف البشري: متى تلزم المراجعة، والتوجيه حسب الخطورة، وفصل صلاحيات الاعتماد، وسجل التدقيق.",
+        "focus_keyword": "الإشراف البشري"
+    }
+}

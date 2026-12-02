@@ -1,7 +1,7 @@
 @php
     $locale = app()->getLocale();
-    $tabClasses = fn (bool $active): string => 'inline-block whitespace-nowrap rounded-full px-3.5 py-1.5 type-label-md '.($active ? 'bg-surface text-fg shadow-v2-card' : 'text-fg-secondary hover:text-fg');
-    $fieldClasses = 'h-12 w-full rounded-full border border-line bg-surface shadow-v2-card type-body-md text-fg placeholder:text-fg-tertiary focus:border-line-focus focus:outline-none focus:ring-4 focus:ring-brand/20';
+    $tabClasses = fn (bool $active): string => 'inline-block whitespace-nowrap rounded-full px-3.5 py-1.5 type-label-md '.($active ? 'bg-cine-indigo text-fg-on-brand shadow-cine-glow' : 'text-cine-text-soft hover:bg-white/6 hover:text-fg');
+    $fieldClasses = 'h-12 w-full type-body-md';
     $tabUrl = fn (?string $category): string => route('portfolio.index', array_filter([...$filters, 'category' => $category]));
     $featuredTranslation = $featured?->exactTranslation($locale);
 @endphp
@@ -12,15 +12,15 @@
     :alternates="\App\Models\Language::active()->keys()->mapWithKeys(fn ($code) => [$code => route('portfolio.index', ['locale' => $code])])->all()">
     <x-site.page-hero :eyebrow="__('Portfolio')" :title="__('Work that ships and scales')"
                       :lead="__('Explore websites, SaaS platforms, mobile apps and AI systems we’ve designed and engineered.')"
-                      :crumbs="[__('Portfolio') => null]" />
+                      :crumbs="[__('Portfolio') => null]" size="sm" />
 
-    <x-site.section tone="surface" inner="flex flex-col gap-8" aria-labelledby="projects-heading">
+    <x-site.section tone="canvas" inner="flex flex-col gap-8" aria-labelledby="projects-heading">
         <h2 id="projects-heading" class="sr-only">{{ __('Projects') }}</h2>
 
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             @if ($categories->isNotEmpty())
                 <nav aria-label="{{ __('Project categories') }}" class="-mx-5 overflow-x-auto px-5 lg:mx-0 lg:px-0">
-                    <ul class="inline-flex gap-1 rounded-full border border-v2-hairline bg-v2-tint p-1">
+                    <ul class="inline-flex gap-1 rounded-full border border-cine-hairline-strong bg-cine-surface/70 p-1 backdrop-blur-[12px]">
                         <li><a href="{{ $tabUrl(null) }}" class="{{ $tabClasses($filters['category'] === '') }}" @if ($filters['category'] === '') aria-current="page" @endif>{{ __('All') }}</a></li>
                         @foreach ($categories as $category)
                             @php($categoryTranslation = $category->exactTranslation($locale))
@@ -72,12 +72,12 @@
 
         @if ($featured && $featuredTranslation)
             @php($featuredCover = $featured->coverImage())
-            <article data-reveal class="group relative grid grid-cols-1 overflow-hidden rounded-3xl border border-v2-hairline bg-surface shadow-v2-card transition duration-200 ease-out hover:-translate-y-1 hover:border-brand-600/30 hover:shadow-v2-lift lg:grid-cols-[720fr_558fr]" aria-labelledby="featured-project">
-                <div class="aspect-[12/7] overflow-hidden bg-v2-tint lg:aspect-auto lg:min-h-105">
+            <article data-reveal class="group sweep relative grid grid-cols-1 overflow-hidden rounded-cine-card border border-white/10 bg-cine-surface shadow-cine-card transition duration-240 ease-out hover:-translate-y-1 hover:border-white/22 hover:shadow-cine-card-hover has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-3 has-[a:focus-visible]:outline-cine-indigo-300 lg:grid-cols-[720fr_558fr] lg:rounded-cine-band" aria-labelledby="featured-project">
+                <div class="aspect-[12/7] overflow-hidden bg-cine-night lg:aspect-auto lg:min-h-105">
                     @if ($featuredCover)
-                        <x-media.picture :media="$featuredCover" sizes="(min-width: 1024px) 720px, 100vw" :eager="true" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+                        <x-media.picture :media="$featuredCover" sizes="(min-width: 1024px) 720px, 100vw" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
                     @else
-                        <x-site.image :name="\App\Services\SiteImages::coverFor($featured->id)" sizes="(min-width: 1024px) 720px, 100vw" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+                        <x-site.image :name="\App\Services\SiteImages::projectCover($featured)" sizes="(min-width: 1024px) 720px, 100vw" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
                     @endif
                 </div>
                 <div class="flex flex-col items-start justify-center gap-4 p-6 sm:p-8 lg:p-12">
@@ -86,19 +86,19 @@
                         <x-ui.badge tone="neutral" :dot="false">{{ $featured->type->label() }}</x-ui.badge>
                     </p>
                     <h3 id="featured-project" class="type-h4 text-fg sm:type-h3">
-                        <a href="{{ route('portfolio.show', ['slug' => $featuredTranslation->slug]) }}" class="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-line-focus">{{ $featuredTranslation->title }}</a>
+                        <a href="{{ route('portfolio.show', ['slug' => $featuredTranslation->slug]) }}" class="after:absolute after:inset-0 focus-visible:outline-none">{{ $featuredTranslation->title }}</a>
                     </h3>
                     @if ($featuredTranslation->summary)
-                        <p class="type-body-md text-fg-secondary">{{ $featuredTranslation->summary }}</p>
+                        <p class="type-body-md text-cine-text-muted">{{ $featuredTranslation->summary }}</p>
                     @endif
                     @if ($featured->technologies->isNotEmpty())
                         <ul class="flex flex-wrap gap-2" aria-label="{{ __('Technologies') }}">
                             @foreach ($featured->technologies->take(5) as $technologyItem)
-                                <li class="inline-flex items-center gap-2 rounded-full border border-line-brand bg-surface px-4 py-2 type-label-md text-fg" dir="auto"><span class="size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>{{ $technologyItem->translation()?->name ?? $technologyItem->key }}</li>
+                                <li class="inline-flex items-center gap-2 rounded-full border border-cine-hairline-strong bg-white/4 px-3 py-1.5 type-label-sm text-fg" dir="auto"><span class="size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>{{ $technologyItem->translation()?->name ?? $technologyItem->key }}</li>
                             @endforeach
                         </ul>
                     @endif
-                    <span class="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 type-label-md text-fg-on-brand shadow-v2-glow transition-colors group-hover:bg-brand-hover" aria-hidden="true">
+                    <span class="inline-flex items-center gap-2 rounded-cine-control bg-brand px-4 py-2.5 type-label-md text-fg-on-brand shadow-cine-glow transition-colors group-hover:bg-brand-hover" aria-hidden="true">
                         {{ __('View case study') }}
                         <x-ui.arrow />
                     </span>

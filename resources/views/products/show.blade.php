@@ -6,10 +6,15 @@
     $models = $product->pricing_models ?? collect();
     $prose = 'flex flex-col gap-3 type-body-lg text-fg-secondary [&_a]:text-fg-brand [&_a]:underline [&_h2]:mt-2 [&_h2]:type-h4 [&_h2]:text-fg [&_h3]:type-h5 [&_h3]:text-fg [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6';
     $featureIcons = ['layers', 'cart', 'credit-card', 'trending-up', 'users', 'plug', 'shield', 'database', 'cloud'];
-    $resourceCard = 'flex flex-col items-start gap-3 rounded-3xl border border-v2-hairline bg-surface p-6 shadow-v2-card';
+    $resourceCard = 'flex flex-col items-start gap-3 rounded-cine-card border border-cine-hairline bg-surface p-6 shadow-cine-card';
     $resourceTile = 'flex size-11 items-center justify-center rounded-lg tile-v2 text-icon-brand';
-    $mainImage = $cover ?? $product->screenshots->first();
-    $thumbnails = $cover ? $product->screenshots : $product->screenshots->slice(1);
+    // The cover (or the cinematic product still) is the hero key art; the screenshots get their own film strip below.
+    $mainImage = $product->screenshotImages()->first();
+    $thumbnails = $product->screenshotImages()->slice(1);
+    $slate = 0;
+    $nextSlate = function () use (&$slate): string {
+        return str_pad((string) ++$slate, 2, '0', STR_PAD_LEFT);
+    };
 @endphp
 
 <x-layouts.public
@@ -22,7 +27,7 @@
         @php($structuredData = app(\App\Services\Seo\StructuredData::class))
         {{ $structuredData->script($structuredData->product($translation->name, $translation->tagline, route('products.show', ['slug' => $translation->slug]), $cover?->largestVariant('webp') ? url($cover->largestVariant('webp')->url()) : null)) }}
     </x-slot:head>
-    <x-site.page-hero :title="$translation->name" :lead="$translation->tagline" :image="false"
+    <x-site.page-hero :title="$translation->name" :lead="$translation->tagline" :media="$cover" :image="$cover ? null : \App\Services\SiteImages::productCover($product)" offset
                       :crumbs="[__('Products') => route('products.index'), $translation->name => null]">
         <x-slot:before>
             <div class="flex flex-wrap items-center gap-3">
@@ -44,29 +49,25 @@
         </div>
     </x-site.page-hero>
 
-    <section class="bg-v2-canvas pt-10 pb-14 lg:pt-16 lg:pb-24" aria-label="{{ __('Screenshots') }}">
+    @if ($mainImage)
+    <section class="bg-cine-void pt-10 pb-14 lg:pt-16 lg:pb-24" aria-label="{{ __('Screenshots') }}">
         <div class="container-page flex flex-col gap-4">
-            @if ($mainImage)
-                <x-media.picture :media="$mainImage" sizes="(min-width: 1440px) 1280px, 100vw" :eager="true" class="aspect-[16/7] w-full rounded-4xl border border-v2-hairline object-cover shadow-v2-card max-sm:rounded-3xl" />
-            @else
-                <div class="aspect-[16/10] overflow-hidden rounded-3xl border border-v2-hairline bg-v2-tint shadow-v2-card sm:aspect-[16/7] lg:rounded-4xl">
-                    <x-site.image :name="\App\Services\SiteImages::coverFor($product->id)" sizes="(min-width: 1440px) 1280px, 100vw" class="size-full object-cover" />
-                </div>
-            @endif
+            <x-media.picture :media="$mainImage" sizes="(min-width: 1440px) 1280px, 100vw" class="aspect-[16/7] w-full rounded-cine-band border border-cine-hairline object-cover shadow-cine-card max-sm:rounded-cine-card" />
             @if ($thumbnails->isNotEmpty())
                 <ul class="grid grid-cols-2 gap-4 lg:grid-cols-4">
                     @foreach ($thumbnails as $image)
-                        <li><x-media.picture :media="$image" sizes="(min-width: 1024px) 308px, 50vw" class="aspect-[77/45] w-full rounded-2xl border border-v2-hairline object-cover shadow-v2-card" /></li>
+                        <li><x-media.picture :media="$image" sizes="(min-width: 1024px) 308px, 50vw" class="aspect-[77/45] w-full rounded-cine-media border border-cine-hairline object-cover shadow-cine-card" /></li>
                     @endforeach
                 </ul>
             @endif
         </div>
     </section>
+    @endif
 
     @if ($features !== [] || trim($description) !== '')
         <x-site.section tone="surface" aria-labelledby="features">
             <div class="flex flex-col gap-5">
-                <x-site.section-heading id="features" align="start" :eyebrow="__('Features')" :heading="__('Everything you need to run operations')" />
+                <x-site.section-heading id="features" align="start" :number="$nextSlate()" :eyebrow="__('Features')" :heading="__('Everything you need to run operations')" />
                 @if (trim($description) !== '')
                     <div class="{{ $prose }} max-w-3xl">{!! $description !!}</div>
                 @endif
@@ -74,8 +75,8 @@
             @if ($features !== [])
                 <ul data-reveal-stagger class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                     @foreach ($features as $feature)
-                        <li class="flex flex-col items-start gap-3 rounded-3xl border border-v2-hairline bg-surface p-6 shadow-v2-card">
-                            <span class="flex size-11 items-center justify-center rounded-lg bg-brand-subtle text-icon-brand" aria-hidden="true"><x-ui.icon :name="$featureIcons[$loop->index % count($featureIcons)]" :size="22" /></span>
+                        <li class="flex flex-col items-start gap-3 rounded-cine-card border border-cine-hairline bg-surface p-6 shadow-cine-card">
+                            <span class="flex size-11 items-center justify-center rounded-lg tile-v2 text-icon-brand" aria-hidden="true"><x-ui.icon :name="$featureIcons[$loop->index % count($featureIcons)]" :size="22" /></span>
                             <h3 class="type-h5 text-fg">{{ $feature['title'] }}</h3>
                             @if ($feature['description'] ?? null)
                                 <p class="type-body-sm text-fg-secondary">{{ $feature['description'] }}</p>
@@ -89,12 +90,12 @@
 
     @if ($models->isNotEmpty())
         <x-site.section tone="canvas" id="licensing-models" aria-labelledby="licensing">
-            <x-site.section-heading id="licensing" :eyebrow="__('Licensing')" :heading="__('Choose how you license :product', ['product' => $translation->name])"
+            <x-site.section-heading id="licensing" align="start" :number="$nextSlate()" :eyebrow="__('Licensing')" :heading="__('Choose how you license :product', ['product' => $translation->name])"
                                     :subheading="__('Final pricing depends on users, branches and customization. All quotes are preliminary until scope is confirmed.')" />
             <ul data-reveal-stagger class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:items-start" data-licensing-models>
                 @foreach ($models as $model)
                     @php($highlighted = $loop->first && $models->count() > 1)
-                    <li class="flex flex-col items-start gap-4 rounded-xl px-7 py-8 {{ $highlighted ? 'border-2 border-line-brand bg-brand-subtle' : 'border border-line bg-surface' }}">
+                    <li class="flex flex-col items-start gap-4 rounded-cine-card px-7 py-8 {{ $highlighted ? 'border border-cine-indigo-300/45 bg-cine-surface-2 shadow-[0_0_32px_rgb(90_61_245/0.25)]' : 'border border-cine-hairline bg-cine-surface' }}">
                         @if ($highlighted)
                             <x-ui.badge tone="brand">{{ __('Most chosen') }}</x-ui.badge>
                         @endif
@@ -113,21 +114,21 @@
                 @endforeach
             </ul>
             @if ($translation->licensing_notes)
-                <p class="mx-auto max-w-[45rem] whitespace-pre-line text-center type-body-sm text-fg-tertiary">{{ $translation->licensing_notes }}</p>
+                <p class="max-w-[45rem] whitespace-pre-line type-body-sm text-fg-tertiary">{{ $translation->licensing_notes }}</p>
             @endif
         </x-site.section>
     @endif
 
     <x-site.section tone="surface" inner="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
         <section aria-labelledby="changelog" class="flex min-w-0 flex-col gap-6">
-            <h2 id="changelog" class="type-h3 text-fg">{{ __('Versions & changelog') }}</h2>
+            <x-site.section-heading id="changelog" align="start" :number="$nextSlate()" :eyebrow="__('Releases')" :heading="__('Versions & changelog')" />
             @if ($changelogs === [])
                 <p class="type-body-md text-fg-secondary">{{ __('The first public release notes will appear here.') }}</p>
             @else
                 <ol class="flex flex-col">
                     @foreach ($product->versions as $version)
                         @continue(! isset($changelogs[$version->id]))
-                        <li class="flex flex-col gap-2 border-b border-line py-5">
+                        <li class="flex flex-col gap-2 border-b border-cine-hairline py-5">
                             <p class="flex flex-wrap items-center gap-3">
                                 <x-ui.badge :tone="$loop->first ? 'brand' : 'neutral'" :dot="false"><span dir="ltr">v{{ $version->version }}</span></x-ui.badge>
                                 @if ($version->released_at)
@@ -173,7 +174,7 @@
 
     @if ($product->demo_enabled)
         <x-site.section tone="canvas" inner="">
-            <section id="request-demo" aria-labelledby="request-demo-title" class="mx-auto flex w-full max-w-[45rem] scroll-mt-24 flex-col items-start gap-5 rounded-3xl border border-v2-hairline bg-surface p-6 shadow-v2-lift sm:p-10">
+            <section id="request-demo" aria-labelledby="request-demo-title" class="mx-auto flex w-full max-w-[45rem] scroll-mt-24 flex-col items-start gap-5 rounded-cine-card border border-cine-hairline bg-surface p-6 shadow-cine-card sm:p-10">
                 <h2 id="request-demo-title" class="type-h3 text-fg">{{ __('Request a :product demo', ['product' => $translation->name]) }}</h2>
                 <p class="type-body-md text-fg-secondary">{{ __('A product specialist will walk you through the platform using your workflows. Tell us your company, team size and number of branches.') }}</p>
                 <x-ui.button size="lg" arrow :href="route('contact', ['topic' => 'demo', 'ref' => $translation->name])">{{ __('Request demo') }}</x-ui.button>

@@ -4,7 +4,6 @@ namespace App\Actions\Automation;
 
 use App\Actions\Leads\CreateLead;
 use App\Actions\Leads\LogLeadActivity;
-use App\Actions\Radar\ImportRadarAlertEmail;
 use App\Actions\Support\OpenSupportTicket;
 use App\Enums\ActorType;
 use App\Enums\AutomationAction;
@@ -35,7 +34,6 @@ class RunInboundAutomation
         private CreateLead $createLead,
         private LogLeadActivity $logActivity,
         private OpenSupportTicket $openTicket,
-        private ImportRadarAlertEmail $importEmail,
         private AuditLogger $audit,
     ) {}
 
@@ -58,14 +56,7 @@ class RunInboundAutomation
             AutomationAction::CreateLead => $this->createLead($input, $user),
             AutomationAction::AddLeadNote => $this->addLeadNote($input, $user),
             AutomationAction::CreateTicket => $this->createTicket($input, $user),
-            AutomationAction::RadarEmail => $this->importEmail->handle($this->validate($input, [
-                'platform' => ['nullable', 'string', 'max:40'],
-                'from' => ['required', 'string', 'max:255'],
-                'subject' => ['nullable', 'string', 'max:500'],
-                'html' => ['nullable', 'string', 'max:200000', 'required_without:text'],
-                'text' => ['nullable', 'string', 'max:200000'],
-                'received_at' => ['nullable', 'date'],
-            ])),
+            AutomationAction::ReadReports => throw new AuthorizationException(__('This endpoint only answers signed GET requests for reports.')),
         };
 
         $this->audit->record(
@@ -73,7 +64,7 @@ class RunInboundAutomation
             user: $user,
             actorType: ActorType::System,
             actorLabel: 'n8n: '.$workflow->name,
-            after: ['workflow' => $workflow->key, ...array_intersect_key($result, array_flip(['lead', 'ticket', 'activity_id', 'platform', 'created', 'updated', 'unchanged']))],
+            after: ['workflow' => $workflow->key, ...array_intersect_key($result, array_flip(['lead', 'ticket', 'activity_id']))],
         );
 
         return $result;

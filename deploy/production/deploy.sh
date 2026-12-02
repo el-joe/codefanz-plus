@@ -272,7 +272,7 @@ cmd_deploy() {
 
     run_migrations "$release" "$approve" "$skip_backup"
 
-    log "Seeding system data (idempotent: languages, roles/permissions, kill switches, AI studio, radar, sections, menus)"
+    log "Seeding (idempotent): system data, owner account from SEED_OWNER_* (created once), site content on the first run only"
     artisan "$release" db:seed --force --no-interaction
 
     log "php artisan optimize"

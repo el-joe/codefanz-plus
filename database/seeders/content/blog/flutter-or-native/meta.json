@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "flutter",
+        "mobile",
+        "architecture"
+    ],
+    "cover_alt": {
+        "en": "A pale stone path winding through a dark canyon, lit by a small lantern",
+        "ar": "ممر حجري فاتح يتعرّج داخل وادٍ مظلم ويضيئه فانوس صغير"
+    },
+    "en": {
+        "title": "Flutter or Native? A Decision Guide for Your Next App",
+        "excerpt": "Flutter or native Swift and Kotlin? A practical guide to what each does well, where each hurts, and the questions about features, team and maintenance that settle it.",
+        "seo_title": "Flutter or Native? How to Choose for Your App",
+        "seo_description": "Compare Flutter and native iOS/Android development by features, OS integration, team skills, maintenance and RTL support to choose the right stack.",
+        "focus_keyword": "Flutter or native"
+    },
+    "ar": {
+        "title": "Flutter أم التطوير الأصلي؟ دليل لاختيار تقنية تطبيقك",
+        "excerpt": "هل تبني تطبيقك بـ Flutter أم بالتطوير الأصلي عبر Swift وKotlin؟ دليل عملي لما يجيده كل خيار وحدوده، والأسئلة التي تحسم القرار حول الميزات والفريق والصيانة.",
+        "seo_title": "Flutter أم التطوير الأصلي؟ كيف تختار لتطبيقك",
+        "seo_description": "مقارنة عملية بين Flutter والتطوير الأصلي لـ iOS وAndroid من حيث الميزات والتكامل مع النظام ومهارات الفريق والصيانة ودعم العربية.",
+        "focus_keyword": "التطوير الأصلي"
+    }
+}

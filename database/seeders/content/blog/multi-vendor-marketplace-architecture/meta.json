@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "ecommerce",
+        "architecture",
+        "payments",
+        "mena"
+    ],
+    "cover_alt": {
+        "en": "Small glowing pavilions arranged in a grid around a larger central pavilion at night",
+        "ar": "أجنحة صغيرة مضيئة مصفوفة حول جناح مركزي أكبر في ساحة ليلية"
+    },
+    "en": {
+        "title": "Multi-Vendor Marketplace Architecture: What to Decide Early",
+        "excerpt": "Catalogue model, order splitting, commission and payouts, shipping, returns and multi-country support: the marketplace decisions that are expensive to change once you launch.",
+        "seo_title": "Multi-Vendor Marketplace Architecture Decisions",
+        "seo_description": "The architecture decisions to settle early in a multi-vendor marketplace: catalogue model, vendor sub-orders, payouts, shipping and multi-country support.",
+        "focus_keyword": "multi-vendor marketplace architecture"
+    },
+    "ar": {
+        "title": "بنية الأسواق الإلكترونية متعددة البائعين: قرارات مبكرة",
+        "excerpt": "نموذج الكتالوج وتقسيم الطلبات والعمولات وتحويل المستحقات والشحن والإرجاع ودعم أكثر من دولة: قرارات السوق الإلكتروني التي يصعب تغييرها بعد الإطلاق.",
+        "seo_title": "بنية الأسواق الإلكترونية متعددة البائعين",
+        "seo_description": "القرارات التي يجب حسمها مبكرًا عند بناء سوق إلكتروني متعدد البائعين: الكتالوج وطلبات البائعين والمستحقات والشحن والبيع في أكثر من دولة.",
+        "focus_keyword": "الأسواق الإلكترونية متعددة البائعين"
+    }
+}

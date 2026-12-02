@@ -292,6 +292,7 @@
                     <x-ui.select name="cover_media_id" form="post-form" :label="__('Cover image')" :value="$coverId" :placeholder="__('No cover image')"
                                  :options="$images->mapWithKeys(fn ($image) => [$image->id => $image->original_name])->all()"
                                  :helper="__('Only optimized images are listed. Upload new images in the media library.')" />
+                    @include('admin.media._locale-cover', ['name' => 'localized_cover_media_id', 'form' => 'post-form', 'selected' => $post->exists ? array_map(fn (array $ids): ?int => $ids[0] ?? null, $post->localeMediaIds('cover')) : []])
                     <label class="flex items-center justify-between gap-3">
                         <span class="text-sm font-semibold text-fg">{{ __('Featured article') }}</span>
                         <input type="checkbox" name="is_featured" value="1" form="post-form" @checked(old('is_featured', $post->is_featured)) class="size-4 accent-brand">

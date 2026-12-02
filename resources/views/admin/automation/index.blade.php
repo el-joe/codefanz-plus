@@ -15,7 +15,7 @@
             </div>
         </div>
         @if ($workflows->isEmpty())
-            <x-ui.empty-state :title="__('No workflows yet')" :description="__('Outbound workflows send signed events (new lead, payment verified, radar match…) to an n8n webhook. Inbound endpoints let n8n create leads, add lead notes, open tickets or import radar alert emails.')" />
+            <x-ui.empty-state :title="__('No workflows yet')" :description="__('Outbound workflows send signed events (new lead, payment verified, new Mostaql project…) to an n8n webhook. Inbound endpoints let n8n create leads, add lead notes, or open tickets.')" />
         @else
             <ul>
                 @foreach ($workflows as $workflow)
