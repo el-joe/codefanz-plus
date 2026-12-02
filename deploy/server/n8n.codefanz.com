@@ -1,5 +1,5 @@
-# n8n.codefanz.com -> n8n on 127.0.0.1:5700. Editor is restricted to localhost (use an SSH tunnel, or add "allow <your-ip>;").
-# /webhook/ stays public (HMAC/header-auth protected inside the workflows). TLS is self-signed until DNS points here (see summary).
+# n8n.codefanz.com -> n8n on 127.0.0.1:5700. The editor is public and protected by n8n's own login.
+# /webhook/ is HMAC/header-auth protected inside the workflows.
 server {
     if ($host = n8n.codefanz.com) {
         return 301 https://$host$request_uri;
@@ -27,9 +27,6 @@ server {
     location /webhook/ { proxy_pass http://127.0.0.1:5700; proxy_http_version 1.1; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme; }
     location = /healthz { proxy_pass http://127.0.0.1:5700; }
     location / {
-        allow 127.0.0.1;
-        allow ::1;
-        deny all;
         proxy_pass http://127.0.0.1:5700;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
