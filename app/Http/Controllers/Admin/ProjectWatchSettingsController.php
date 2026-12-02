@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\ProjectWatchNotifyMode;
+use App\Enums\WatchedProjectStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateProjectWatchSettingsRequest;
+use App\Mail\NewWatchedProjects;
+use App\Models\WatchedProject;
+use App\Services\AuditLogger;
+use App\Services\ProjectWatch\ProjectWatchSettings;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\View\View;
+use Throwable;
+
+/**
+ * Mostaql watch → Settings (project_watch.manage): recipients, notification mode, keywords, budget, AI, the watcher
+ * connection (ingest URL, secret rotation, interval) and its health, plus a test email.
+ */
+class ProjectWatchSettingsController extends Controller
+{
+    public function edit(ProjectWatchSettings $settings): View
+    {
+        $keywords = collect($settings->keywords())->map(fn (int $weight, string $term): string => $term.': '.$weight)->implode("\n");
+
+        return view('admin.project-watch.settings', [
+            'settings' => $settings->snapshot(),
+            'keywordsText' => $keywords,
+            'effectiveRecipients' => $settings->recipients(),
+            'modes' => ProjectWatchNotifyMode::options(),
+            'hasSecret' => $settings->secret() !== null,
+            'maskedSecret' => ($secret = $settings->secret()) !== null ? '••••'.mb_substr($secret, -4) : null,
+            'health' => $settings->health(),
+            'alive' => $settings->watcherIsAlive(),
+            'projectsToday' => WatchedProject::query()->where('created_at', '>=', now()->startOfDay())->count(),
+            'ingestUrl' => route('webhooks.mostaql.projects'),
+            'heartbeatUrl' => route('webhooks.mostaql.heartbeat'),
+            'interval' => (int) config('codefanz.project_watch.suggested_interval_seconds', 60),
+            'mailer' => (string) config('mail.default'),
+        ]);
+    }
+
+    public function update(UpdateProjectWatchSettingsRequest $request, ProjectWatchSettings $settings, AuditLogger $audit): RedirectResponse
+    {
+        $before = $settings->snapshot();
+        $settings->save($request->settingsData(), $request->user());
+
+        $audit->record(operation: 'project_watch.settings_updated', user: $request->user(), before: $before, after: $settings->snapshot());
+
+        return to_route('admin.project-watch.settings')->with('toast', __('Mostaql watch settings saved.'));
+    }
+
+    public function rotateSecret(Request $request, ProjectWatchSettings $settings, AuditLogger $audit): RedirectResponse
+    {
+        $secret = $settings->rotateSecret($request->user());
+
+        $audit->record(operation: 'project_watch.secret_rotated', user: $request->user());
+
+        return to_route('admin.project-watch.settings')
+            ->with('watcher_secret', $secret)
+            ->with('toast', __('New watcher secret created. Copy it into tools/mostaql-watcher/.env now: it is shown only once.'));
+    }
+
+    public function testEmail(Request $request, ProjectWatchSettings $settings, AuditLogger $audit): RedirectResponse
+    {
+        $recipients = $settings->recipients();
+
+        if ($recipients === []) {
+            return back()->with('toast', __('Add at least one notification email first.'));
+        }
+
+        $project = WatchedProject::query()->latest('id')->first() ?? new WatchedProject([
+            'title' => __('Sample project: Laravel dashboard with a Flutter app'),
+            'url' => (string) config('codefanz.project_watch.source_url'),
+            'brief' => __('This sample shows how new projects will look once the watcher delivers them.'),
+            'budget_min' => 250,
+            'budget_max' => 500,
+            'currency' => 'USD',
+            'bids_count' => 3,
+            'skills' => ['Laravel', 'Flutter'],
+            'keyword_score' => 60,
+            'keyword_matches' => ['matched' => ['laravel', 'flutter']],
+            'status' => WatchedProjectStatus::New,
+        ]);
+
+        try {
+            Mail::to($recipients)->sendNow((new NewWatchedProjects(new Collection([$project]), isTest: true))->locale($settings->emailLocale()));
+        } catch (Throwable $exception) {
+            report($exception);
+            $audit->record(operation: 'project_watch.test_email', user: $request->user(), after: ['error' => mb_substr($exception->getMessage(), 0, 200)], result: 'failure');
+
+            return back()->with('toast', __('The test email could not be sent: :error', ['error' => mb_substr($exception->getMessage(), 0, 200)]));
+        }
+
+        $audit->record(operation: 'project_watch.test_email', user: $request->user(), after: ['recipients' => count($recipients)]);
+
+        return back()->with('toast', __('Test email sent to :recipients.', ['recipients' => implode(', ', $recipients)]));
+    }
+}

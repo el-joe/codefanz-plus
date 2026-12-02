@@ -44,7 +44,7 @@ test('the overview renders the welcome banner, every KPI card, the lead chart an
         ->assertSee(__('Quick actions'))
         ->assertSee(__('Run an SEO audit'));
 
-    expect(dashboardKpiKeys($response->getContent()))->toBe(['leads', 'approvals', 'tickets', 'contact', 'projects', 'posts', 'social', 'radar'])
+    expect(dashboardKpiKeys($response->getContent()))->toBe(['leads', 'approvals', 'tickets', 'contact', 'projects', 'posts', 'social', 'project_watch'])
         ->and(trim($xpath->query('//li[@data-kpi="leads"]//span[contains(@class, "text-2xl")]')->item(0)?->textContent))->toBe('3')
         ->and(trim($xpath->query('//li[@data-kpi="posts"]//span[contains(@class, "text-2xl")]')->item(0)?->textContent))->toBe('1')
         ->and($xpath->query('//li[@data-kpi][not(.//svg)]')->length)->toBe(0)
@@ -77,12 +77,12 @@ test('KPI cards, the chart and the quick actions are hidden from staff without t
         ->assertDontSee(route('admin.leads.create'));
 });
 
-test('a sales manager sees lead and radar figures but no content, social or approval cards', function () {
+test('a sales manager sees lead and Mostaql watch figures but no content, social or approval cards', function () {
     $sales = User::factory()->role(Role::SalesManager)->withConfirmedTwoFactor()->create();
 
     $response = $this->actingAs($sales)->get(route('admin.dashboard'))->assertOk();
 
-    expect(dashboardKpiKeys($response->getContent()))->toContain('leads', 'contact', 'radar')
+    expect(dashboardKpiKeys($response->getContent()))->toContain('leads', 'contact', 'project_watch')
         ->not->toContain('posts', 'social', 'approvals');
     $response->assertSee('data-lead-chart', false)->assertSee(route('admin.leads.create'), false);
 });

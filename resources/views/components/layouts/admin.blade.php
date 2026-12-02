@@ -10,6 +10,7 @@
     $navGroups = [
         ['key' => 'main', 'label' => null, 'icon' => null, 'items' => [
             ['label' => __('Overview'), 'icon' => 'layout-dashboard', 'route' => 'admin.dashboard', 'can' => 'admin.access'],
+            ['label' => __('Notes'), 'icon' => 'sticky-note', 'route' => 'admin.notes.index', 'can' => 'admin.access'],
             ['label' => __('Approvals'), 'icon' => 'clipboard-check', 'route' => 'admin.approvals.index', 'can' => 'viewAny', 'model' => \App\Models\ChangeRequest::class, 'count' => $pendingApprovalsCount ?? null],
         ]],
         ['key' => 'sales', 'label' => __('Sales & CRM'), 'icon' => 'handshake', 'items' => [
@@ -42,11 +43,12 @@
             ['label' => __('SEO'), 'icon' => 'search', 'route' => 'admin.seo.audit', 'can' => 'seo.manage', 'also' => ['admin.seo.*', 'admin.redirects.*']],
             ['label' => __('Analytics'), 'icon' => 'line-chart', 'route' => 'admin.analytics.index', 'can' => 'seo.manage'],
             ['label' => __('Social'), 'icon' => 'share-2', 'route' => 'admin.social.posts.index', 'can' => 'social.manage', 'also' => 'admin.social.*'],
-            ['label' => __('Freelance Radar'), 'icon' => 'radar', 'route' => 'admin.radar.index', 'can' => 'radar.view', 'also' => 'admin.radar.*'],
+            ['label' => __('Mostaql watch'), 'icon' => 'radar', 'route' => 'admin.project-watch.index', 'can' => 'project_watch.view', 'also' => 'admin.project-watch.*'],
         ]],
         ['key' => 'automation', 'label' => __('AI & automation'), 'icon' => 'bot', 'items' => [
             ['label' => __('AI Studio'), 'icon' => 'sparkles', 'route' => 'admin.ai-studio.index', 'can' => 'ai.use', 'also' => ['admin.ai-studio.*', 'admin.prompts.*', 'admin.brand-voice.*']],
             ['label' => __('AI governance'), 'icon' => 'shield-check', 'route' => 'admin.ai-governance', 'can' => 'automation.manage'],
+            ['label' => __('AI providers & models'), 'icon' => 'server', 'route' => 'admin.ai-providers.index', 'can' => 'settings.manage'],
             ['label' => __('MCP'), 'icon' => 'plug', 'route' => 'admin.mcp.index', 'can' => 'mcp.manage', 'also' => 'admin.mcp.*'],
             ['label' => __('n8n integrations'), 'icon' => 'workflow', 'route' => 'admin.automation.index', 'can' => 'automation.manage', 'also' => 'admin.automation.*'],
             ['label' => __('Emergency controls'), 'icon' => 'siren', 'route' => 'admin.emergency.index', 'can' => 'automation.manage'],

@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             KillSwitchSeeder::class,
             AiStudioSeeder::class,
-            RadarPlatformSeeder::class,
+            AiModelSeeder::class,
             PageSectionSeeder::class,
             MenuSeeder::class,
             OwnerAccountSeeder::class,

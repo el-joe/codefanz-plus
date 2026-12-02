@@ -1,0 +1,3 @@
+# Python dependencies of the Mostaql watcher (installed into .venv by install-user-service.sh).
+# playwright 1.65.3 drives Chromium build 1255 (cached at ~/.cache/ms-playwright).
+playwright==1.65.3

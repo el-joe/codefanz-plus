@@ -8,6 +8,7 @@ import { init as initCharCount } from './modules/char-count';
 import { init as initAnalyticsCharts } from './modules/analytics-charts';
 import { init as initSocialComposer } from './modules/social-composer';
 import { init as initSocialCalendar } from './modules/social-calendar';
+import { init as initNotes } from './modules/notes';
 
 document.addEventListener('DOMContentLoaded', () => {
     initAdminShell();
@@ -19,4 +20,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initAnalyticsCharts();
     initSocialComposer();
     initSocialCalendar();
+    initNotes();
 });

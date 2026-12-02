@@ -12,12 +12,23 @@ use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * Shared HTTP plumbing for provider adapters: timeouts, and retries with exponential backoff on 429, 5xx
- * and connection errors only (a 400/401 will not get better by asking again).
+ * Shared HTTP plumbing for provider adapters: per-provider base URL, key and timeout, and retries with exponential
+ * backoff on 5xx and connection errors only. Rate limits (429) and timeouts are not retried on the same model:
+ * AiGateway cools the model down and fails over to the next one.
  */
 abstract class HttpAiProvider implements AiProvider
 {
-    public function __construct(protected ?string $apiKey, protected string $model) {}
+    public function __construct(
+        protected AiProviderConfig $config,
+        protected string $model,
+        protected bool $supportsJsonSchema = true,
+        protected bool $repairJson = true,
+    ) {}
+
+    public function name(): string
+    {
+        return $this->config->name->value;
+    }
 
     public function model(): string
     {
@@ -26,8 +37,17 @@ abstract class HttpAiProvider implements AiProvider
 
     public function isConfigured(): bool
     {
-        return is_string($this->apiKey) && $this->apiKey !== '' && $this->model !== '';
+        return $this->config->isConfigured() && $this->model !== '';
     }
+
+    /**
+     * Models the provider offers for chat (embedding-only models are left out).
+     *
+     * @return list<array{id: string, label: string|null, context_window: int|null}>
+     *
+     * @throws AiProviderException
+     */
+    abstract public function listModels(): array;
 
     /**
      * @param  array<string, string>  $headers
@@ -35,32 +55,50 @@ abstract class HttpAiProvider implements AiProvider
      */
     protected function post(string $url, array $headers, array $body): Response
     {
-        $config = config('codefanz.ai');
-
         try {
-            return $this->client($headers, $config)->post($url, $body)->throw();
+            return $this->client($headers)->post($url, $body)->throw();
         } catch (RequestException $exception) {
-            throw new AiProviderException('HTTP '.$exception->response->status(), previous: $exception);
+            throw AiProviderException::fromResponse($exception->response, $exception);
         } catch (ConnectionException $exception) {
-            throw new AiProviderException('Connection failed or timed out', previous: $exception);
+            throw AiProviderException::connectionFailed($exception);
+        }
+    }
+
+    /**
+     * A single GET without retries (model lists, connection tests).
+     *
+     * @param  array<string, string>  $headers
+     */
+    protected function get(string $url, array $headers = []): Response
+    {
+        try {
+            return Http::acceptJson()
+                ->withHeaders($headers)
+                ->timeout(min(30, $this->config->timeoutSeconds))
+                ->connectTimeout((int) config('codefanz.ai.connect_timeout_seconds'))
+                ->get($url)
+                ->throw();
+        } catch (RequestException $exception) {
+            throw AiProviderException::fromResponse($exception->response, $exception);
+        } catch (ConnectionException $exception) {
+            throw AiProviderException::connectionFailed($exception);
         }
     }
 
     /**
      * @param  array<string, string>  $headers
-     * @param  array<string, mixed>  $config
      */
-    private function client(array $headers, array $config): PendingRequest
+    private function client(array $headers): PendingRequest
     {
-        $base = (int) $config['retry_base_ms'];
+        $base = (int) config('codefanz.ai.retry_base_ms');
 
         return Http::acceptJson()
             ->asJson()
             ->withHeaders($headers)
-            ->timeout((int) $config['timeout_seconds'])
-            ->connectTimeout((int) $config['connect_timeout_seconds'])
+            ->timeout($this->config->timeoutSeconds)
+            ->connectTimeout((int) config('codefanz.ai.connect_timeout_seconds'))
             ->retry(
-                (int) $config['retries'] + 1,
+                (int) config('codefanz.ai.retries') + 1,
                 fn (int $attempt): int => $base * (2 ** ($attempt - 1)),
                 fn (Throwable $exception): bool => self::isRetryable($exception),
             );
@@ -69,11 +107,23 @@ abstract class HttpAiProvider implements AiProvider
     public static function isRetryable(Throwable $exception): bool
     {
         if ($exception instanceof ConnectionException) {
-            return true;
+            // A timeout already cost the full timeout: fail over instead of waiting again.
+            return ! str_contains(strtolower($exception->getMessage()), 'timed out');
         }
 
-        return $exception instanceof RequestException
-            && ($exception->response->status() === 429 || $exception->response->serverError());
+        return $exception instanceof RequestException && $exception->response->serverError();
+    }
+
+    /**
+     * The system prompt for models without strict structured output: the schema is spelled out and the answer is
+     * requested as a bare JSON object (sent with response_format json_object where supported).
+     */
+    protected function systemWithSchema(AiRequest $request): string
+    {
+        return $request->system."\n\n"
+            .'Respond with exactly one JSON object and nothing else: no Markdown fences, no text before or after it. '
+            .'It must match this JSON schema, with every property present:'."\n"
+            .json_encode($request->schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
     /**
@@ -85,10 +135,72 @@ abstract class HttpAiProvider implements AiProvider
         $text = trim((string) preg_replace('/^```(?:json)?\s*|\s*```$/i', '', trim($text)));
         $decoded = json_decode($text, true);
 
+        if (! is_array($decoded) && $this->repairJson) {
+            $decoded = self::extractJsonObject($text);
+        }
+
         if (! is_array($decoded)) {
             throw new AiProviderException('Invalid JSON in the structured response');
         }
 
         return $decoded;
+    }
+
+    /**
+     * JSON repair: the first fenced block, else the first balanced {...} object found in the text.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function extractJsonObject(string $text): ?array
+    {
+        if (preg_match('/```(?:json)?\s*(\{.*?\})\s*```/is', $text, $fenced) === 1) {
+            $decoded = json_decode($fenced[1], true);
+
+            if (is_array($decoded)) {
+                return $decoded;
+            }
+        }
+
+        $start = strpos($text, '{');
+
+        while ($start !== false) {
+            $depth = 0;
+            $inString = false;
+            $escaped = false;
+
+            for ($i = $start, $length = strlen($text); $i < $length; $i++) {
+                $char = $text[$i];
+
+                if ($inString) {
+                    if ($escaped) {
+                        $escaped = false;
+                    } elseif ($char === '\\') {
+                        $escaped = true;
+                    } elseif ($char === '"') {
+                        $inString = false;
+                    }
+
+                    continue;
+                }
+
+                if ($char === '"') {
+                    $inString = true;
+                } elseif ($char === '{') {
+                    $depth++;
+                } elseif ($char === '}' && --$depth === 0) {
+                    $decoded = json_decode(substr($text, $start, $i - $start + 1), true);
+
+                    if (is_array($decoded)) {
+                        return $decoded;
+                    }
+
+                    break;
+                }
+            }
+
+            $start = strpos($text, '{', $start + 1);
+        }
+
+        return null;
     }
 }

@@ -8,7 +8,6 @@ use App\Models\Language;
 use App\Models\Menu;
 use App\Models\PageSection;
 use App\Models\PromptTemplate;
-use App\Models\RadarPlatform;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role as RoleModel;
@@ -19,7 +18,7 @@ use Spatie\Permission\Models\Role as RoleModel;
  */
 function systemRowCounts(): array
 {
-    return collect(['languages', 'roles', 'permissions', 'role_has_permissions', 'kill_switches', 'menus', 'page_sections', 'brand_profiles', 'prompt_templates', 'prompt_template_versions', 'radar_platforms'])
+    return collect(['languages', 'roles', 'permissions', 'role_has_permissions', 'kill_switches', 'menus', 'page_sections', 'brand_profiles', 'prompt_templates', 'prompt_template_versions'])
         ->mapWithKeys(fn (string $table): array => [$table => DB::table($table)->count()])
         ->all();
 }
@@ -47,8 +46,6 @@ test('re-running the production seeders keeps administrator changes', function (
     BrandProfile::query()->where('is_default', true)->update(['name' => 'Owner edited']);
     $template = PromptTemplate::query()->firstOrFail();
     $template->update(['is_active' => false]);
-    $platform = RadarPlatform::query()->firstOrFail();
-    $platform->update(['fetch_interval_minutes' => 120]);
     $menuIds = Menu::query()->pluck('id')->all();
 
     $this->seed(DatabaseSeeder::class);
@@ -58,7 +55,6 @@ test('re-running the production seeders keeps administrator changes', function (
         ->and($section->fresh()->only(['is_visible', 'sort_order']))->toBe(['is_visible' => $section->is_visible, 'sort_order' => 42])
         ->and(BrandProfile::query()->where('is_default', true)->value('name'))->toBe('Owner edited')
         ->and($template->fresh()->is_active)->toBeFalse()
-        ->and($platform->fresh()->fetch_interval_minutes)->toBe(120)
         ->and(Menu::query()->pluck('id')->all())->toBe($menuIds);
 });
 

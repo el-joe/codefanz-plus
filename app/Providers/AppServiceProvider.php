@@ -8,6 +8,7 @@ use App\Enums\MenuLocation;
 use App\Enums\Role;
 use App\Events\LeadCreated;
 use App\Models\AiGeneration;
+use App\Models\AiModel;
 use App\Models\AutomationWorkflow;
 use App\Models\BrandProfile;
 use App\Models\Career;
@@ -32,6 +33,8 @@ use App\Models\Menu;
 use App\Models\MenuItem;
 use App\Models\MenuItemTranslation;
 use App\Models\Milestone;
+use App\Models\Note;
+use App\Models\NoteGroup;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\PageTranslation;
@@ -49,10 +52,6 @@ use App\Models\ProductVersion;
 use App\Models\Project;
 use App\Models\ProjectNote;
 use App\Models\PromptTemplate;
-use App\Models\RadarFilter;
-use App\Models\RadarPlatform;
-use App\Models\RadarProject;
-use App\Models\RadarProposal;
 use App\Models\Receipt;
 use App\Models\Redirect;
 use App\Models\Refund;
@@ -71,6 +70,7 @@ use App\Models\TechnologyCategory;
 use App\Models\Testimonial;
 use App\Models\TicketReply;
 use App\Models\User;
+use App\Models\WatchedProject;
 use App\Services\Ai\AiGateway;
 use App\Services\Analytics\MeasurementProtocol;
 use App\Services\CurrentCustomer;
@@ -106,8 +106,8 @@ class AppServiceProvider extends ServiceProvider
         // Payment gateway drivers by key (config codefanz.payments.gateways), credentials from Settings.
         $this->app->scoped(PaymentGatewayManager::class);
 
-        // The provider selected in Settings → Integrations (a NullAiProvider until credentials are saved).
-        // Features should call AiGateway, which adds the kill switch, budget and usage logging.
+        // The provider AiGateway would try first (a NullAiProvider until one is configured). Features should call
+        // AiGateway, which adds the kill switches, budget, usage logging and failover across models.
         $this->app->bind(AiProvider::class, fn ($app): AiProvider => $app->make(AiGateway::class)->provider());
 
         // @vite / @fonts: locale-aware font preloads, WOFF2 only (M11 performance).
@@ -170,6 +170,7 @@ class AppServiceProvider extends ServiceProvider
             'brand_profile' => BrandProfile::class,
             'prompt_template' => PromptTemplate::class,
             'ai_generation' => AiGeneration::class,
+            'ai_model' => AiModel::class,
             'post_category' => PostCategory::class,
             'tag' => Tag::class,
             'seo_meta' => SeoMeta::class,
@@ -179,10 +180,7 @@ class AppServiceProvider extends ServiceProvider
             'social_post' => SocialPost::class,
             'social_post_variant' => SocialPostVariant::class,
             'mcp_client' => McpClient::class,
-            'radar_project' => RadarProject::class,
-            'radar_filter' => RadarFilter::class,
-            'radar_platform' => RadarPlatform::class,
-            'radar_proposal' => RadarProposal::class,
+            'watched_project' => WatchedProject::class,
             'automation_workflow' => AutomationWorkflow::class,
         ]);
 
@@ -270,6 +268,11 @@ class AppServiceProvider extends ServiceProvider
 
         // Admin menu URLs use the location key; the row is created on first use.
         Route::bind('menu', fn (string $value): Menu => Menu::for(MenuLocation::tryFrom($value) ?? abort(404)));
+
+        // Personal notes resolve only among the signed-in user's own notes: anyone else's note answers 404.
+        Route::bind('note', fn (string $value): Note => request()->user()?->notes()->whereKey($value)->firstOrFail() ?? abort(404));
+        Route::bind('trashedNote', fn (string $value): Note => request()->user()?->notes()->onlyTrashed()->whereKey($value)->firstOrFail() ?? abort(404));
+        Route::bind('noteGroup', fn (string $value): NoteGroup => request()->user()?->noteGroups()->whereKey($value)->firstOrFail() ?? abort(404));
 
         Gate::before(fn (User $user): ?bool => $user->hasRole(Role::SuperAdmin->value) && $user->is_active ? true : null);
     }

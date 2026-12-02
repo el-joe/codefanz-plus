@@ -127,7 +127,7 @@ class GenerateContent
         $generation->fill([
             'output' => $output,
             'guardrail_flags' => $this->guardrails->check($output, $known, $brand),
-            'provider' => $this->gateway->providerName()->value,
+            'provider' => $response->provider !== '' ? $response->provider : $this->gateway->providerName()->value,
             'model' => mb_substr($response->model, 0, 100),
             'input_tokens' => $response->inputTokens,
             'output_tokens' => $response->outputTokens,
