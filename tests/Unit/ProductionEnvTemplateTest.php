@@ -41,5 +41,5 @@ test('the production template uses secure production values', function () {
         ->not->toMatch('/^QUEUE_CONNECTION=sync/m')
         ->not->toMatch('/^MAIL_MAILER=(log|array)/m')
         ->not->toMatch('/^CACHE_STORE=array/m')
-        ->not->toMatch('/^(APP_KEY|DB_PASSWORD|MAIL_PASSWORD|HEALTH_TOKEN|DEV_[A-Z_]+)=.+/m');
+        ->not->toMatch('/^(APP_KEY|DB_PASSWORD|MAIL_PASSWORD|HEALTH_TOKEN|SEED_OWNER_[A-Z0-9_]+)=.+/m');
 });

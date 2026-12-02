@@ -29,8 +29,9 @@ use RuntimeException;
  * Markdown, rendered to HTML here and then sanitized by PostTranslation like any editor save), `meta.json` (titles,
  * excerpts, SEO fields, tags, cover alt text) and `cover.jpg`.
  *
- * Not called by DatabaseSeeder. Run it explicitly (or through SiteContentSeeder), after a super admin exists (they
- * are the reviewer, and the author unless CompanyContentSeeder created the "CodeFanz Team" byline account):
+ * Runs through SiteContentSeeder (once automatically from DatabaseSeeder on the first deploy) or explicitly, after a
+ * super admin exists (they are the reviewer, and the author unless CompanyContentSeeder created the "CodeFanz Team"
+ * byline account):
  *
  *     php artisan db:seed --class=BlogContentSeeder
  *

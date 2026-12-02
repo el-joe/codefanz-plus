@@ -54,8 +54,13 @@ Baseline: OWASP ASVS L2 / OWASP Top 10.
   public key), 7 daily / 4 weekly / 6 monthly, off-site copy, monthly automated restore drill (DEPLOYMENT_GUIDE §8).
 - `/health` never returns hosts, credentials or exception messages; per-check details only for allow-listed IPs or
   `X-Health-Token` (constant-time compare). `app:check-production` prints setting names, never values.
-- First Super Admin via `php artisan app:create-super-admin`: password from a hidden prompt only (no option/env, so
-  nothing in shell history), breached-password policy applied, 2FA enforced at first sign-in, audited.
+- Owner account: `OwnerAccountSeeder` (run by `db:seed` on deploy) creates it once from `SEED_OWNER_*` in the
+  server's `.env` only (`chmod 640`, never in the repository or logs; the test suite blanks them in `phpunit.xml`),
+  min. 12 characters, optional pre-confirmed TOTP secret and single-use recovery code, audited without the password.
+  An existing account is never overwritten; the owner is told to blank `SEED_OWNER_PASSWORD` and
+  `SEED_OWNER_RECOVERY_CODE` after the first sign-in. Interactive alternative: `php artisan app:create-super-admin`
+  (password from a hidden prompt only, breached-password policy applied, 2FA enforced at first sign-in, audited).
+  No other seeder creates a sign-in account (the "CodeFanz Team" blog byline is inactive with no role).
 - Nginx adds HSTS, denies dotfiles and everything under `/storage` except media variants, and rate-limits credential
   endpoints, webhooks and the MCP API ahead of the app's own limits; PHP-FPM disables shell functions.
 - Dependency audit (`composer audit`, `npm audit`) in CI.

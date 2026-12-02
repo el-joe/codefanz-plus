@@ -28,8 +28,8 @@ use RuntimeException;
  * CodeFanz's real portfolio: eleven case studies (EN + AR) with device mockups of the running products, or a
  * clearly-illustrative ComfyUI cover when the product had no public pages to capture.
  *
- * Not called by DatabaseSeeder (it runs on every deploy and must stay fast). Run it explicitly, after a super admin
- * exists (the uploads are attributed to them):
+ * Runs through SiteContentSeeder (DatabaseSeeder calls that once, on the first deploy) or explicitly, after a super
+ * admin exists (the uploads are attributed to them):
  *
  *     php artisan db:seed --class=PortfolioContentSeeder
  *
