@@ -1,4 +1,5 @@
 import './app';
+import { init as initAdminShell } from './modules/admin-shell';
 import { init as initRepeaters } from './modules/repeater';
 import { init as initLeadBoard } from './modules/lead-board';
 import { init as initTabs } from './modules/tabs';
@@ -9,6 +10,7 @@ import { init as initSocialComposer } from './modules/social-composer';
 import { init as initSocialCalendar } from './modules/social-calendar';
 
 document.addEventListener('DOMContentLoaded', () => {
+    initAdminShell();
     initRepeaters();
     initLeadBoard();
     initTabs();
