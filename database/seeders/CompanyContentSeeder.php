@@ -51,8 +51,8 @@ use RuntimeException;
  * Copy lives in database/seeders/content/: `services/<english-slug>/` (meta.json, en.md, ar.md, cover.jpg),
  * `company/*.json`, `products/products.json` (images reused from the portfolio assets) and `legal/<slug>/`.
  *
- * Not called by DatabaseSeeder. Run it through SiteContentSeeder (which also runs the portfolio and blog seeders),
- * after a super admin exists:
+ * Runs through SiteContentSeeder (which also runs the portfolio and blog seeders and is called once by DatabaseSeeder
+ * on the first deploy), after a super admin exists:
  *
  *     php artisan db:seed --class=SiteContentSeeder
  *

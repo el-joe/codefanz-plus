@@ -540,12 +540,26 @@ return [
         'queues' => ['default', 'media', 'social'],
     ],
 
-    // Local-only sign-in accounts for manual QA (Database\Seeders\LocalDevAccountsSeeder, refuses outside APP_ENV=local).
-    'local_dev_accounts' => [
-        'admin_password' => env('DEV_ADMIN_PASSWORD'),
-        'admin_two_factor_secret' => env('DEV_ADMIN_2FA_SECRET'),
-        'editor_password' => env('DEV_EDITOR_PASSWORD'),
-        'client_password' => env('DEV_CLIENT_PASSWORD'),
+    /*
+    |--------------------------------------------------------------------------
+    | Owner account (Database\Seeders\OwnerAccountSeeder)
+    |--------------------------------------------------------------------------
+    |
+    | The platform owner, created by DatabaseSeeder (every deploy) only when the
+    | account does not exist yet. Existing accounts are never overwritten, so a
+    | password, 2FA or recovery codes changed in the panel survive deploys.
+    | Credentials live in the server's .env only; blank SEED_OWNER_EMAIL skips.
+    |
+    */
+
+    'owner_account' => [
+        'name' => env('SEED_OWNER_NAME'),
+        'email' => env('SEED_OWNER_EMAIL'),
+        'password' => env('SEED_OWNER_PASSWORD'),
+        // Base32 TOTP secret (optional). When set, 2FA is confirmed on creation.
+        'two_factor_secret' => env('SEED_OWNER_2FA_SECRET'),
+        // Single-use recovery code (optional, only meaningful with a 2FA secret).
+        'recovery_code' => env('SEED_OWNER_RECOVERY_CODE'),
     ],
 
 ];

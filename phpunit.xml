@@ -34,5 +34,11 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Never let a developer's real owner credentials from .env reach the test database. -->
+        <env name="SEED_OWNER_NAME" value=""/>
+        <env name="SEED_OWNER_EMAIL" value=""/>
+        <env name="SEED_OWNER_PASSWORD" value=""/>
+        <env name="SEED_OWNER_2FA_SECRET" value=""/>
+        <env name="SEED_OWNER_RECOVERY_CODE" value=""/>
     </php>
 </phpunit>

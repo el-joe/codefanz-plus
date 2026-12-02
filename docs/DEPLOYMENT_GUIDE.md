@@ -64,20 +64,33 @@ make `www` canonical), `{{APP_PATH}}` (e.g. `/var/www/codefanz`), `{{APP_USER}}`
    -d {{ALT_DOMAIN}}`; create `/etc/nginx/dhparam.pem` (command in `codefanz-tls.conf`); `nginx -t && systemctl reload
    nginx`. Certbot's timer renews; add `--deploy-hook "systemctl reload nginx"`.
 5. **Environment**: copy `.env.production.example` to `/var/www/codefanz/shared/.env`, fill every `CHANGE`,
-   `chmod 640`, owner `codefanz`. Generate `APP_KEY` once (`php artisan key:generate --show` from any checkout) and
+   `chmod 640`, owner `codefanz`. Fill the **owner account** variables too (§3.1): `SEED_OWNER_NAME`,
+   `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD` and, optionally, `SEED_OWNER_2FA_SECRET` / `SEED_OWNER_RECOVERY_CODE`. Generate `APP_KEY` once (`php artisan key:generate --show` from any checkout) and
    store a copy in the owner's password manager — without it encrypted settings and backups' `.env` are useless.
 6. **First deploy**: `/etc/codefanz/deploy.conf` from `deploy.conf.example`, then as `codefanz`:
    `deploy.sh deploy v1.0.0 --approve-migrations --skip-backup --allow-check-failures` (empty database: nothing to back
-   up; the production check cannot pass yet because no Super Admin exists and the scheduler has not run).
+   up; the production check cannot pass yet because the scheduler has not run). Its `db:seed` creates the owner
+   account from `SEED_OWNER_*` and, because a Super Admin now exists, seeds the real site content once
+   (`SiteContentSeeder`: company pages, services, portfolio, blog, statistics — images through the media pipeline
+   on the sync queue, so AVIF/WebP variants and share cards exist when the deploy finishes; allow a few minutes).
 7. **Processes**: `supervisorctl reread && supervisorctl update`; install the cron file; `systemctl reload php8.3-fpm`.
-8. **Owner account**: `cd /var/www/codefanz/current && php artisan app:create-super-admin` — name and e-mail as options
-   or prompts, password **only** at the hidden prompt (twice; min. 12 characters, checked against known breaches).
-   Sign in: two-factor setup is enforced before the admin area opens.
+8. **Owner account**: sign in at `https://{{DOMAIN}}/login` with `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD`. With a
+   `SEED_OWNER_2FA_SECRET` you are asked for the authenticator code (or the recovery code); without one, two-factor
+   setup is enforced before the admin area opens. Then **blank `SEED_OWNER_PASSWORD` and `SEED_OWNER_RECOVERY_CODE`**
+   in `shared/.env` (recommended: the account exists and later deploys never read them again; `SEED_OWNER_2FA_SECRET`
+   can go too; leave `SEED_OWNER_EMAIL` so deploys keep it active with the Super Admin role), then deploy again (or
+   `php artisan config:cache` in `current/`). `optimize` caches the config, so each release's
+   `bootstrap/cache/config.php` holds the values it was built with — older releases keep them until they are pruned
+   (`KEEP_RELEASES`); delete those files by hand if you want them gone sooner. If the content was skipped because no Super Admin existed, run
+   `php artisan db:seed --force` once more.
+   Alternative without credentials in `.env`: leave `SEED_OWNER_EMAIL` blank and run
+   `php artisan app:create-super-admin` (password **only** at a hidden prompt, min. 12 characters, breach-checked),
+   then `php artisan db:seed --force` to seed the site content.
 9. **Admin → Settings**: General/Contact (both languages), SEO → *Search engine indexing* = **Allow**, mail sender,
    integrations (see QA_CHECKLIST §5). Then `php artisan app:check-production` must pass (§9.2).
-10. **Search engines**: if media was imported from another environment, run `php artisan media:share-cards` once (JPEG
-    Open Graph cards; new uploads get them automatically), then follow docs/SEO_PLAN.md §3 (Search Console, Bing,
-    GA4, Business Profile).
+10. **Search engines**: seeded and uploaded images get their JPEG Open Graph share cards automatically; only if media
+    was imported from another environment run `php artisan media:share-cards` once. Then follow docs/SEO_PLAN.md §3
+    (Search Console, Bing, GA4, Business Profile).
 
 ## 3. Environment
 
@@ -99,6 +112,37 @@ framework default with an empty string).
 - Integration credentials (payments, AI, social, Telegram, Google, n8n) are entered in Admin → Settings and stored
   encrypted with `APP_KEY`; they are never env vars.
 
+### 3.1 Owner account (`SEED_OWNER_*`)
+
+`Database\Seeders\OwnerAccountSeeder` runs inside `DatabaseSeeder` on **every** deploy and reads only these
+variables (through `config/codefanz.php` → `owner_account`; never put real values in the repository):
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `SEED_OWNER_NAME` | no | Display name (defaults to the part of the e-mail before `@`). |
+| `SEED_OWNER_EMAIL` | yes | Sign-in e-mail (stored lower-case). Blank → the seeder is skipped. |
+| `SEED_OWNER_PASSWORD` | on creation | At least 12 characters (`codefanz.security.password_min_length`); missing or too short fails the seed (and the deploy) loudly. Not breach-checked here — pick one that is not in known breaches. |
+| `SEED_OWNER_2FA_SECRET` | no | Base32 TOTP secret (A–Z, 2–7, ≥ 16 characters). When set, 2FA is confirmed on creation. |
+| `SEED_OWNER_RECOVERY_CODE` | no | One recovery code (any string, e.g. a 6-digit number). Used only with `SEED_OWNER_2FA_SECRET`; without a secret it is ignored with a warning. Without it, eight Fortify codes are generated. |
+
+Behaviour: when no account with that e-mail exists, it is created (locale `en`, active, e-mail verified, role
+**Super Admin**, audit log entry `user.super_admin_created` by *System* — `db:seed OwnerAccountSeeder`, no password
+recorded). A soft-deleted account is restored. When the account **exists, its password, 2FA secret and recovery codes
+are never changed** — what you change in the panel survives every deploy; the seeder only keeps it active with the
+Super Admin role. So editing `SEED_OWNER_PASSWORD` later does **not** reset the password (use *Forgot password* or
+`app:create-super-admin` for another account).
+
+**Generate a 2FA secret** (on any machine with the project checked out):
+`php -r 'require "vendor/autoload.php"; echo (new PragmaRX\Google2FA\Google2FA)->generateSecretKey(32), PHP_EOL;'`.
+Add it to an authenticator app **manually** ("Enter a setup key" in Google Authenticator / Microsoft Authenticator /
+1Password / Aegis): account name = the owner e-mail, key = the secret, type **time-based**, 6 digits, 30 s. Check that
+the app shows a code before the first deploy. Keep the secret in the password manager; anyone holding it can produce
+codes.
+
+**Recovery code**: Fortify recovery codes are **single-use** — signing in with `SEED_OWNER_RECOVERY_CODE` at the
+two-factor challenge ("use a recovery code") consumes it and Fortify replaces it with a new random code. View or
+regenerate the current codes in Admin → Profile → Two-factor authentication and store them in the password manager.
+
 ## 4. Deploying — `deploy/production/deploy.sh`
 
 **Strategy: release directories with an atomic symlink switch** (`releases/<UTC stamp>`, `shared/{.env,storage}`,
@@ -116,13 +160,21 @@ old release keeps serving, the switch is a single `rename()`, and rollback is th
    `mcp-server` build when `MCP_BUILD=1` (`npm ci && npm run build && npm prune --omit=dev`), `php artisan storage:link`;
 5. **migrations**: pending ones are printed with `migrate --pretend`; they run only with `--approve-migrations` or an
    interactive `yes`, after a pre-deploy backup (`backup.sh --label pre-deploy`); `migrate --force`;
-6. `php artisan db:seed --force` — `DatabaseSeeder` only seeds system data and is **idempotent and safe on production**
+6. `php artisan db:seed --force` — `DatabaseSeeder` is **idempotent and safe on production**
    (tested in `tests/Feature/Operations/ProductionSeedersTest.php`): languages (missing rows created; active flag, default
    and order kept — fixed in M12, it used to re-activate a disabled language), roles/permissions (the code-defined
    matrix is re-applied; the admin matrix is read-only), kill switches (`firstOrCreate`, never reset), AI studio brand
    profile + prompt templates (created once, edits kept), radar platforms (connector facts follow code; switch, cadence
-   and limits kept), page sections (missing ones added), menus (one per location). Demo and local-account seeders are
-   never called;
+   and limits kept), page sections (missing ones added), menus (one per location); then the **owner account**
+   (`OwnerAccountSeeder`, §3.1: created once from `SEED_OWNER_*`, never overwritten) and, **on the first run only**,
+   the real **site content** (`SiteContentSeeder`, tested in `tests/Feature/DatabaseSeederTest.php`). Site content
+   runs only when a Super Admin exists (otherwise it is skipped with a note and tried again on the next deploy) and
+   writes the marker `settings` row `system.site_content_seeded_at` when it finishes; later deploys skip it because
+   its sub-seeders overwrite their records' copy and would undo admin edits. A database whose content was seeded by
+   hand before the marker existed (the "CodeFanz Team" byline exists) only gets the marker. To re-apply the seeded
+   copy on purpose: `php artisan db:seed --class=SiteContentSeeder --force`. `DemoContentSeeder` is never called and
+   refuses to run with `APP_ENV=production`. The only other account any seeder creates is the inactive, role-less
+   "CodeFanz Team" blog byline (`team-author@codefanz.invalid`, random unknown password — it cannot sign in);
 7. `php artisan optimize` (config, routes, views, events), `php artisan app:check-production` (aborts unless
    `--allow-check-failures`);
 8. atomic switch, `systemctl reload php8.3-fpm`, `php artisan queue:restart` (workers finish their job and restart
@@ -314,23 +366,16 @@ graphs or `netdata`), `supervisorctl status`, FPM status page from localhost.
 
 ## 10. Local demo data
 
-`php artisan db:seed --class=DemoContentSeeder` (never in production) adds sample content, sample leads and a sample
-customer with one portal user, `client.demo@example.test`. Its password is random on purpose: to sign in locally,
-open `/forgot-password`, request a link for that address and open it from the local mail log
-(`MAIL_MAILER=log` → `storage/logs/laravel.log`) to choose a password, then sign in — you land on `/portal`.
+`php artisan db:seed --class=DemoContentSeeder` (refuses to run with `APP_ENV=production`) adds sample content,
+sample leads and a sample customer with a project, invoice and ticket. It creates **no sign-in accounts**: to review
+the client portal locally, invite a portal user for the sample customer from Admin → Customers and open the
+invitation link from the local mail log (`MAIL_MAILER=log` → `storage/logs/laravel.log`).
 
 ## 11. Local development
 
-**QA sign-in accounts.** `Database\Seeders\LocalDevAccountsSeeder` (not called by `DatabaseSeeder`; it throws unless
-`APP_ENV=local`) creates or updates a Super Admin `admin@codefanz.test` and a Content Manager `editor@codefanz.test` (both
-hold approval permissions, so both get confirmed 2FA with the same local secret), and sets a known password on the demo portal client `client.demo@example.test` (run
-`DemoContentSeeder` first). Passwords and the TOTP secret are read from your own `.env` only:
-
-1. Add `DEV_ADMIN_PASSWORD`, `DEV_EDITOR_PASSWORD`, `DEV_CLIENT_PASSWORD` (strong, random, 12+ characters) and
-   `DEV_ADMIN_2FA_SECRET` (base32, e.g. `php -r 'require "vendor/autoload.php"; echo (new PragmaRX\Google2FA\Google2FA)->generateSecretKey(32), PHP_EOL;'`).
-   `.env.example` lists the names with empty values — never commit real values or set them outside local.
-2. `php artisan config:clear && php artisan db:seed --class=LocalDevAccountsSeeder`.
-3. Sign in at `/login`; for the admin, add the secret to an authenticator app or compute the current code with
-   `php artisan tinker --execute 'echo (new PragmaRX\Google2FA\Google2FA)->getCurrentOtp(config("codefanz.local_dev_accounts.admin_two_factor_secret"));'`.
-
-Re-running the seeder resets the three passwords to the `.env` values and replaces the admin's recovery codes.
+**Sign-in account.** The only seeded account is the owner from `SEED_OWNER_*` (§3.1), created by
+`php artisan db:seed` in every environment — set the variables in your own `.env` (never commit them) and run
+`php artisan config:clear && php artisan db:seed`. With a `SEED_OWNER_2FA_SECRET`, compute the current code locally
+with `php artisan tinker --execute 'echo (new PragmaRX\Google2FA\Google2FA)->getCurrentOtp(config("codefanz.owner_account.two_factor_secret"));'`
+or add the secret to an authenticator app. Re-running the seeder never resets an existing account; other staff
+accounts are invited from Admin → Users.
