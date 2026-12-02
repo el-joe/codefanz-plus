@@ -1,0 +1,111 @@
+{
+    "ar_slug": "الحوسبة-السحابية",
+    "tier": "specialist",
+    "icon": "cloud",
+    "featured": false,
+    "technologies": [
+        "laravel",
+        "mysql",
+        "redis"
+    ],
+    "cover_alt": {
+        "en": "Teal-lit clouds over a dark lake valley, with thin beams of light rising from the shore.",
+        "ar": "سحب مضاءة بالفيروزي فوق وادٍ وبحيرة مظلمة، وأشعة ضوء رفيعة ترتفع من الشاطئ."
+    },
+    "en": {
+        "title": "Cloud & DevOps",
+        "summary": "Hosting, deployment and operations for Laravel platforms: automated deployments, queues and scheduled jobs, backups, monitoring and security updates.",
+        "seo_title": "Cloud hosting and DevOps for Laravel | CodeFanz",
+        "seo_description": "CodeFanz sets up hosting, automated deployments, queues, backups and monitoring for Laravel platforms so releases are routine and problems are caught early."
+    },
+    "ar": {
+        "title": "الحوسبة السحابية وDevOps",
+        "summary": "الاستضافة والنشر والتشغيل لمنصات Laravel: نشر آلي وقوائم مهام ومهام مجدولة ونسخ احتياطية ومراقبة وتحديثات أمنية.",
+        "seo_title": "الاستضافة السحابية وDevOps لمنصات Laravel | CodeFanz",
+        "seo_description": "تجهّز CodeFanz الاستضافة والنشر الآلي وقوائم المهام والنسخ الاحتياطية والمراقبة لمنصات Laravel، فيصبح الإطلاق روتينيًا وتُكتشف المشكلات مبكرًا."
+    },
+    "deliverables": [
+        {
+            "en": {
+                "title": "Hosting setup",
+                "description": "Servers or managed hosting configured for your platform."
+            },
+            "ar": {
+                "title": "تجهيز الاستضافة",
+                "description": "خوادم أو استضافة مُدارة مهيأة لمنصتك."
+            }
+        },
+        {
+            "en": {
+                "title": "Automated deployments",
+                "description": "Tested, repeatable releases from your repository."
+            },
+            "ar": {
+                "title": "نشر آلي",
+                "description": "إصدارات مختبرة وقابلة للتكرار من مستودعك."
+            }
+        },
+        {
+            "en": {
+                "title": "Queues and scheduler",
+                "description": "Background jobs supervised and restarted on failure."
+            },
+            "ar": {
+                "title": "قوائم المهام والمجدوِل",
+                "description": "مهام في الخلفية تحت المراقبة وتُعاد عند التعطل."
+            }
+        },
+        {
+            "en": {
+                "title": "Backups with restore tests",
+                "description": "Database and files, with a documented restore."
+            },
+            "ar": {
+                "title": "نسخ احتياطية مع اختبار الاستعادة",
+                "description": "لقاعدة البيانات والملفات، مع خطوات استعادة موثّقة."
+            }
+        },
+        {
+            "en": {
+                "title": "Monitoring and alerts",
+                "description": "Errors, uptime and resources watched continuously."
+            },
+            "ar": {
+                "title": "مراقبة وتنبيهات",
+                "description": "متابعة مستمرة للأخطاء وتوفر الخدمة والموارد."
+            }
+        }
+    ],
+    "faqs": [
+        {
+            "en": {
+                "question": "Which hosting do you recommend?",
+                "answer": "It depends on traffic, budget, data location and who will operate it. We recommend after reviewing your needs and keep the setup documented so you are not locked in."
+            },
+            "ar": {
+                "question": "ما الاستضافة التي توصون بها؟",
+                "answer": "يعتمد ذلك على حجم الزيارات والميزانية ومكان حفظ البيانات ومن سيتولى التشغيل. نوصي بعد دراسة احتياجاتك ونوثّق الإعداد حتى لا تكون مقيّدًا بنا."
+            }
+        },
+        {
+            "en": {
+                "question": "Can you take over hosting for a site you did not build?",
+                "answer": "Yes, after a review of the code and the current server, so we know what we are taking responsibility for."
+            },
+            "ar": {
+                "question": "هل يمكنكم تولي استضافة موقع لم تبنوه؟",
+                "answer": "نعم، بعد مراجعة الكود والخادم الحالي حتى نعرف ما الذي سنتحمل مسؤوليته."
+            }
+        },
+        {
+            "en": {
+                "question": "Who owns the hosting accounts?",
+                "answer": "You do. We work with access you grant and hand everything back at the end."
+            },
+            "ar": {
+                "question": "من يملك حسابات الاستضافة؟",
+                "answer": "أنت. نعمل بصلاحيات تمنحها لنا، ونعيد إليك كل شيء في النهاية."
+            }
+        }
+    ]
+}

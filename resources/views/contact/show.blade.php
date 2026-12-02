@@ -12,25 +12,25 @@
 @endphp
 
 <x-layouts.public
-    :title="__('Contact us')"
+    :title="__('Contact CodeFanz about your software project')"
     :description="__('Choose the channel that suits you. We reply within one business day — in Arabic or English.')"
     :alternates="$languages->keys()->mapWithKeys(fn ($code) => [$code => route('contact', ['locale' => $code])])->all()">
     <x-site.page-hero :eyebrow="__('Contact us')" :title="__('Let’s talk about your project')"
                       :lead="__('Choose the channel that suits you. We reply within one business day — in Arabic or English.')"
-                      :crumbs="[__('Contact') => null]" />
+                      :crumbs="[__('Contact') => null]" image="contact" size="md" />
 
-    <x-site.section tone="surface" inner="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[24rem_minmax(0,1fr)] lg:gap-10">
+    <x-site.section tone="canvas" inner="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[24rem_minmax(0,1fr)] lg:gap-10">
         <section aria-labelledby="contact-channels">
             <h2 id="contact-channels" class="sr-only">{{ __('Contact channels') }}</h2>
             <ul class="flex flex-col gap-4" data-contact-channels>
                 @foreach ($channels as $channel)
                     @php
-                        $inner = '<span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-subtle text-icon-brand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$icons[$channel['icon']].'</svg></span>';
+                        $inner = '<span class="flex size-10 shrink-0 items-center justify-center rounded-lg tile-v2 text-icon-brand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$icons[$channel['icon']].'</svg></span>';
                     @endphp
                     <li data-channel="{{ $channel['key'] }}">
                         @if ($channel['href'])
                             <a href="{{ $channel['href'] }}" @if ($channel['external']) target="_blank" rel="noopener noreferrer" @endif
-                               class="group flex items-center gap-4 rounded-3xl border border-v2-hairline bg-surface p-5 shadow-v2-card transition hover:border-line-brand hover:shadow-md">
+                               class="group sweep flex items-center gap-4 rounded-cine-card border border-cine-hairline bg-cine-surface p-5 transition duration-240 ease-out hover:-translate-y-0.5 hover:border-cine-indigo-300/45 hover:bg-cine-surface-2 hover:shadow-[0_0_32px_rgb(90_61_245/0.2)]">
                                 {!! $inner !!}
                                 <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                                     <span class="type-label-lg text-fg">{{ $channel['label'] }}</span>
@@ -45,7 +45,7 @@
                                 @endif
                             </a>
                         @else
-                            <div class="flex items-center gap-4 rounded-xl border border-dashed border-line bg-surface p-5" aria-disabled="true">
+                            <div class="flex items-center gap-4 rounded-cine-card border border-dashed border-cine-hairline-strong bg-cine-surface/60 p-5" aria-disabled="true">
                                 {!! $inner !!}
                                 <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                                     <span class="type-label-lg text-fg">{{ $channel['label'] }}</span>
@@ -61,7 +61,7 @@
             </ul>
         </section>
 
-        <section aria-labelledby="contact-form-title" class="rounded-3xl border border-v2-hairline bg-surface p-6 shadow-v2-card sm:p-8">
+        <section aria-labelledby="contact-form-title" class="rounded-cine-card border border-cine-hairline bg-cine-night p-6 shadow-cine-card sm:p-8">
             <h2 id="contact-form-title" class="type-h4 text-fg sm:type-h3">{{ __('Send us a message') }}</h2>
 
             @if ($sent)
@@ -95,7 +95,7 @@
                         <label for="message" class="type-label-md text-fg">{{ __('Message') }} *</label>
                         <textarea id="message" name="message" rows="5" required minlength="10" maxlength="2000" aria-describedby="@error('message') message-error @enderror message-help"
                                   data-char-count="2000" @error('message') aria-invalid="true" @enderror placeholder="{{ __('How can we help?') }}"
-                                  class="w-full rounded-md border bg-surface px-3 py-2.5 type-body-md text-fg placeholder:text-fg-tertiary focus:border-line-focus focus:outline-none focus:ring-4 focus:ring-brand/20 {{ $errors->has('message') ? 'border-line-danger' : 'border-line-strong' }}">{{ old('message', $prefill) }}</textarea>
+                                  class="w-full px-3 py-2.5 type-body-md">{{ old('message', $prefill) }}</textarea>
                         @error('message')
                             <p id="message-error" class="text-sm text-fg-danger">{{ $message }}</p>
                         @enderror
@@ -110,7 +110,7 @@
                         <div class="flex flex-wrap gap-5">
                             @foreach ($languages as $code => $language)
                                 <label class="flex items-center gap-2 type-body-md text-fg">
-                                    <input type="radio" name="preferred_locale" value="{{ $code }}" @checked(old('preferred_locale', app()->getLocale()) === $code) class="size-4 accent-brand">
+                                    <input type="radio" name="preferred_locale" value="{{ $code }}" @checked(old('preferred_locale', app()->getLocale()) === $code) >
                                     <span lang="{{ $code }}">{{ $language['native_name'] }}</span>
                                 </label>
                             @endforeach
@@ -122,7 +122,7 @@
 
                     <div class="flex flex-col gap-1.5">
                         <label class="flex items-start gap-3 type-body-md text-fg">
-                            <input type="checkbox" name="consent" value="1" required @checked(old('consent')) @error('consent') aria-invalid="true" aria-describedby="consent-error" @enderror class="mt-1 size-4 shrink-0 accent-brand">
+                            <input type="checkbox" name="consent" value="1" required @checked(old('consent')) @error('consent') aria-invalid="true" aria-describedby="consent-error" @enderror class="mt-0.5">
                             <span>{{ __('I agree to the Privacy Policy and to being contacted about my request.') }}</span>
                         </label>
                         @error('consent')

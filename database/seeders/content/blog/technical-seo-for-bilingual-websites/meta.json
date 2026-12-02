@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "seo",
+        "arabic",
+        "rtl",
+        "mena"
+    ],
+    "cover_alt": {
+        "en": "A lighthouse on a dark coast sending out an indigo beam and a teal beam",
+        "ar": "منارة على ساحل مظلم ترسل شعاعين، أحدهما نيلي والآخر فيروزي"
+    },
+    "en": {
+        "title": "Technical SEO for Bilingual Websites: Arabic and English",
+        "excerpt": "URL structure, hreflang, canonicals, Arabic slugs, sitemaps and per-language metadata: the technical SEO foundations every Arabic and English website needs to get right.",
+        "seo_title": "Technical SEO for Bilingual Arabic-English Sites",
+        "seo_description": "How to set up URLs, hreflang, canonicals, Arabic slugs, sitemaps and structured data so both language versions of your site get indexed correctly.",
+        "focus_keyword": "technical SEO for bilingual websites"
+    },
+    "ar": {
+        "title": "السيو التقني للمواقع ثنائية اللغة بالعربية والإنجليزية",
+        "excerpt": "بنية الروابط ووسوم hreflang وcanonical والـ slugs العربية وخرائط الموقع والبيانات الوصفية لكل لغة: الأسس التقنية التي يحتاجها كل موقع عربي إنجليزي.",
+        "seo_title": "السيو التقني للمواقع ثنائية اللغة",
+        "seo_description": "كيف تضبط الروابط ووسوم hreflang وcanonical والـ slugs العربية وخرائط الموقع والبيانات المنظمة لتُفهرس نسختا موقعك بشكل صحيح.",
+        "focus_keyword": "السيو التقني للمواقع ثنائية اللغة"
+    }
+}

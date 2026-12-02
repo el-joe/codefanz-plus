@@ -23,8 +23,8 @@ enum Permission: string
     case AiUse = 'ai.use';
     case AiManage = 'ai.manage';
     case McpManage = 'mcp.manage';
-    case RadarView = 'radar.view';
-    case RadarManage = 'radar.manage';
+    case ProjectWatchView = 'project_watch.view';
+    case ProjectWatchManage = 'project_watch.manage';
     case AutomationManage = 'automation.manage';
     case SettingsManage = 'settings.manage';
     case UsersManage = 'users.manage';

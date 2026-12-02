@@ -96,6 +96,38 @@
     --shadow-v2-header: 0 1px 0 rgb(20 24 38 / 0.06);
 
     --ease-v2: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* Cinematic public theme (docs/DESIGN_CINEMATIC_SCREENS.md §3). Used on the public website only (`[data-site]`). */
+    --color-cine-void: #05060d;
+    --color-cine-night: #07091a;
+    --color-cine-surface: #0e1124;
+    --color-cine-surface-2: #151936;
+    --color-cine-hairline: rgb(255 255 255 / 0.08);
+    --color-cine-hairline-strong: rgb(255 255 255 / 0.16);
+    --color-cine-indigo: #5a3df5;
+    --color-cine-indigo-press: #4a2fd6;
+    --color-cine-indigo-hover: #6e56ff;
+    --color-cine-indigo-300: #9c8cff;
+    --color-cine-teal: #1ad5c8;
+    --color-cine-amber: #ffb45c;
+    --color-cine-text: #f3f4fa;
+    --color-cine-text-soft: #c9cddd;
+    --color-cine-text-muted: #a3a9c2;
+    --color-cine-placeholder: #8a90a8;
+
+    --radius-cine-control: 12px;
+    --radius-cine-media: 16px;
+    --radius-cine-card: 24px;
+    --radius-cine-band: 28px;
+
+    --shadow-cine-card: 0 24px 48px rgb(5 6 13 / 0.6);
+    --shadow-cine-card-hover: 0 32px 56px rgb(5 6 13 / 0.7), 0 0 40px rgb(90 61 245 / 0.2);
+    --shadow-cine-glow: 0 12px 32px rgb(90 61 245 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.18);
+    --shadow-cine-glow-hover: 0 16px 40px rgb(90 61 245 / 0.6), 0 0 18px rgb(255 180 92 / 0.35);
+    --shadow-cine-band: 0 40px 120px rgb(90 61 245 / 0.18);
+
+    --ease-cine: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ease-cine-bars: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @theme inline {
@@ -145,6 +177,39 @@
     --color-icon-secondary: var(--cf-icon-secondary);
     --color-icon-brand: var(--cf-icon-brand);
     --color-icon-success: var(--cf-icon-success);
+
+/* Admin Notes palette (Figma "notes" collection, Light/Dark modes). */
+    --color-note-default-bg: var(--cf-note-default-bg);
+    --color-note-default-border: var(--cf-note-default-border);
+    --color-note-default-dot: var(--cf-note-default-dot);
+    --color-note-yellow-bg: var(--cf-note-yellow-bg);
+    --color-note-yellow-border: var(--cf-note-yellow-border);
+    --color-note-yellow-dot: var(--cf-note-yellow-dot);
+    --color-note-orange-bg: var(--cf-note-orange-bg);
+    --color-note-orange-border: var(--cf-note-orange-border);
+    --color-note-orange-dot: var(--cf-note-orange-dot);
+    --color-note-red-bg: var(--cf-note-red-bg);
+    --color-note-red-border: var(--cf-note-red-border);
+    --color-note-red-dot: var(--cf-note-red-dot);
+    --color-note-pink-bg: var(--cf-note-pink-bg);
+    --color-note-pink-border: var(--cf-note-pink-border);
+    --color-note-pink-dot: var(--cf-note-pink-dot);
+    --color-note-purple-bg: var(--cf-note-purple-bg);
+    --color-note-purple-border: var(--cf-note-purple-border);
+    --color-note-purple-dot: var(--cf-note-purple-dot);
+    --color-note-blue-bg: var(--cf-note-blue-bg);
+    --color-note-blue-border: var(--cf-note-blue-border);
+    --color-note-blue-dot: var(--cf-note-blue-dot);
+    --color-note-teal-bg: var(--cf-note-teal-bg);
+    --color-note-teal-border: var(--cf-note-teal-border);
+    --color-note-teal-dot: var(--cf-note-teal-dot);
+    --color-note-green-bg: var(--cf-note-green-bg);
+    --color-note-green-border: var(--cf-note-green-border);
+    --color-note-green-dot: var(--cf-note-green-dot);
+    --color-note-text: var(--cf-note-text);
+    --color-note-text-muted: var(--cf-note-text-muted);
+    --color-note-icon: var(--cf-note-icon);
+    --color-note-swatch-ring: var(--cf-note-swatch-ring);
 }
 
 :root {
@@ -248,6 +313,245 @@
     color-scheme: dark;
 }
 
+/*
+ * Admin Notes colours. An element with data-note-tone="{color}" exposes --note-bg / --note-border / --note-dot to
+ * itself and its children (cards, editor, composer, swatches, filter dots), so one attribute recolours everything.
+ */
+:root {
+    --cf-note-default-bg: #ffffff;
+    --cf-note-default-border: #dce0ea;
+    --cf-note-default-dot: #ffffff;
+    --cf-note-yellow-bg: #fef7c3;
+    --cf-note-yellow-border: #f2df85;
+    --cf-note-yellow-dot: #facc15;
+    --cf-note-orange-bg: #ffead5;
+    --cf-note-orange-border: #f7c79a;
+    --cf-note-orange-dot: #fb923c;
+    --cf-note-red-bg: #fee4e2;
+    --cf-note-red-border: #f5b3ad;
+    --cf-note-red-dot: #f87171;
+    --cf-note-pink-bg: #fce7f6;
+    --cf-note-pink-border: #efb6dc;
+    --cf-note-pink-dot: #f472b6;
+    --cf-note-purple-bg: #efebff;
+    --cf-note-purple-border: #cfc4ff;
+    --cf-note-purple-dot: #a78bfa;
+    --cf-note-blue-bg: #e0f0ff;
+    --cf-note-blue-border: #a9d3fa;
+    --cf-note-blue-dot: #60a5fa;
+    --cf-note-teal-bg: #d5f5f0;
+    --cf-note-teal-border: #94dfd3;
+    --cf-note-teal-dot: #2dd4bf;
+    --cf-note-green-bg: #e3f8e5;
+    --cf-note-green-border: #a6e3ae;
+    --cf-note-green-dot: #4ade80;
+    --cf-note-text: #141826;
+    --cf-note-text-muted: #4d556a;
+    --cf-note-icon: #363d50;
+    --cf-note-swatch-ring: #c2c8d6;
+}
+
+.dark {
+    --cf-note-default-bg: #141826;
+    --cf-note-default-border: #363d50;
+    --cf-note-default-dot: #141826;
+    --cf-note-yellow-bg: #3a3212;
+    --cf-note-yellow-border: #5c4f1a;
+    --cf-note-yellow-dot: #facc15;
+    --cf-note-orange-bg: #3d2512;
+    --cf-note-orange-border: #63401f;
+    --cf-note-orange-dot: #fb923c;
+    --cf-note-red-bg: #3f1a1a;
+    --cf-note-red-border: #6a2b2b;
+    --cf-note-red-dot: #f87171;
+    --cf-note-pink-bg: #3b1630;
+    --cf-note-pink-border: #632550;
+    --cf-note-pink-dot: #f472b6;
+    --cf-note-purple-bg: #251c4a;
+    --cf-note-purple-border: #3f327a;
+    --cf-note-purple-dot: #a78bfa;
+    --cf-note-blue-bg: #132a45;
+    --cf-note-blue-border: #1f4670;
+    --cf-note-blue-dot: #60a5fa;
+    --cf-note-teal-bg: #0f3330;
+    --cf-note-teal-border: #1a5650;
+    --cf-note-teal-dot: #2dd4bf;
+    --cf-note-green-bg: #15331b;
+    --cf-note-green-border: #23552d;
+    --cf-note-green-dot: #4ade80;
+    --cf-note-text: #f5f6fa;
+    --cf-note-text-muted: #c2c8d6;
+    --cf-note-icon: #dce0ea;
+    --cf-note-swatch-ring: #4d556a;
+}
+
+[data-note-tone='default'] {
+    --note-bg: var(--cf-note-default-bg);
+    --note-border: var(--cf-note-default-border);
+    --note-dot: var(--cf-note-default-dot);
+}
+
+[data-note-tone='yellow'] {
+    --note-bg: var(--cf-note-yellow-bg);
+    --note-border: var(--cf-note-yellow-border);
+    --note-dot: var(--cf-note-yellow-dot);
+}
+
+[data-note-tone='orange'] {
+    --note-bg: var(--cf-note-orange-bg);
+    --note-border: var(--cf-note-orange-border);
+    --note-dot: var(--cf-note-orange-dot);
+}
+
+[data-note-tone='red'] {
+    --note-bg: var(--cf-note-red-bg);
+    --note-border: var(--cf-note-red-border);
+    --note-dot: var(--cf-note-red-dot);
+}
+
+[data-note-tone='pink'] {
+    --note-bg: var(--cf-note-pink-bg);
+    --note-border: var(--cf-note-pink-border);
+    --note-dot: var(--cf-note-pink-dot);
+}
+
+[data-note-tone='purple'] {
+    --note-bg: var(--cf-note-purple-bg);
+    --note-border: var(--cf-note-purple-border);
+    --note-dot: var(--cf-note-purple-dot);
+}
+
+[data-note-tone='blue'] {
+    --note-bg: var(--cf-note-blue-bg);
+    --note-border: var(--cf-note-blue-border);
+    --note-dot: var(--cf-note-blue-dot);
+}
+
+[data-note-tone='teal'] {
+    --note-bg: var(--cf-note-teal-bg);
+    --note-border: var(--cf-note-teal-border);
+    --note-dot: var(--cf-note-teal-dot);
+}
+
+[data-note-tone='green'] {
+    --note-bg: var(--cf-note-green-bg);
+    --note-border: var(--cf-note-green-border);
+    --note-dot: var(--cf-note-green-dot);
+}
+
+/* Check mark on a colour swatch: dark on every dot except the dark-mode default dot. */
+[data-note-tone] {
+    --note-check: #141826;
+}
+
+.dark [data-note-tone='default'] {
+    --note-check: #f5f6fa;
+}
+
+/*
+ * Notes list view ([data-notes-view="list"] on the page root): the same card markup laid out as full-width rows
+ * (min 64px, radius 12, 4px inline-start bar in the group dot colour, 1-line title + 1-line preview, group tag,
+ * time and actions at the end). Phones: title, 2-line preview, then tag + time + actions below.
+ * Unlayered on purpose so it outranks the grid utilities on the same elements.
+ */
+[data-notes-view='list'] [data-notes-grid] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    columns: auto;
+}
+
+[data-notes-view='list'] [data-note] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.125rem;
+    min-height: 4rem;
+    margin: 0;
+    padding: 0.625rem 0.75rem 0.625rem 1rem;
+    padding-inline: 1rem 0.75rem;
+    border-radius: 0.75rem;
+    border-inline-start: 4px solid var(--note-dot);
+}
+
+[data-notes-view='list'] [data-note][data-note-tone='default'] {
+    border-inline-start-color: var(--note-border);
+}
+
+[data-notes-view='list'] [data-note] > a[data-note-open] {
+    border-radius: 0.75rem;
+}
+
+[data-notes-view='list'] [data-note] > :nth-child(2) {
+    grid-column: 1;
+}
+
+[data-notes-view='list'] [data-note-title] {
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    -webkit-line-clamp: 1;
+}
+
+[data-notes-view='list'] [data-note-body] {
+    grid-column: 1;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    color: var(--cf-note-text-muted);
+    -webkit-line-clamp: 1;
+}
+
+[data-notes-view='list'] [data-note] > :last-child {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+}
+
+[data-notes-view='list'] [data-note-pin-form][data-placement='header'] {
+    display: none;
+}
+
+[data-notes-view='list'] [data-note-pin-form][data-placement='footer'] {
+    display: block;
+}
+
+@media (width < 40rem) {
+    [data-notes-view='list'] [data-note] {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 0.75rem 0.5rem;
+    }
+
+    [data-notes-view='list'] [data-note-body] {
+        -webkit-line-clamp: 2;
+    }
+
+    [data-notes-view='list'] [data-note] > :last-child {
+        grid-column: 1;
+        grid-row: auto;
+        height: auto;
+    }
+
+    [data-notes-view='list'] [data-note-actions] {
+        display: none;
+    }
+
+    [data-notes-view='list'] [data-note-more] {
+        display: flex;
+    }
+
+    [data-notes-view='list'] [data-note][data-pinned='true'] [data-note-pin-mark] {
+        display: block;
+    }
+}
+
+/* Note editor dialog entrance (desktop modal and mobile sheet); skipped under prefers-reduced-motion via motion-safe. */
+@keyframes note-editor-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+}
+
+
 @layer base {
     html {
         @apply bg-canvas text-fg antialiased;
@@ -273,18 +577,12 @@
     }
 
     /*
-     * v2 focus ring (v2/Focus/Ring): a 3px brand ring 2px off the element. Drawn as an outline rather than the spec's
-     * box-shadow so it survives shadow utilities (button glow) and forced-colors mode; brand at 85% instead of 60%
-     * keeps the ring ≥ 3:1 against the canvas (WCAG 1.4.11).
+     * Cinematic focus ring (States & Motion board, "03 — Focus ring"): 2px #9C8CFF 3px off the element (7.3:1 on void).
+     * Drawn as an outline rather than the spec's box-shadow halo so it survives shadow utilities and forced-colors mode.
      */
     [data-site] :focus-visible {
-        outline: 3px solid rgb(90 61 245 / 0.85);
-        outline-offset: 2px;
-    }
-
-    [data-site] {
-        --cf-bg-canvas: #fcfcff;
-        --cf-text-secondary: #5b6478;
+        outline: 2px solid #9c8cff;
+        outline-offset: 3px;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -610,9 +908,9 @@
     }
 }
 
-/* Display gradient (hero second line, 404 code): indigo → teal, kept at 90deg in RTL. */
+/* Display gradient (404 code, inner pages): cinematic indigo-300 → indigo → teal on dark, kept at 90deg in RTL. */
 @utility text-gradient-v2 {
-    background-image: linear-gradient(90deg, #5a3df5 0%, #6e56ff 55%, var(--color-v2-gradient-end) 100%);
+    background-image: linear-gradient(90deg, #9c8cff 0%, #6e56ff 45%, #1ad5c8 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -631,10 +929,10 @@
     }
 }
 
-/* Icon tiles: service/industry (light gradient + brand hairline) and product (brand → violet + glow). */
+/* Icon tiles (public site only): cinematic indigo at 16% with an indigo-300 hairline at 40% (§4.5); product tile = brand → violet + glow. */
 @utility tile-v2 {
-    background-image: linear-gradient(135deg, #f0eeff, #e8fffc);
-    box-shadow: inset 0 0 0 1px rgb(90 61 245 / 0.12);
+    background-color: rgb(90 61 245 / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(156 140 255 / 0.4);
 }
 
 @utility tile-v2-product {
@@ -827,6 +1125,21 @@
     display: none;
 }
 
+/* Mobile: the launcher steps aside while the hero action row is on screen (cinematic.js sets inert + aria-hidden too). */
+[data-assistant-launcher] {
+    transition:
+        opacity 200ms ease-out,
+        translate 200ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+}
+
+[data-assistant-launcher][data-launcher-away] {
+    opacity: 0;
+    translate: 0 1rem;
+    pointer-events: none;
+}
+
 /* The launcher steps aside while the mobile navigation drawer is open. */
 body:has([data-nav-panel][data-enhanced]:not([hidden])) [data-assistant-launcher] {
     display: none;
@@ -837,84 +1150,673 @@ html:has([data-consent-banner]:not([hidden])) {
     scroll-padding-bottom: 14rem;
 }
 
+
+/* ==========================================================================
+ * Cinematic public theme (docs/DESIGN_CINEMATIC.md, docs/DESIGN_CINEMATIC_SCREENS.md). Everything below applies to the
+ * public website only: the public and error layouts mark <html data-theme="cinematic" class="dark"> and
+ * <body data-site>. Admin and portal keep their light/dark toggle and v1/v2 tokens.
+ * ========================================================================== */
+
 /*
- * v2 glass header (Figma Navbar state=top / state=scrolled). Without JavaScript the header always uses the glass
- * state so content never scrolls under a transparent bar; header-scroll.js marks it [data-scroll-enhanced] and
- * toggles .is-scrolled after 8px. Browsers without backdrop-filter get an opaque white bar instead.
+ * Dark semantic tokens. Unlayered so they beat the layered defaults, and repeated on nested `.dark` blocks so the admin
+ * dark palette never leaks into a public band. v2 colour tokens are remapped too, so inner pages that still use the
+ * v2 classes (bg-v2-canvas, text-v2-display, border-v2-hairline…) are readable on void until their cinematic pass.
+ */
+html[data-theme='cinematic'],
+[data-site],
+[data-site] .dark {
+    --cf-bg-canvas: #05060d;
+    --cf-bg-surface: #0e1124;
+    --cf-bg-surface-raised: #151936;
+    --cf-bg-subtle: #151936;
+    --cf-bg-muted: #1d2245;
+    --cf-bg-inverse: #f3f4fa;
+    --cf-bg-brand: #5a3df5;
+    --cf-bg-brand-hover: #6e56ff;
+    --cf-bg-brand-subtle: #1f1856;
+    --cf-bg-accent: #1ad5c8;
+    --cf-bg-accent-subtle: #0b3634;
+    --cf-bg-success-subtle: #0b3a26;
+    --cf-bg-warning-subtle: #3d2710;
+    --cf-bg-danger: #d92d20;
+    --cf-bg-danger-hover: #b42318;
+    --cf-bg-danger-subtle: #3f1714;
+    --cf-bg-info-subtle: #102a4c;
+    --cf-bg-disabled: #1d2245;
+
+    --cf-text-primary: #f3f4fa;
+    --cf-text-secondary: #a3a9c2;
+    --cf-text-tertiary: #8a90a8;
+    --cf-text-disabled: #5d6380;
+    --cf-text-inverse: #05060d;
+    --cf-text-on-brand: #ffffff;
+    --cf-text-brand: #9c8cff;
+    --cf-text-accent: #1ad5c8;
+    --cf-text-success: #6ce9a6;
+    --cf-text-warning: #fec84b;
+    --cf-text-danger: #fda29b;
+    --cf-text-info: #84caff;
+
+    --cf-border-default: rgb(255 255 255 / 0.1);
+    --cf-border-strong: rgb(255 255 255 / 0.24);
+    --cf-border-subtle: rgb(255 255 255 / 0.06);
+    --cf-border-brand: #9c8cff;
+    --cf-border-focus: #9c8cff;
+    --cf-border-danger: #fda29b;
+    --cf-border-success: #6ce9a6;
+    --cf-border-warning: #fec84b;
+    --cf-border-info: #84caff;
+
+    --cf-icon-primary: #c9cddd;
+    --cf-icon-secondary: #a3a9c2;
+    --cf-icon-brand: #9c8cff;
+    /* Check icons are teal on the cinematic site (§4.2 trust row, §4.5 product features). */
+    --cf-icon-success: #1ad5c8;
+
+    --color-v2-canvas: #05060d;
+    --color-v2-tint: #07091a;
+    --color-v2-night: #07091a;
+    --color-v2-glass: rgb(7 9 26 / 0.72);
+    --color-v2-hairline: rgb(255 255 255 / 0.08);
+    --color-v2-hairline-dark: rgb(255 255 255 / 0.1);
+    --color-v2-display: #f3f4fa;
+    --color-v2-muted: #a3a9c2;
+    --color-v2-grid: rgb(90 61 245 / 0.06);
+    --color-v2-gradient-end: #1ad5c8;
+
+    color-scheme: dark;
+}
+
+/* Type scale (§3.5). Arabic (Cairo) never gets negative tracking or uppercase. */
+@utility type-cinema {
+    font-size: clamp(3.5rem, 7.2vw, 6.5rem);
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: clamp(3rem, 5.85vw, 5.25rem);
+        line-height: 1.34;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-cine-display-m {
+    font-size: 3rem;
+    line-height: 3rem;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 2.5rem;
+        line-height: 3.75rem;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-cine-h2 {
+    font-size: 3.5rem;
+    line-height: 3.75rem;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 2.875rem;
+        line-height: 4.25rem;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-cine-h2-mobile {
+    font-size: 2.125rem;
+    line-height: 2.375rem;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 1.875rem;
+        line-height: 2.875rem;
+        letter-spacing: 0;
+    }
+}
+
+/* Inner page section titles (§3.5 h2 48/52 · mobile 32/36; AR 46/68 · 30/46). */
+@utility type-cine-h2-inner {
+    font-size: 3rem;
+    line-height: 3.25rem;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 2.5rem;
+        line-height: 3.75rem;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-cine-h2-inner-mobile {
+    font-size: 2rem;
+    line-height: 2.25rem;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 1.875rem;
+        line-height: 2.875rem;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-slate {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.16em;
+    font-weight: 600;
+    text-transform: uppercase;
+
+    @media (width >= 64rem) {
+        font-size: 0.75rem;
+        letter-spacing: 0.18em;
+    }
+
+    &:where([dir='rtl'] *) {
+        font-size: 0.8125rem;
+        line-height: 1.25rem;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+}
+
+@utility type-stat {
+    font-size: 2.75rem;
+    line-height: 3rem;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+
+    @media (width >= 64rem) {
+        font-size: 4.5rem;
+        line-height: 4.5rem;
+    }
+}
+
+@utility type-stat-label {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    text-transform: uppercase;
+
+    &:where([dir='rtl'] *) {
+        font-size: 1rem;
+        line-height: 1.5rem;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+}
+
+@utility type-card-title {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        line-height: 2.125rem;
+        letter-spacing: 0;
+    }
+}
+
+/* Display gradients (§3.2): the hero accent runs right → left in Arabic; stat numbers use the 2-stop light gradient. */
+@utility text-gradient-cine {
+    background-image: linear-gradient(90deg, #9c8cff 0%, #6e56ff 45%, #1ad5c8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    &:where([dir='rtl'] *) {
+        background-image: linear-gradient(270deg, #9c8cff 0%, #6e56ff 45%, #1ad5c8 100%);
+    }
+}
+
+@utility text-gradient-cine-light {
+    background-image: linear-gradient(90deg, #9c8cff 0%, #1ad5c8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Glass over imagery (§4.5): surface at 62% + 20px blur, hairline, inner top light. Solid surface fallback. */
+@utility glass-cine {
+    background-color: rgb(14 17 36 / 0.62);
+    border: 1px solid var(--color-cine-hairline);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        background-color: rgb(14 17 36 / 0.94);
+    }
+}
+
+/* Inner page h1 (§3.5 display-l 72/72, AR 60/88) and the project-detail case title (80/80). Desktop only (lg:). */
+@utility type-cine-display-l {
+    font-size: 4.5rem;
+    line-height: 4.5rem;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 3.75rem;
+        line-height: 5.5rem;
+        letter-spacing: 0;
+    }
+}
+
+@utility type-cine-display-case {
+    font-size: 5rem;
+    line-height: 5rem;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+
+    &:where([dir='rtl'] *) {
+        font-size: 3.75rem;
+        line-height: 5.5rem;
+        letter-spacing: 0;
+    }
+}
+
+/* Error code (§3.5 error-code 176/160, 112 on mobile) in the display gradient; Latin digits, never mirrored. */
+@utility type-error-code {
+    font-size: 7rem;
+    line-height: 6.5rem;
+    letter-spacing: -0.05em;
+    font-weight: 700;
+
+    @media (width >= 64rem) {
+        font-size: 11rem;
+        line-height: 10rem;
+    }
+}
+
+/* Scrims (§3.2, all void #05060D). "Start side" flips to the right in RTL. */
+@utility scrim-hero {
+    background-image:
+        linear-gradient(to bottom, rgb(5 6 13 / 0) 60%, rgb(5 6 13 / 0.85) 100%),
+        linear-gradient(to right, rgb(5 6 13 / 0.92) 0%, rgb(5 6 13 / 0.6) 40%, rgb(5 6 13 / 0) 70%);
+
+    &:where([dir='rtl'] *) {
+        background-image:
+            linear-gradient(to bottom, rgb(5 6 13 / 0) 60%, rgb(5 6 13 / 0.85) 100%),
+            linear-gradient(to left, rgb(5 6 13 / 0.92) 0%, rgb(5 6 13 / 0.6) 40%, rgb(5 6 13 / 0) 70%);
+    }
+}
+
+@utility scrim-hero-mobile {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.78) 0%, rgb(5 6 13 / 0.55) 36%, rgb(5 6 13 / 0.05) 50%, rgb(5 6 13 / 0.2) 66%, rgb(5 6 13 / 0.9) 80%, rgb(5 6 13 / 1) 100%);
+}
+
+@utility scrim-section {
+    background-image:
+        linear-gradient(to bottom, rgb(5 6 13 / 0.9) 0%, rgb(5 6 13 / 0) 18%, rgb(5 6 13 / 0.3) 50%, rgb(5 6 13 / 1) 100%),
+        linear-gradient(to right, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.78) 45%, rgb(5 6 13 / 0.25) 80%, rgb(5 6 13 / 0.2) 100%);
+
+    &:where([dir='rtl'] *) {
+        background-image:
+            linear-gradient(to bottom, rgb(5 6 13 / 0.9) 0%, rgb(5 6 13 / 0) 18%, rgb(5 6 13 / 0.3) 50%, rgb(5 6 13 / 1) 100%),
+            linear-gradient(to left, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.78) 45%, rgb(5 6 13 / 0.25) 80%, rgb(5 6 13 / 0.2) 100%);
+    }
+
+    @media (width < 64rem) {
+        /* Mobile (§3.2 --cine-scrim-section-mobile, strengthened: the measured lead over the offset still was < 4.5:1). */
+        background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.9) 0%, rgb(5 6 13 / 0.82) 30%, rgb(5 6 13 / 0.8) 60%, rgb(5 6 13 / 1) 100%);
+    }
+}
+
+/*
+ * Inner page hero (§3.2 --cine-scrim-page + --cine-scrim-page-bottom): start-side on desktop (mirrored in RTL);
+ * below lg the copy spans the width, so the scrim runs top-down and holds the lower half near-opaque.
+ */
+@utility scrim-page {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.8) 0%, rgb(5 6 13 / 0.84) 40%, rgb(5 6 13 / 0.9) 70%, rgb(5 6 13 / 0.97) 100%);
+
+    @media (width >= 64rem) {
+        background-image:
+            linear-gradient(to bottom, rgb(5 6 13 / 0) 55%, rgb(5 6 13 / 0.95) 100%),
+            linear-gradient(to right, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.8) 50%, rgb(5 6 13 / 0.2) 85%, rgb(5 6 13 / 0.1) 100%);
+
+        &:where([dir='rtl'] *) {
+            background-image:
+                linear-gradient(to bottom, rgb(5 6 13 / 0) 55%, rgb(5 6 13 / 0.95) 100%),
+                linear-gradient(to left, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.8) 50%, rgb(5 6 13 / 0.2) 85%, rgb(5 6 13 / 0.1) 100%);
+        }
+    }
+}
+
+/* Error pages (§3.2 --cine-scrim-error + bottom fade, scanlines §3.7); top-down below lg where the copy sits under the still. */
+@utility scrim-error {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.35) 0%, rgb(5 6 13 / 0.75) 45%, rgb(5 6 13 / 0.95) 75%, rgb(5 6 13 / 1) 100%);
+
+    @media (width >= 64rem) {
+        background-image:
+            repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px),
+            linear-gradient(to right, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.75) 45%, rgb(5 6 13 / 0.1) 80%, rgb(5 6 13 / 0.05) 100%);
+
+        &:where([dir='rtl'] *) {
+            background-image:
+                repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px),
+                linear-gradient(to left, rgb(5 6 13 / 0.94) 0%, rgb(5 6 13 / 0.75) 45%, rgb(5 6 13 / 0.1) 80%, rgb(5 6 13 / 0.05) 100%);
+        }
+    }
+}
+
+/* Seam fade (§3.2): void → transparent on the start edge of an offset still. */
+@utility seam-fade-cine {
+    background-image: linear-gradient(to right, #05060d, transparent);
+
+    &:where([dir='rtl'] *) {
+        background-image: linear-gradient(to left, #05060d, transparent);
+    }
+}
+
+@utility scrim-poster {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0) 20%, rgb(5 6 13 / 0.78) 55%, rgb(5 6 13 / 0.97) 100%);
+}
+
+@utility scrim-cta {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.88) 0%, rgb(5 6 13 / 0.75) 60%, rgb(5 6 13 / 0.45) 100%);
+
+    @media (width >= 64rem) {
+        background-image: linear-gradient(to right, rgb(5 6 13 / 0.92) 0%, rgb(5 6 13 / 0.72) 55%, rgb(5 6 13 / 0.2) 100%);
+
+        &:where([dir='rtl'] *) {
+            background-image: linear-gradient(to left, rgb(5 6 13 / 0.92) 0%, rgb(5 6 13 / 0.72) 55%, rgb(5 6 13 / 0.2) 100%);
+        }
+    }
+}
+
+@utility scrim-stats {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 0.85), rgb(5 6 13 / 0.72) 50%, rgb(5 6 13 / 0.85));
+}
+
+@utility scrim-footer {
+    background-image: linear-gradient(to bottom, rgb(5 6 13 / 1) 0%, rgb(5 6 13 / 0.78) 45%, rgb(5 6 13 / 0.45) 100%);
+}
+
+@utility vignette-cine {
+    background-image: radial-gradient(ellipse at center, transparent 55%, rgb(5 6 13 / 0.75) 100%);
+}
+
+/* Anamorphic flare (§3.2): a 1px teal line with a soft halo, drawn toward the copy. Sweeps once on load (motion-safe). */
+@utility flare-cine {
+    height: 1px;
+    background-image: linear-gradient(90deg, transparent, #1ad5c8);
+    background-size: 200% 100%;
+    background-position: 0 0;
+    box-shadow: 0 0 6px #1ad5c8;
+
+    &:where([dir='rtl'] *) {
+        background-image: linear-gradient(270deg, transparent, #1ad5c8);
+    }
+}
+
+/*
+ * One-shot light sweep (§3.2 --cine-sweep) on hover, for buttons and cards. A ::before band whose gradient position
+ * travels across the element (background-position, so the element never needs overflow: hidden and keyboard focus
+ * rings stay visible). Pointer devices only; none under reduced motion.
+ */
+@utility sweep {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: inherit;
+        pointer-events: none;
+        background-image: linear-gradient(120deg, transparent 38%, rgb(255 255 255 / 0.12) 50%, transparent 62%);
+        background-size: 300% 100%;
+        background-position: 100% 0;
+        background-repeat: no-repeat;
+        opacity: 0;
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        &:hover::before {
+            animation: cine-sweep var(--sweep-duration, 900ms) ease-out 1;
+        }
+    }
+}
+
+@keyframes cine-sweep {
+    0% {
+        opacity: 1;
+        background-position: 100% 0;
+    }
+
+    100% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+}
+
+/* Film grain (§3.7): one fixed overlay, a 6-frame jitter every 0.4s (transform only), static under reduced motion. */
+[data-site]::after {
+    content: '';
+    position: fixed;
+    inset: -4rem;
+    z-index: 45;
+    pointer-events: none;
+    background-image: url('/images/cinematic/grain-128.png');
+    background-image: image-set(url('/images/cinematic/grain-128.avif') type('image/avif'), url('/images/cinematic/grain-128.png') type('image/png'));
+    background-size: 128px 128px;
+    opacity: 0.12;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-site]::after {
+        animation: cine-grain 0.4s steps(6) infinite;
+    }
+}
+
+@keyframes cine-grain {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    20% {
+        transform: translate3d(-2rem, 1rem, 0);
+    }
+
+    40% {
+        transform: translate3d(1.5rem, -2rem, 0);
+    }
+
+    60% {
+        transform: translate3d(-1rem, 2.5rem, 0);
+    }
+
+    80% {
+        transform: translate3d(2.5rem, 1.5rem, 0);
+    }
+
+    100% {
+        transform: translate3d(-1.5rem, -1rem, 0);
+    }
+}
+
+/*
+ * Header (§4.1, States & Motion "01 — Header"). The header overlays the top of the page (negative bottom margin in the
+ * layout) so it can shrink 80 → 64 after 8px of scroll without moving content (no CLS). Without JavaScript it always
+ * shows the night-glass state; header-scroll.js marks it [data-scroll-enhanced] and toggles .is-scrolled.
  */
 [data-site-header] {
     transition:
-        background-color 200ms ease-out,
-        box-shadow 200ms ease-out,
-        backdrop-filter 200ms ease-out;
+        background-color 240ms ease-out,
+        box-shadow 240ms ease-out,
+        backdrop-filter 240ms ease-out;
+}
+
+[data-site-header] [data-header-bar] {
+    transition: height 240ms ease-out;
+}
+
+[data-site-header].is-scrolled [data-header-bar] {
+    height: 4rem;
 }
 
 [data-site-header]:not([data-scroll-enhanced]),
 [data-site-header].is-scrolled,
 [data-site-header]:has([data-nav-toggle][aria-expanded='true']) {
-    background-color: var(--color-v2-glass);
-    backdrop-filter: blur(16px) saturate(180%);
+    background-color: rgb(7 9 26 / 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
     box-shadow:
-        var(--shadow-v2-header),
-        inset 0 -1px 0 var(--color-v2-hairline);
+        inset 0 -1px 0 rgb(255 255 255 / 0.08),
+        0 24px 48px rgb(5 6 13 / 0.3);
+}
+
+[data-site-header]:has([data-nav-toggle][aria-expanded='true']) {
+    background-color: rgb(7 9 26 / 0.96);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     [data-site-header]:not([data-scroll-enhanced]),
-    [data-site-header].is-scrolled,
-    [data-site-header]:has([data-nav-toggle][aria-expanded='true']) {
-        background-color: #fff;
+    [data-site-header].is-scrolled {
+        background-color: rgb(7 9 26 / 0.96);
     }
 }
 
-[data-site-header]:has([data-nav-toggle][aria-expanded='true']) {
-    background-color: #fff;
+/* Wordmark on dark (§4.1): "code" #F3F4FA (text-fg), "fanz" indigo-300. */
+[data-site] [data-logo-accent] {
+    color: #9c8cff;
 }
 
 /*
- * v2 reveal on scroll (§6). reveal.js adds .reveal-ready to <html> only once it runs, so content is never hidden
- * without JavaScript; elements already in view are marked revealed before the class lands. Stagger comes from
- * --reveal-delay (60ms steps, max 6). Reduced motion: opacity only, 150ms, no translate.
+ * Home hero (§4.2). Letterbox bars open from 12vh to their end state (80/56px desktop, 64/24px mobile) by translating
+ * oversized bars, so nothing reflows; the copy rises 200ms later; the still runs one 20s Ken Burns drift toward the
+ * inline end. All CSS (no JavaScript needed); every effect is skipped under reduced motion.
+ */
+.cine-bar-top,
+.cine-bar-bottom {
+    --bar-extra: 6vh;
+}
+
+.cine-bar-top {
+    transform: translateY(calc(var(--bar-extra) * -1));
+}
+
+.cine-bar-bottom {
+    transform: translateY(var(--bar-extra));
+}
+
+.cine-kenburns {
+    --kb-shift: 1.5%;
+    transform-origin: center;
+}
+
+[dir='rtl'] .cine-kenburns {
+    --kb-shift: -1.5%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cine-bar-top {
+        animation: cine-bar-top 900ms var(--ease-cine-bars) both;
+    }
+
+    .cine-bar-bottom {
+        animation: cine-bar-bottom 900ms var(--ease-cine-bars) both;
+    }
+
+    .cine-rise {
+        animation: cine-rise 700ms var(--ease-cine) 200ms both;
+    }
+
+    .cine-kenburns {
+        animation: cine-kenburns 20s ease-out both;
+    }
+
+    .flare-cine {
+        animation: cine-flare 1.2s ease-out 300ms both;
+    }
+}
+
+@keyframes cine-bar-top {
+    from {
+        transform: translateY(0);
+    }
+}
+
+@keyframes cine-bar-bottom {
+    from {
+        transform: translateY(0);
+    }
+}
+
+@keyframes cine-rise {
+    from {
+        opacity: 0;
+        transform: translateY(1.5rem);
+    }
+}
+
+@keyframes cine-kenburns {
+    from {
+        transform: scale(1) translateX(0);
+    }
+
+    to {
+        transform: scale(1.08) translateX(var(--kb-shift));
+    }
+}
+
+@keyframes cine-flare {
+    from {
+        background-position: 100% 0;
+    }
+}
+
+/*
+ * Blur-fade reveal (§6). reveal.js adds .reveal-ready to <html> only once it runs, so content is never hidden without
+ * JavaScript; elements already in view are marked revealed before the class lands. Stagger comes from --reveal-delay
+ * (80ms steps, max 6). Reduced motion: opacity only, 150ms.
  */
 .reveal-ready [data-reveal]:not(.is-revealed) {
     opacity: 0;
-    transform: translateY(1rem);
+    transform: translateY(1.5rem);
+    filter: blur(8px);
 }
 
 .reveal-ready [data-reveal] {
-    /* Keeps the cards' own 200ms hover transitions (translate, shadow, border) alongside the reveal. */
+    /* Keeps the cards' own hover transitions (translate, shadow, border) alongside the reveal. */
     transition:
-        opacity 300ms var(--ease-v2) var(--reveal-delay, 0ms),
-        transform 300ms var(--ease-v2) var(--reveal-delay, 0ms),
-        translate 200ms ease-out,
-        box-shadow 200ms ease-out,
-        border-color 200ms ease-out,
-        background-color 200ms ease-out;
+        opacity 600ms var(--ease-cine) var(--reveal-delay, 0ms),
+        transform 600ms var(--ease-cine) var(--reveal-delay, 0ms),
+        filter 600ms var(--ease-cine) var(--reveal-delay, 0ms),
+        translate 240ms ease-out,
+        box-shadow 240ms ease-out,
+        border-color 240ms ease-out,
+        background-color 240ms ease-out;
+}
+
+.reveal-ready [data-reveal].is-revealed {
+    filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .reveal-ready [data-reveal]:not(.is-revealed) {
         transform: none;
+        filter: none;
     }
 
     .reveal-ready [data-reveal] {
         transition: opacity 150ms linear !important;
     }
 
-    [data-site-header] {
+    [data-site-header],
+    [data-site-header] [data-header-bar] {
         transition: none;
-    }
-}
-
-/* Hero image: slow ±6px float, motion-safe only. */
-@keyframes hero-float {
-    0%,
-    100% {
-        transform: translateY(-6px);
-    }
-
-    50% {
-        transform: translateY(6px);
     }
 }
 
@@ -922,5 +1824,261 @@ html:has([data-consent-banner]:not([hidden])) {
     .reveal-ready [data-reveal] {
         opacity: 1 !important;
         transform: none !important;
+        filter: none !important;
+    }
+
+    [data-site]::after {
+        display: none;
+    }
+}
+
+/*
+ * Forms on dark (§4.9, States & Motion "05 — Form fields on dark"). Public site only ([data-site]); admin and portal
+ * keep their fields. Unlayered, so these win over the shared x-ui field utilities without touching the components.
+ * Field: surface fill, 1px white/14 border, radius 12, #F3F4FA text, #8A90A8 placeholder (5.9:1). Hover border /24.
+ * Focus: indigo-300 border + the focus halo. Error ([aria-invalid=true]): #FDA29B border. Disabled: 40%.
+ * Opt out with [data-field-bare] (e.g. the assistant composer, which sits inside its own framed bar).
+ */
+[data-site] :where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'], [type='range'], [type='submit'], [type='button'], [type='reset'], [type='color']), select, textarea):not([data-field-bare]) {
+    background-color: #0e1124;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 12px;
+    color: #f3f4fa;
+    box-shadow: none;
+    transition:
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out;
+}
+
+[data-site] :where(input, textarea):not([data-field-bare])::placeholder {
+    color: #8a90a8;
+    opacity: 1;
+}
+
+[data-site] :where(input, select, textarea):not([data-field-bare]):hover:not(:disabled, :focus) {
+    border-color: rgb(255 255 255 / 0.24);
+}
+
+[data-site] :where(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea):not([data-field-bare]):focus {
+    border-color: #9c8cff;
+    outline: none;
+    box-shadow:
+        0 0 0 3px #05060d,
+        0 0 0 5px #9c8cff,
+        0 0 16px 5px rgb(90 61 245 / 0.45);
+}
+
+[data-site] :where(input, select, textarea)[aria-invalid='true']:not([data-field-bare]) {
+    border-color: #fda29b;
+}
+
+[data-site] :where(input, select, textarea)[aria-invalid='true']:not([data-field-bare]):focus {
+    box-shadow:
+        0 0 0 3px #05060d,
+        0 0 0 5px #fda29b;
+}
+
+[data-site] :where(input, select, textarea, button):disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+[data-site] select option {
+    background-color: #0e1124;
+    color: #f3f4fa;
+}
+
+/* Checkbox (20px, radius 6, checked indigo) and radio (round) drawn in CSS so they match on every browser. */
+[data-site] input:where([type='checkbox'], [type='radio']) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    border-radius: 6px;
+    background-color: #0e1124;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+}
+
+[data-site] input[type='radio'] {
+    border-radius: 9999px;
+}
+
+[data-site] input:where([type='checkbox'], [type='radio']):hover {
+    border-color: #9c8cff;
+}
+
+[data-site] input:where([type='checkbox'], [type='radio']):checked {
+    border-color: #5a3df5;
+    background-color: #5a3df5;
+}
+
+[data-site] input[type='checkbox']::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+    background-color: #fff;
+    clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 22%, 86% 8%, 40% 70%);
+    transform: scale(0);
+    transition: transform 120ms ease-out;
+}
+
+[data-site] input[type='radio']::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: #fff;
+    transform: scale(0);
+    transition: transform 120ms ease-out;
+}
+
+[data-site] input:where([type='checkbox'], [type='radio']):checked::before {
+    transform: scale(1);
+}
+
+[data-site] input:where([type='checkbox'], [type='radio'])[aria-invalid='true'] {
+    border-color: #fda29b;
+}
+
+@media (forced-colors: active) {
+    [data-site] input:where([type='checkbox'], [type='radio']) {
+        appearance: auto;
+    }
+}
+
+/* File drop zone ([data-dropzone]): dashed hairline on surface, indigo-300 on hover/drag, the focus halo on keyboard focus. */
+[data-site] [data-dropzone] {
+    border: 1px dashed rgb(255 255 255 / 0.2);
+    border-radius: 16px;
+    background-color: rgb(14 17 36 / 0.7);
+}
+
+[data-site] [data-dropzone]:hover,
+[data-site] [data-dropzone][data-dragging] {
+    border-color: #9c8cff;
+    background-color: rgb(90 61 245 / 0.1);
+}
+
+[data-site] [data-dropzone]:has(input:focus-visible) {
+    border-color: #9c8cff;
+    box-shadow:
+        0 0 0 3px #05060d,
+        0 0 0 5px #9c8cff;
+}
+
+/*
+ * Article body on dark (§4.5 / checklist 13): 18/31 body in text-soft, code blocks on void with a hairline (radius 16),
+ * callouts as tinted glass with an indigo-300 / teal / amber edge, hairline tables. Public site only: the admin editor
+ * (.cf-editor) keeps its own look.
+ */
+[data-site] .prose-article:not(.cf-editor) {
+    color: #c9cddd;
+}
+
+@media (width >= 64rem) {
+    [data-site] .prose-article:not(.cf-editor) {
+        font-size: 1.125rem;
+        line-height: 1.9375rem;
+    }
+
+    [dir='rtl'] [data-site] .prose-article:not(.cf-editor),
+    [data-site][dir='rtl'] .prose-article:not(.cf-editor),
+    [dir='rtl'][data-site] .prose-article:not(.cf-editor) {
+        line-height: 2rem;
+    }
+}
+
+[data-site] .prose-article h2 {
+    margin-top: 1.5rem;
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+    letter-spacing: -0.015em;
+}
+
+[data-site] .prose-article:where([dir='rtl'] *) h2 {
+    line-height: 2.75rem;
+    letter-spacing: 0;
+}
+
+[data-site] .prose-article a {
+    color: #9c8cff;
+}
+
+[data-site] .prose-article ul,
+[data-site] .prose-article ol {
+    --tw-marker: #1ad5c8;
+}
+
+[data-site] .prose-article li::marker {
+    color: #1ad5c8;
+}
+
+[data-site] .prose-article blockquote {
+    border-inline-start-color: #9c8cff;
+    color: #f3f4fa;
+}
+
+[data-site] .prose-article :not(pre) > code {
+    border: 1px solid rgb(255 255 255 / 0.08);
+    background-color: #151936;
+    color: #f3f4fa;
+}
+
+[data-site] .prose-article pre {
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 16px;
+    background-color: #05060d;
+    color: #c9cddd;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+[data-site] .prose-article aside[data-callout] {
+    border: 1px solid rgb(156 140 255 / 0.45);
+    border-radius: 16px;
+    background-color: rgb(90 61 245 / 0.1);
+    color: #f3f4fa;
+}
+
+[data-site] .prose-article aside[data-callout='tip'] {
+    border-color: rgb(26 213 200 / 0.45);
+    background-color: rgb(26 213 200 / 0.08);
+}
+
+[data-site] .prose-article aside[data-callout='warning'] {
+    border-color: rgb(255 180 92 / 0.5);
+    background-color: rgb(255 180 92 / 0.08);
+}
+
+[data-site] .prose-article img,
+[data-site] .prose-article iframe {
+    border-color: rgb(255 255 255 / 0.1);
+    border-radius: 16px;
+}
+
+[data-site] .prose-article th,
+[data-site] .prose-article td {
+    border-color: rgb(255 255 255 / 0.1);
+}
+
+[data-site] .prose-article th {
+    background-color: #151936;
+}
+
+[data-site] .prose-article hr {
+    border-color: rgb(255 255 255 / 0.08);
+}
+
+/* Phones: code wraps instead of scrolling sideways, so the block needs no keyboard-scrollable region (axe 4.1.2). */
+@media (width < 40rem) {
+    [data-site] .prose-article pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
     }
 }

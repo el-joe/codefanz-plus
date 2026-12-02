@@ -65,7 +65,8 @@ return [
         'integrations' => [
             'ga4_measurement_id' => ['type' => 'text', 'label' => 'GA4 measurement ID', 'rules' => ['nullable', 'string', 'regex:/^G-[A-Z0-9]{4,20}$/']],
             'ga4_api_secret' => ['type' => 'secret', 'label' => 'GA4 Measurement Protocol API secret', 'rules' => ['nullable', 'string', 'max:255']],
-            'ai_provider' => ['type' => 'select', 'label' => 'AI provider', 'options' => ['openai' => 'OpenAI', 'anthropic' => 'Anthropic'], 'rules' => ['nullable', 'string', 'in:openai,anthropic']],
+            'ai_provider' => ['type' => 'select', 'label' => 'AI provider', 'options' => ['freellmapi' => 'FreeLLMAPI', 'ollama' => 'Ollama', 'openai' => 'OpenAI', 'anthropic' => 'Anthropic'], 'rules' => ['nullable', 'string', 'in:freellmapi,ollama,openai,anthropic']],
+            'freellmapi_api_key' => ['type' => 'secret', 'label' => 'FreeLLMAPI API key', 'rules' => ['nullable', 'string', 'max:255']],
             'openai_api_key' => ['type' => 'secret', 'label' => 'OpenAI API key', 'rules' => ['nullable', 'string', 'max:255']],
             'openai_model' => ['type' => 'text', 'label' => 'OpenAI model', 'rules' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9._:-]+$/']],
             'anthropic_api_key' => ['type' => 'secret', 'label' => 'Anthropic API key', 'rules' => ['nullable', 'string', 'max:255']],
@@ -84,7 +85,7 @@ return [
             'seo_assistant_monthly_tokens' => ['type' => 'number', 'label' => 'AI SEO suggestions tokens per month', 'rules' => ['nullable', 'integer', 'min:0', 'max:1000000000']],
             'social_monthly_tokens' => ['type' => 'number', 'label' => 'AI social copy tokens per month', 'rules' => ['nullable', 'integer', 'min:0', 'max:1000000000']],
             'project_assistant_monthly_tokens' => ['type' => 'number', 'label' => 'AI Project Assistant tokens per month', 'rules' => ['nullable', 'integer', 'min:0', 'max:1000000000']],
-            'radar_monthly_tokens' => ['type' => 'number', 'label' => 'Freelance Radar tokens per month', 'rules' => ['nullable', 'integer', 'min:0', 'max:1000000000']],
+            'project_watch_monthly_tokens' => ['type' => 'number', 'label' => 'Mostaql watch tokens per month', 'rules' => ['nullable', 'integer', 'min:0', 'max:1000000000']],
         ],
         // Social apps (M8.2): the OAuth apps accounts connect through. Redirect URIs are listed on Social → Accounts.
         'social' => [
@@ -94,17 +95,6 @@ return [
             'meta_app_secret' => ['type' => 'secret', 'section' => 'meta', 'label' => 'Meta app secret', 'rules' => ['nullable', 'string', 'max:255']],
             'x_client_id' => ['type' => 'text', 'section' => 'x', 'label' => 'X OAuth 2.0 client ID', 'rules' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9_-]+$/']],
             'x_client_secret' => ['type' => 'secret', 'section' => 'x', 'label' => 'X OAuth 2.0 client secret', 'rules' => ['nullable', 'string', 'max:255']],
-        ],
-        // Freelance Radar (M10): platform API credentials and the Telegram bot. Scoring weights, thresholds and
-        // keywords are edited on Radar → Settings (radar.manage).
-        'radar' => [
-            'freelancer_api_token' => ['type' => 'secret', 'section' => 'freelancer', 'label' => 'Freelancer API OAuth token', 'rules' => ['nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9._\\-]+$/']],
-            'freelancer_query' => ['type' => 'text', 'section' => 'freelancer', 'label' => 'Freelancer search query (e.g. laravel flutter)', 'rules' => ['nullable', 'string', 'max:200']],
-            'upwork_client_id' => ['type' => 'text', 'section' => 'upwork', 'label' => 'Upwork API client ID (approved key)', 'rules' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9_\\-]+$/']],
-            'upwork_client_secret' => ['type' => 'secret', 'section' => 'upwork', 'label' => 'Upwork API client secret', 'rules' => ['nullable', 'string', 'max:255']],
-            'upwork_query' => ['type' => 'text', 'section' => 'upwork', 'label' => 'Upwork search query', 'rules' => ['nullable', 'string', 'max:200']],
-            'telegram_bot_token' => ['type' => 'secret', 'section' => 'telegram', 'label' => 'Telegram bot token (from @BotFather)', 'rules' => ['nullable', 'string', 'max:100', 'regex:/^\\d{5,15}:[A-Za-z0-9_\\-]{30,60}$/']],
-            'telegram_chat_id' => ['type' => 'text', 'section' => 'telegram', 'label' => 'Telegram chat ID (user, group or channel)', 'rules' => ['nullable', 'string', 'max:64', 'regex:/^(-?\\d{1,20}|@[A-Za-z0-9_]{5,32})$/']],
         ],
         // SEO (M7.2). Unset = block search engines everywhere except production.
         'seo' => [
@@ -141,6 +131,7 @@ return [
     'integrations' => [
         'google_analytics' => ['label' => 'Google Analytics 4', 'keys' => ['ga4_measurement_id', 'ga4_api_secret']],
         'google_apis' => ['label' => 'Google APIs (GA4 reports + Search Console)', 'keys' => ['google_service_account_json', 'ga4_property_id', 'gsc_site_url']],
+        'freellmapi' => ['label' => 'FreeLLMAPI (AI features)', 'keys' => ['freellmapi_api_key'], 'ai_provider' => 'freellmapi'],
         'openai' => ['label' => 'OpenAI (AI features)', 'keys' => ['openai_api_key'], 'ai_provider' => 'openai'],
         'anthropic' => ['label' => 'Anthropic (AI features)', 'keys' => ['anthropic_api_key'], 'ai_provider' => 'anthropic'],
     ],
@@ -159,23 +150,51 @@ return [
     */
 
     'ai' => [
-        'default_provider' => env('AI_PROVIDER', 'openai'),
+        // Used while the model list (Admin → AI providers & models) is empty; once it has rows, AiGateway fails over
+        // across them in priority order.
+        'default_provider' => env('AI_PROVIDER', 'freellmapi'),
         'default_models' => [
+            'freellmapi' => env('FREELLMAPI_MODEL', 'auto'),
+            'ollama' => env('OLLAMA_MODEL', 'glm-5.2:cloud'),
             'openai' => env('OPENAI_MODEL', 'gpt-4.1-mini'),
             'anthropic' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
         ],
         'default_monthly_budget_usd' => (float) env('AI_MONTHLY_BUDGET_USD', 50),
         'timeout_seconds' => (int) env('AI_TIMEOUT_SECONDS', 30),
         'connect_timeout_seconds' => 5,
-        // Retries only on HTTP 429 / 5xx and connection errors, with exponential backoff.
+        // Retries the same model only on HTTP 5xx and connection errors (not timeouts), with exponential backoff.
+        // A rate limit (429) is never retried on the same model: the gateway cools it down and fails over instead.
         'retries' => 2,
         'retry_base_ms' => 500,
+        // Most models one gateway call may try before giving up (failover chain length).
+        'max_attempts' => (int) env('AI_MAX_ATTEMPTS', 4),
+        // Smart-usage defaults (editable on Admin → AI providers & models). Cache minutes 0 = no response cache.
+        'cache_minutes' => 0,
+        'cache_max_temperature' => 0.3,
+        'json_repair' => true,
+        // Provider defaults; base URL, timeout, the enabled switch and keys are editable per provider.
+        // token_parameter: the output-limit field the API expects. free: usage is logged at zero cost.
+        'freellmapi' => [
+            'base_url' => env('FREELLMAPI_BASE_URL', 'http://127.0.0.1:3001/v1'),
+            'timeout_seconds' => (int) env('FREELLMAPI_TIMEOUT_SECONDS', 60),
+            'token_parameter' => 'max_tokens',
+            'free' => true,
+        ],
+        'ollama' => [
+            'base_url' => env('OLLAMA_BASE_URL', 'http://127.0.0.1:11434/v1'),
+            'timeout_seconds' => (int) env('OLLAMA_TIMEOUT_SECONDS', 120),
+            'token_parameter' => 'max_tokens',
+            'free' => true,
+        ],
         'openai' => [
             'base_url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
+            'token_parameter' => 'max_completion_tokens',
+            'free' => false,
         ],
         'anthropic' => [
             // Same convention as the official SDKs: the host without /v1.
             'base_url' => env('ANTHROPIC_BASE_URL', 'https://api.anthropic.com'),
+            'free' => false,
             'version' => '2023-06-01',
             // Sent as output_config.effort when set; leave null for models that do not support it.
             'effort' => env('ANTHROPIC_EFFORT', 'low'),
@@ -211,28 +230,34 @@ return [
     ],
 
     /*
-    | Freelance Radar (M10). Defaults for the scoring weights and alert
-    | thresholds (editable on Radar → Settings), approximate USD rates used
-    | only to compare budgets in different currencies, and API endpoints.
+    | Mostaql watch: new projects from mostaql.com are collected by the Python
+    | watcher in tools/mostaql-watcher (stdlib only) and POSTed, HMAC-signed,
+    | to /webhooks/mostaql/projects. Matching keywords, the AI threshold, the
+    | email recipients and the notification mode are edited on Admin → Mostaql
+    | watch → Settings; these are only the defaults and the scheduler fallback.
     */
 
-    'radar' => [
-        'weights' => ['skills' => 35, 'budget' => 20, 'client' => 15, 'freshness' => 10, 'competition' => 10, 'language' => 10],
-        'thresholds' => ['immediate' => 90, 'normal' => 75, 'digest' => 60],
-        'target_budget_usd' => 1000,
-        'target_hourly_usd' => 25,
-        'languages' => ['en', 'ar'],
-        'digest_size' => 10,
-        'digest_time' => env('RADAR_DIGEST_TIME', '08:00'),
-        'max_projects_per_fetch' => 50,
-        'usd_rates' => ['USD' => 1.0, 'EUR' => 1.08, 'GBP' => 1.27, 'SAR' => 0.27, 'AED' => 0.27, 'EGP' => 0.02, 'KWD' => 3.25, 'QAR' => 0.27, 'INR' => 0.012, 'AUD' => 0.66, 'CAD' => 0.73, 'NZD' => 0.6, 'SGD' => 0.74, 'HKD' => 0.13],
-        'timeout_seconds' => 15,
-        'freelancer' => ['base_url' => env('FREELANCER_API_URL', 'https://www.freelancer.com/api')],
-        'upwork' => [
-            'token_url' => env('UPWORK_TOKEN_URL', 'https://www.upwork.com/api/v3/oauth2/token'),
-            'graphql_url' => env('UPWORK_GRAPHQL_URL', 'https://api.upwork.com/graphql'),
+    'project_watch' => [
+        'source_url' => 'https://mostaql.com/projects?category=development&sort=latest',
+        'default_skills' => 'Laravel, PHP, Vue, Flutter, n8n automation, AI integrations',
+        // keyword => weight; the keyword score is the sum of matched weights, capped at 100.
+        'default_keywords' => [
+            'laravel' => 35, 'php' => 25, 'vue' => 25, 'vue.js' => 25, 'flutter' => 30, 'n8n' => 35,
+            'api' => 10, 'ai' => 15, 'chatgpt' => 20, 'openai' => 20, 'automation' => 20,
+            'لارافيل' => 35, 'فلاتر' => 30, 'ذكاء اصطناعي' => 20, 'أتمتة' => 20, 'متجر' => 10, 'لوحة تحكم' => 10,
         ],
-        'telegram' => ['base_url' => env('TELEGRAM_API_URL', 'https://api.telegram.org')],
+        'default_excludes' => ['wordpress', 'ووردبريس', 'unity'],
+        'max_projects_per_request' => 50,
+        'max_body_bytes' => 1048576,
+        // A heartbeat older than this shows the watcher as offline on the settings page.
+        'watcher_stale_minutes' => (int) env('MOSTAQL_WATCHER_STALE_MINUTES', 10),
+        'suggested_interval_seconds' => 60,
+        // Scheduler fallback: `mostaql:watch` runs the watcher once every five minutes. The watcher holds a file
+        // lock, so it simply exits while the systemd daemon is running.
+        'schedule' => (bool) env('MOSTAQL_WATCH_SCHEDULE', true),
+        'python' => env('MOSTAQL_WATCHER_PYTHON', base_path('tools/mostaql-watcher/.venv/bin/python')),
+        'script' => env('MOSTAQL_WATCHER_SCRIPT', base_path('tools/mostaql-watcher/mostaql_watcher.py')),
+        'timeout_seconds' => 240,
     ],
 
     /*
@@ -540,12 +565,26 @@ return [
         'queues' => ['default', 'media', 'social'],
     ],
 
-    // Local-only sign-in accounts for manual QA (Database\Seeders\LocalDevAccountsSeeder, refuses outside APP_ENV=local).
-    'local_dev_accounts' => [
-        'admin_password' => env('DEV_ADMIN_PASSWORD'),
-        'admin_two_factor_secret' => env('DEV_ADMIN_2FA_SECRET'),
-        'editor_password' => env('DEV_EDITOR_PASSWORD'),
-        'client_password' => env('DEV_CLIENT_PASSWORD'),
+    /*
+    |--------------------------------------------------------------------------
+    | Owner account (Database\Seeders\OwnerAccountSeeder)
+    |--------------------------------------------------------------------------
+    |
+    | The platform owner, created by DatabaseSeeder (every deploy) only when the
+    | account does not exist yet. Existing accounts are never overwritten, so a
+    | password, 2FA or recovery codes changed in the panel survive deploys.
+    | Credentials live in the server's .env only; blank SEED_OWNER_EMAIL skips.
+    |
+    */
+
+    'owner_account' => [
+        'name' => env('SEED_OWNER_NAME'),
+        'email' => env('SEED_OWNER_EMAIL'),
+        'password' => env('SEED_OWNER_PASSWORD'),
+        // Base32 TOTP secret (optional). When set, 2FA is confirmed on creation.
+        'two_factor_secret' => env('SEED_OWNER_2FA_SECRET'),
+        // Single-use recovery code (optional, only meaningful with a 2FA secret).
+        'recovery_code' => env('SEED_OWNER_RECOVERY_CODE'),
     ],
 
 ];

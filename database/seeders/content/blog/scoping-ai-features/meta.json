@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "ai",
+        "llm",
+        "project-management",
+        "checklist"
+    ],
+    "cover_alt": {
+        "en": "A glass prism on a dark slate table splitting a beam of indigo light into teal rays",
+        "ar": "منشور زجاجي على طاولة داكنة يحلّل شعاعًا من الضوء النيلي إلى أشعة فيروزية"
+    },
+    "en": {
+        "title": "How to Scope an AI Feature Before Writing Code",
+        "excerpt": "AI features that disappoint are often badly scoped rather than badly coded. Start from the task, check your data, pick a pattern, and define success before you build.",
+        "seo_title": "How to Scope an AI Feature Before You Build",
+        "seo_description": "A practical guide to scoping AI features: users, data readiness, interaction patterns, evaluation sets, budgets, fallbacks and a one-page brief.",
+        "focus_keyword": "scope an AI feature"
+    },
+    "ar": {
+        "title": "كيف تحدد نطاق ميزة الذكاء الاصطناعي قبل كتابة الكود",
+        "excerpt": "كثيرًا ما تخيّب ميزات الذكاء الاصطناعي الآمال بسبب نطاق غير واضح لا بسبب الكود. ابدأ من المهمة، وافحص بياناتك، واختر النمط، وعرّف النجاح قبل البناء.",
+        "seo_title": "تحديد نطاق ميزة الذكاء الاصطناعي قبل البرمجة",
+        "seo_description": "دليل عملي لتحديد نطاق ميزات الذكاء الاصطناعي: المستخدمون، وجاهزية البيانات، وأنماط التفاعل، ومجموعات التقييم، والبدائل، وموجز من صفحة واحدة.",
+        "focus_keyword": "نطاق ميزة الذكاء الاصطناعي"
+    }
+}

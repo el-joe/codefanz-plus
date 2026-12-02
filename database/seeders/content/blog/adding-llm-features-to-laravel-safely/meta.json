@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "laravel",
+        "llm",
+        "security",
+        "ai"
+    ],
+    "cover_alt": {
+        "en": "A glowing indigo core sealed inside a glass vault with a dark steel frame",
+        "ar": "نواة نيلية مضيئة محفوظة داخل خزنة زجاجية بإطار فولاذي داكن"
+    },
+    "en": {
+        "title": "Adding LLM Features to a Laravel App Safely",
+        "excerpt": "A provider-agnostic Laravel 13 setup for LLM features: a service class with timeouts and retries, queued jobs, drafts for approval, redaction, prompt-injection defences and cost tracking.",
+        "seo_title": "Adding LLM Features to Laravel Safely",
+        "seo_description": "How to add LLM features to Laravel safely: HTTP client wrapper, queued jobs, human approval, redacted logs, prompt injection, rate limits and costs.",
+        "focus_keyword": "LLM features"
+    },
+    "ar": {
+        "title": "إضافة ميزات النماذج اللغوية إلى تطبيق Laravel بأمان",
+        "excerpt": "إعداد عملي في Laravel 13 لا يرتبط بمزوّد معيّن: صنف خدمة بمهلة وإعادة محاولة، ومهام في الطوابير، ومسودات تنتظر الاعتماد، وإخفاء البيانات الشخصية، والتصدي لحقن التعليمات، وتتبع التكلفة.",
+        "seo_title": "إضافة ميزات النماذج اللغوية إلى Laravel بأمان",
+        "seo_description": "كيف تضيف ميزات النماذج اللغوية إلى Laravel بأمان: عميل HTTP، ومهام الطوابير، والاعتماد البشري، وإخفاء البيانات، وحقن التعليمات، والتكلفة.",
+        "focus_keyword": "ميزات النماذج اللغوية"
+    }
+}

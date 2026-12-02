@@ -1,6 +1,7 @@
 /**
- * v2 glass header: transparent at the top of the page, glass (white 72% + blur) once the page scrolls past 8px.
- * Without this module the header keeps the glass state (see app.css), so it only opts in to the transparent top.
+ * Cinematic header: transparent at the top of the page (inside the hero letterbox), night glass and 64px tall once the
+ * page scrolls past 8px. Without this module the header keeps the glass state (see app.css), so it only opts in to the
+ * transparent top. The header overlays the page, so the height change never moves content.
  */
 const THRESHOLD = 8;
 

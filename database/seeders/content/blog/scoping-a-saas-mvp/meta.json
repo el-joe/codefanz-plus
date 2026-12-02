@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "saas",
+        "project-management",
+        "architecture"
+    ],
+    "cover_alt": {
+        "en": "A small wooden boat model on a dark workbench under a single pool of indigo light",
+        "ar": "نموذج قارب خشبي صغير على طاولة عمل داكنة تحت بقعة ضوء نيلية واحدة"
+    },
+    "en": {
+        "title": "Scoping a SaaS MVP: What to Build First",
+        "excerpt": "How to cut a SaaS idea down to a first release: one job for one customer, your riskiest assumptions, what to build, buy or defer, and what you should never skip.",
+        "seo_title": "Scoping a SaaS MVP: What to Build First",
+        "seo_description": "A practical guide to scoping a SaaS MVP: define one job, test risky assumptions, decide what to build, buy or defer, and keep room to grow.",
+        "focus_keyword": "scoping a SaaS MVP"
+    },
+    "ar": {
+        "title": "تحديد نطاق النسخة الأولى من منتج SaaS",
+        "excerpt": "كيف تقلّص فكرة SaaS إلى إصدار أول: مهمة واحدة لنوع واحد من العملاء، وأخطر افتراضاتك، وما تبنيه أو تشتريه أو تؤجله، وما لا يجوز إهماله أبدًا.",
+        "seo_title": "تحديد نطاق النسخة الأولى من منتج SaaS",
+        "seo_description": "دليل عملي لتحديد نطاق النسخة الأولى من منتج SaaS: مهمة واحدة، واختبار الافتراضات، وقرارات البناء والشراء والتأجيل، وبنية جاهزة للنمو.",
+        "focus_keyword": "تحديد نطاق النسخة الأولى"
+    }
+}

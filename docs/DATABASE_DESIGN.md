@@ -141,16 +141,16 @@
 | `mcp_clients` | name, token_id (Sanctum), scopes, last_used_at, revoked_at |
 | `mcp_tool_calls` | client_id, tool, input (redacted) JSON, status, duration_ms, change_request_id |
 
-### 2.11 Freelance Radar
+### 2.11 Mostaql watch (replaced the Freelance Radar on 2026-12-02)
 | Table | Notes |
 |---|---|
-| `radar_platforms` | key UNIQUE, name, connector (`api`/`email`/`none`), status (`RadarPlatformStatus`: active, needs_credentials, unavailable, error; recomputed from saved credentials, enabled inbound email endpoints and the last run), status_note, is_enabled (per-platform kill switch), fetch_interval_minutes, rate_limit_per_hour, last_run_at, last_success_at, last_error, last_run_count. Seeded by `RadarPlatformSeeder` |
-| `radar_projects` | radar_platform_id, external_id, UNIQUE(radar_platform_id, external_id), url, title, description, budget_min/max_minor + currency, budget_type (fixed/hourly/unknown), skills JSON, client_country, client_rating, client_spent_minor, client_payment_verified, proposals_count, language (en/ar, detected), posted_at, collected_at, content_hash (re-score / re-alert only when it changes), source JSON, status (`RadarProjectStatus`: new, shortlisted, proposal_drafted, applied, won, lost, ignored), score (latest rule score), ai_score, lead_id, soft deletes. Indexes: (status, score), posted_at, created_at, FULLTEXT(title, description) |
-| `radar_evaluations` | radar_project_id, kind (`rules` / `ai`), score, breakdown JSON (rules: per factor score, weight, reason + params; ai: matching skills), explanation, model, content_hash, weights_hash (rules re-scored only when content or weights change), user_id. The AI score never replaces the rule score |
-| `radar_filters` | name, rules JSON (include/exclude keywords, skills, countries, platforms, languages, min_budget USD, min_score, budget_type), is_active (tab), alerts_enabled (Telegram gate), sort_order |
-| `radar_alerts` | radar_project_id, channel, level (immediate/normal/digest), content_hash, score, status (pending/sent/failed/skipped), error, sent_at; UNIQUE(radar_project_id, channel, content_hash) → no repeat alerts |
-| `radar_proposals` | radar_project_id, locale, body, guardrail_flags JSON, ai_generation_id — drafts only, never submitted anywhere |
-| (settings) | group `radar` (API credentials, Telegram bot token encrypted) and group `radar_scoring` (weights, thresholds, keywords, targets, languages, digest size, AI auto-score) |
+| `watched_projects` | source (`mostaql`), external_id (Mostaql project id), UNIQUE(source, external_id), url, title, brief, description, client_name, category, published_at, bids_count, budget_min/max (whole USD) + currency, duration, skills JSON, status (`WatchedProjectStatus`: new, seen, shortlisted, applied, ignored, won, lost), keyword_score + keyword_matches JSON (matched, excluded_by, below_budget, matches) + is_excluded, ai_score, ai_verdict (`AiVerdict`: apply/maybe/skip), ai_summary (Arabic), ai_reasons/ai_risks JSON, ai_suggested_bid, ai_estimated_days, ai_model, ai_error, ai_analyzed_at, proposal + proposal_locale + proposal_flags + proposal_updated_at (drafts only, never submitted), notified_at, lead_id, status_changed_by, raw JSON |
+| (settings) | group `project_watch`: recipients, email_locale, notify_mode, batch_emails, keywords (term ⇒ weight), excludes, min_budget, match_score, ai_enabled, ai_threshold, ai_instructions, ingest_secret (encrypted), watcher_health |
+
+The `radar_*` tables were dropped by `2026_12_02_161123_replace_freelance_radar_with_project_watch`, which also renamed
+the stored values `radar` → `project_watch` (lead source, AI usage feature, AI caps / routing settings),
+`radar.view|manage` → `project_watch.view|manage`, `ai_radar` → `ai_project_watch`, `radar_collection` →
+`project_watch_ingest`, the `radar_proposal` prompt purpose and the `radar.project_scored` n8n subscription.
 
 ### 2.12 Automation & notifications
 | Table | Notes |
@@ -180,6 +180,6 @@
 
 ## 5. Seeders (essential system data only)
 
-Languages (en, ar), currencies, roles & permissions, kill switches (off), default settings, radar platforms
+Languages (en, ar), currencies, roles & permissions, kill switches (off), default settings
 (with honest connector status), service/technology categories, notification defaults. Demo content lives in a
 separate `DemoContentSeeder` that is never run in production.

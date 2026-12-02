@@ -17,6 +17,7 @@ import { init as initToc } from './modules/toc';
 import { init as initCharCount } from './modules/char-count';
 import { init as initHeaderScroll } from './modules/header-scroll';
 import { init as initReveal } from './modules/reveal';
+import { init as initCinematic } from './modules/cinematic';
 
 applyStoredTheme();
 
@@ -40,4 +41,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initCharCount();
     initHeaderScroll();
     initReveal();
+    initCinematic();
 });

@@ -26,7 +26,7 @@ class SavePost
     ) {}
 
     /**
-     * @param  array{origin?: PostOrigin, post_category_id?: int|null, tag_ids?: list<int>|null, is_featured?: bool, is_single_language?: bool, cover_media_id?: int|null, lock_version?: int|null, translations: array<string, array<string, string|null>>, checklist?: array<string, bool>|null}  $data
+     * @param  array{origin?: PostOrigin, post_category_id?: int|null, tag_ids?: list<int>|null, is_featured?: bool, is_single_language?: bool, cover_media_id?: int|null, localized_cover_media_id?: array<string, int|null>, lock_version?: int|null, translations: array<string, array<string, string|null>>, checklist?: array<string, bool>|null}  $data
      * @return array{post: Post, approval_withdrawn: bool}
      */
     public function handle(?Post $post, array $data, User $editor, string $reason = 'saved', ?int $restoredFromId = null): array
@@ -66,6 +66,9 @@ class SavePost
             $post->syncTranslations($data['translations'], Post::TRANSLATED_FIELDS, 'title');
             $post->tags()->sync($data['tag_ids'] ?? []);
             $post->syncMediaCollection('cover', array_filter([(int) ($data['cover_media_id'] ?? 0)]));
+            if (array_key_exists('localized_cover_media_id', $data)) {
+                $post->syncLocaleMediaCollections('cover', (array) ($data['localized_cover_media_id'] ?? []));
+            }
 
             $revision = $this->revisions->record($post, $editor, $before === null ? 'created' : $reason, restoredFromId: $restoredFromId);
             $approvalWithdrawn = false;
@@ -102,6 +105,7 @@ class SavePost
             'post_category_id' => $post->post_category_id,
             'is_featured' => $post->is_featured,
             'translations' => $post->translationSnapshot(['title', 'slug', 'seo_title', 'seo_description', 'focus_keyword']),
+            'locale_media' => $post->localeMediaSnapshot(),
         ];
     }
 }

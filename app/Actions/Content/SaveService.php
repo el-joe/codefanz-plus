@@ -18,7 +18,7 @@ class SaveService
     public function __construct(private AuditLogger $audit) {}
 
     /**
-     * @param  array{tier: string, parent_id?: int|null, icon?: string|null, is_featured?: bool, sort_order: int, cover_media_id?: int|null, technology_ids?: list<int>|null, lock_version?: int|null, translations: array<string, array<string, string|null>>, features?: list<array{id?: int|null, translations?: array<string, array<string, string|null>>}>, faqs?: list<array{id?: int|null, translations?: array<string, array<string, string|null>>}>}  $data
+     * @param  array{tier: string, parent_id?: int|null, icon?: string|null, is_featured?: bool, sort_order: int, cover_media_id?: int|null, localized_cover_media_id?: array<string, int|null>, technology_ids?: list<int>|null, lock_version?: int|null, translations: array<string, array<string, string|null>>, features?: list<array{id?: int|null, translations?: array<string, array<string, string|null>>}>, faqs?: list<array{id?: int|null, translations?: array<string, array<string, string|null>>}>}  $data
      */
     public function handle(?Service $service, array $data, User $editor): Service
     {
@@ -55,6 +55,9 @@ class SaveService
             $this->syncChildRows($service->faqs(), $data['faqs'] ?? [], ['question', 'answer'], 'question');
             $service->technologies()->sync($data['technology_ids'] ?? []);
             $service->syncMediaCollection('cover', array_filter([(int) ($data['cover_media_id'] ?? 0)]));
+            if (array_key_exists('localized_cover_media_id', $data)) {
+                $service->syncLocaleMediaCollections('cover', (array) ($data['localized_cover_media_id'] ?? []));
+            }
 
             $this->audit->record(
                 operation: $before === null ? 'service.created' : 'service.updated',
@@ -119,6 +122,7 @@ class SaveService
             'faqs' => $service->faqs()->count(),
             'technology_ids' => $service->technologies()->pluck('technologies.id')->all(),
             'cover_media_id' => $service->cover()->value('media.id'),
+            'locale_media' => $service->localeMediaSnapshot(),
         ];
     }
 }

@@ -74,6 +74,7 @@
                         <x-ui.select name="acts_as_user_id" :label="__('Runs as')" :options="$staff->all()" :value="$workflow->acts_as_user_id" :placeholder="__('Choose a staff member')" :helper="__('The action is limited to this person\'s permissions.')" />
                     </div>
                     <p class="mt-4 text-xs text-fg-tertiary">{{ __('Send POST requests with a JSON body and the headers X-CodeFanz-Timestamp (Unix seconds), X-CodeFanz-Delivery (unique id per request) and X-CodeFanz-Signature: sha256=HMAC_SHA256(secret, timestamp + "." + body). Requests older than five minutes, with a bad signature or a reused delivery id are refused.') }}</p>
+                    <p class="mt-2 text-xs text-fg-tertiary">{{ __('With the action "Read reports", send signed GET requests (body empty, so sign timestamp + ".") to the endpoint URL followed by /reports/ and one of: :reports.', ['reports' => implode(', ', $reports)]) }}</p>
                 </x-ui.card>
             @endif
         </form>

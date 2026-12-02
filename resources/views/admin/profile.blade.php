@@ -40,11 +40,12 @@
                 <form method="POST" action="{{ route('admin.profile.author') }}" class="flex flex-col gap-4">
                     @csrf
                     @method('PUT')
-                    <p class="text-sm text-fg-secondary">{{ __('Shown under the blog articles you write. Leave empty to show only your name.') }}</p>
+                    <p class="text-sm text-fg-secondary">{{ __('Shown under the blog articles you write. Leave the byline name empty to show your account name.') }}</p>
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         @foreach (\App\Models\Language::active() as $code => $language)
                             <div class="flex flex-col gap-4" lang="{{ $code }}" dir="{{ $language['direction'] }}">
                                 <p class="text-sm font-semibold text-fg-tertiary">{{ $language['native_name'] }}</p>
+                                <x-ui.input :name="'author_name['.$code.']'" :id="'author-name-'.$code" :label="__('Byline name')" :value="($user->author_name ?? [])[$code] ?? null" maxlength="100" />
                                 <x-ui.input :name="'author_title['.$code.']'" :id="'author-title-'.$code" :label="__('Job title')" :value="($user->author_title ?? [])[$code] ?? null" maxlength="100" />
                                 @include('admin._textarea', ['name' => "author_bio[{$code}]", 'id' => "author-bio-{$code}", 'label' => __('Short bio'), 'value' => ($user->author_bio ?? [])[$code] ?? null, 'rows' => 3, 'max' => 600])
                             </div>

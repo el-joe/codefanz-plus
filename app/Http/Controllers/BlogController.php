@@ -125,13 +125,18 @@ class BlogController extends Controller
             default => Language::active()->keys()->mapWithKeys(fn (string $code): array => [$code => route('blog.index', ['locale' => $code])])->all(),
         };
 
+        $listingPage = $posts
+            ->when($featured, fn (Builder $query) => $query->whereKeyNot($featured->getKey()))
+            ->with(Post::cardRelations())
+            ->latestPublished()
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
+
+        // A page number past the last page is not a real listing page (404, never an empty indexable page).
+        abort_if($listingPage->currentPage() > max(1, $listingPage->lastPage()), 404);
+
         return view('blog.index', [
-            'posts' => $posts
-                ->when($featured, fn (Builder $query) => $query->whereKeyNot($featured->getKey()))
-                ->with(Post::cardRelations())
-                ->latestPublished()
-                ->paginate(self::PER_PAGE)
-                ->withQueryString(),
+            'posts' => $listingPage,
             'featured' => $featured,
             'categories' => PostCategory::query()
                 ->translatedIn($locale)

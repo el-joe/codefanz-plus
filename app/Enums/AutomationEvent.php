@@ -11,7 +11,7 @@ enum AutomationEvent: string
     case LeadStatusChanged = 'lead.status_changed';
     case PaymentSucceeded = 'payment.succeeded';
     case TicketOpened = 'ticket.opened';
-    case RadarProjectScored = 'radar.project_scored';
+    case ProjectWatchNewProject = 'project_watch.new_project';
     case Test = 'test.ping';
 
     public function label(): string
@@ -21,7 +21,7 @@ enum AutomationEvent: string
             self::LeadStatusChanged => __('Lead status changed'),
             self::PaymentSucceeded => __('Payment verified'),
             self::TicketOpened => __('Support ticket opened'),
-            self::RadarProjectScored => __('Radar project scored'),
+            self::ProjectWatchNewProject => __('New Mostaql project'),
             self::Test => __('Test event'),
         };
     }

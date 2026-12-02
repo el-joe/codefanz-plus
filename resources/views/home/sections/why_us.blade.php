@@ -7,9 +7,10 @@
         '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
     ];
 @endphp
-<x-site.section :tone="$tone" inner="grid gap-10 lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:items-start lg:gap-16" aria-labelledby="{{ $headingId }}" data-section="why_us">
+{{-- Cinematic "Why CodeFanz" (§4.4): the section-promise still behind the whole band (460px on mobile), points on the scrimmed start side, glass promise card. --}}
+<x-site.section :tone="$tone" backdrop="section-promise" backdrop-height="h-[28.75rem] lg:h-full" inner="grid gap-10 lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:items-start lg:gap-16" aria-labelledby="{{ $headingId }}" data-section="why_us">
     <div class="flex flex-col gap-8">
-        <x-site.section-heading :id="$headingId" align="start" :eyebrow="$copy['eyebrow']" :heading="$copy['heading']" :subheading="$copy['subheading']" />
+        <x-site.section-heading :id="$headingId" align="start" :number="$number" :eyebrow="$copy['eyebrow']" :heading="$copy['heading']" :subheading="$copy['subheading']" />
         @if ($copy['items'] !== [])
             <ul data-reveal-stagger class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 @foreach ($copy['items'] as $reason)
@@ -27,9 +28,8 @@
         @endif
     </div>
     @if ($copy['points'] !== [])
-        {{-- v2 delivery promise: night + glow texture (40% instead of 90% so the white list text keeps AA over the glow; mirrored in RTL), radius 28, dark hairline, lift shadow. --}}
-        <div data-reveal class="dark relative isolate flex flex-col gap-5 overflow-hidden rounded-[1.75rem] border border-v2-hairline-dark bg-v2-night px-6 py-8 text-fg shadow-v2-lift sm:px-8 sm:py-10">
-            <div class="absolute inset-0 -z-10" aria-hidden="true"><x-site.image name="cta-dark-glow" sizes="(min-width: 1024px) 440px, 100vw" class="size-full object-cover object-right opacity-40 rtl:-scale-x-100" /></div>
+        {{-- Delivery promise: glass over the still (24px blur), radius 24, hairline. --}}
+        <div data-reveal class="flex flex-col gap-5 rounded-cine-card glass-cine px-6 py-8 shadow-cine-card backdrop-blur-[24px] sm:px-8 sm:py-10">
             <h3 class="type-h4 text-fg">{{ __('Our delivery promise') }}</h3>
             <ul class="flex flex-col gap-5">
                 @foreach ($copy['points'] as $point)

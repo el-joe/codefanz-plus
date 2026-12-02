@@ -246,5 +246,16 @@ Blade components mirroring the Figma library live in `resources/views/components
 | `x-layouts.error` `image` | 404: lost-cube artwork (360 / 280) above a 72px gradient code |
 | `html.js` | Set by an inline (nonce) script in the public layout so the no-JS mobile menu is not painted before `nav.js` collapses it (prevents a 0.7 CLS on mobile) |
 
+### Admin dashboard v2 (Figma page "Admin — Dashboard v2", `172:21`)
+
+| Piece | Notes |
+|---|---|
+| Admin shell (`layouts/admin`) | Sidebar always in the dark token set (`.dark` on the `<aside>`): Overview + Approvals, then collapsible groups (Sales & CRM, Website, Content & media, Growth, AI & automation, System). Group headers are `<button aria-expanded aria-controls>`; the group holding the current page is expanded server-side, others remember their state in localStorage (`codefanz-admin-nav-groups`). Desktop collapses to a 76px icon rail (`codefanz-admin-sidebar`) where each group opens as a flyout on hover, focus or click; below `lg` the sidebar is an off-canvas drawer (slides from the inline start, Esc/backdrop close). Topbar: page title + crumb, language switch, theme icon toggle, notifications, account menu with avatar |
+| `admin/_nav-link` | One sidebar link with its icon; `aria-current="page"` on the active item |
+| `resources/js/modules/admin-shell.js` | Group disclosure, icon rail, flyouts and drawer (vanilla JS, storage wrapped in try/catch); an inline nonce script applies the stored state before paint |
+| `x-ui.icon` admin glyphs | Lucide-style 24px / 1.75 stroke icons appended to the UI icon map (layout-dashboard, handshake, target, life-buoy, inbox, radar, siren, …); directional ones mirror with `rtl:-scale-x-100` |
+| `x-ui.empty-state image="…"` | Optional decorative ComfyUI illustration (`public/images/admin/dashboard/empty-{approvals,activity,chart,inbox}`) |
+| Overview (`admin/dashboard`) | ComfyUI welcome banner (`welcome-banner[-rtl]-{960,1600}` AVIF + WebP, scrim for AA), permission-gated KPI cards (one aggregate query each), 14-day new-leads bar chart (LTR time axis + visually hidden table), quick actions, approval queue, recent activity, kill-switch alert |
+
 ## Next
 Milestone 4: corporate website (services, portfolio, technologies, contact/lead form).

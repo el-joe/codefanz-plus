@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "ecommerce",
+        "checklist",
+        "payments",
+        "rtl"
+    ],
+    "cover_alt": {
+        "en": "Neatly stacked parcels on warehouse shelves along an aisle lit in teal",
+        "ar": "طرود مرتبة على رفوف مستودع على جانبي ممر مضاء بالفيروزي"
+    },
+    "en": {
+        "title": "E-commerce Launch Checklist for Bilingual Stores",
+        "excerpt": "A practical pre-launch checklist for Arabic and English online stores: catalogue, RTL QA, payments and refunds, shipping and tax, legal pages, SEO, security, operations and launch day.",
+        "seo_title": "E-commerce Launch Checklist for Bilingual Stores",
+        "seo_description": "Everything to verify before launching a bilingual Arabic and English online store, from payments and RTL QA to backups, SEO and a rollback plan.",
+        "focus_keyword": "e-commerce launch checklist"
+    },
+    "ar": {
+        "title": "قائمة تحقق إطلاق المتجر الإلكتروني ثنائي اللغة",
+        "excerpt": "قائمة عملية لما قبل إطلاق المتاجر الإلكترونية بالعربية والإنجليزية: الكتالوج ومراجعة RTL والدفع والاسترجاع والشحن والضرائب والصفحات القانونية والسيو والأمان والتشغيل ويوم الإطلاق.",
+        "seo_title": "قائمة تحقق إطلاق المتجر الإلكتروني ثنائي اللغة",
+        "seo_description": "كل ما يجب التحقق منه قبل إطلاق متجر إلكتروني بالعربية والإنجليزية، من الدفع ومراجعة RTL إلى النسخ الاحتياطية والسيو وخطة التراجع.",
+        "focus_keyword": "قائمة تحقق إطلاق المتجر الإلكتروني"
+    }
+}

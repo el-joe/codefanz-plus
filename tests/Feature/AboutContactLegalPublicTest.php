@@ -42,7 +42,10 @@ test('the about page renders editable story, values and disciplines in english a
 
     $this->get('/en/about')
         ->assertSuccessful()
-        ->assertSeeInOrder(['We started small.', 'Projects delivered', 'Integrity', 'Honest estimates.', 'QA &amp; DevOps'], false)
+        ->assertSeeInOrder(['We started small.', 'Integrity', 'Honest estimates.', 'QA &amp; DevOps'], false)
+        // Cinematic About (Figma 115:18971): the story visual is the section-process still, without floating stat cards.
+        ->assertSee(asset('images/cinematic/section-process-640.avif'), false)
+        ->assertDontSee('Projects delivered')
         ->assertSee('hreflang="ar"', false);
 
     $this->get('/ar/about')

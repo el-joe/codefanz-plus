@@ -1,0 +1,154 @@
+[
+    {
+        "name": {
+            "en": "Working with us",
+            "ar": "العمل معنا"
+        },
+        "match": [],
+        "questions": [
+            {
+                "featured": true,
+                "en": {
+                    "question": "How does a project with CodeFanz start?",
+                    "answer": "Send us a short brief through the quote form, the contact page or the AI project assistant. We reply with questions, then a suggested approach and a preliminary estimate. Larger projects start with a short discovery phase that ends in a written scope."
+                },
+                "ar": {
+                    "question": "كيف يبدأ المشروع مع CodeFanz؟",
+                    "answer": "أرسل لنا موجزًا قصيرًا عبر نموذج طلب عرض السعر أو صفحة التواصل أو المساعد الذكي للمشاريع. نرد عليك بأسئلة، ثم بنهج مقترح وتقدير مبدئي. وتبدأ المشاريع الأكبر بمرحلة استكشاف قصيرة تنتهي بنطاق مكتوب."
+                }
+            },
+            {
+                "featured": false,
+                "en": {
+                    "question": "Do you work with clients in other countries?",
+                    "answer": "Yes. We work remotely, and our projects have served customers in Egypt, the Gulf and Jordan, among other markets."
+                },
+                "ar": {
+                    "question": "هل تعملون مع عملاء في دول أخرى؟",
+                    "answer": "نعم. نعمل عن بُعد، وخدمت مشاريعنا عملاء في مصر والخليج والأردن وأسواق أخرى."
+                }
+            },
+            {
+                "featured": false,
+                "en": {
+                    "question": "Which languages do you work in?",
+                    "answer": "Arabic and English, both in the products we build and in how we communicate with you."
+                },
+                "ar": {
+                    "question": "بأي لغات تعملون؟",
+                    "answer": "بالعربية والإنجليزية، في المنتجات التي نبنيها وفي تواصلنا معك."
+                }
+            },
+            {
+                "featured": true,
+                "en": {
+                    "question": "Will I see progress during the project?",
+                    "answer": "Yes. You get access to a staging site to try features as they are built, regular demos, and a client portal for milestones, documents and support tickets."
+                },
+                "ar": {
+                    "question": "هل سأتابع التقدم أثناء المشروع؟",
+                    "answer": "نعم. تحصل على بيئة تجريبية لتجربة الميزات أثناء بنائها، وعروض منتظمة، وبوابة للعميل لمتابعة المراحل والمستندات وتذاكر الدعم."
+                }
+            }
+        ]
+    },
+    {
+        "name": {
+            "en": "Projects & pricing",
+            "ar": "المشاريع والأسعار"
+        },
+        "match": [
+            "Projects & pricing"
+        ],
+        "questions": [
+            {
+                "featured": true,
+                "en": {
+                    "question": "How much does a project cost?",
+                    "answer": "It depends on scope: the number of user roles, screens, integrations, languages and platforms. We give a free preliminary estimate once we understand what you need, and a firm proposal after the scope is agreed."
+                },
+                "ar": {
+                    "question": "كم تكلفة المشروع؟",
+                    "answer": "يعتمد ذلك على النطاق: عدد أدوار المستخدمين والشاشات والتكاملات واللغات والمنصات. نقدّم تقديرًا مبدئيًا مجانيًا بعد أن نفهم احتياجك، وعرضًا نهائيًا بعد الاتفاق على النطاق."
+                }
+            },
+            {
+                "featured": false,
+                "en": {
+                    "question": "Fixed price or time and materials?",
+                    "answer": "Both. A fixed price suits a well-defined scope; time and materials suits products that will evolve as you learn. We recommend one in the proposal and explain why."
+                },
+                "ar": {
+                    "question": "سعر ثابت أم بالوقت والمواد؟",
+                    "answer": "كلاهما ممكن. السعر الثابت يناسب النطاق المحدد بوضوح، والوقت والمواد يناسبان المنتجات التي تتطور مع التعلّم. نوصي بأحدهما في العرض ونشرح السبب."
+                }
+            },
+            {
+                "featured": true,
+                "en": {
+                    "question": "How long does a project take?",
+                    "answer": "A focused website can take a few weeks; a custom platform or a mobile app usually takes a few months. Your proposal includes a timeline broken into milestones."
+                },
+                "ar": {
+                    "question": "كم يستغرق المشروع؟",
+                    "answer": "قد يستغرق موقع محدد النطاق بضعة أسابيع، بينما تستغرق المنصة المخصّصة أو تطبيق الجوال عادةً بضعة أشهر. ويتضمن عرضك جدولًا زمنيًا مقسّمًا إلى مراحل."
+                }
+            },
+            {
+                "featured": false,
+                "en": {
+                    "question": "How are payments structured?",
+                    "answer": "Usually in milestones tied to agreed deliverables, as set out in the proposal. Invoices and online payment links are available in the client portal."
+                },
+                "ar": {
+                    "question": "كيف تُقسَّم المدفوعات؟",
+                    "answer": "عادةً على مراحل مرتبطة بمخرجات متفق عليها كما يوضّح العرض. وتتوفر الفواتير وروابط الدفع الإلكتروني في بوابة العميل."
+                }
+            }
+        ]
+    },
+    {
+        "name": {
+            "en": "Ownership & support",
+            "ar": "الملكية والدعم"
+        },
+        "match": [
+            "Support"
+        ],
+        "questions": [
+            {
+                "featured": true,
+                "en": {
+                    "question": "Who owns the code?",
+                    "answer": "You do. Once the project is paid for, the source code, designs and documentation are yours, and they live in a repository you can access from the start."
+                },
+                "ar": {
+                    "question": "من يملك الكود؟",
+                    "answer": "أنت. بعد سداد قيمة المشروع يصبح الكود المصدري والتصاميم والتوثيق ملكك، وتكون في مستودع يمكنك الوصول إليه منذ البداية."
+                }
+            },
+            {
+                "featured": true,
+                "en": {
+                    "question": "What happens after launch?",
+                    "answer": "We hand over the code, documentation and access. If you want, we continue with maintenance and support: updates, fixes and small improvements agreed in advance."
+                },
+                "ar": {
+                    "question": "ماذا يحدث بعد الإطلاق؟",
+                    "answer": "نسلّمك الكود والتوثيق وصلاحيات الوصول. وإن رغبت نواصل معك بالصيانة والدعم: تحديثات وإصلاحات وتحسينات صغيرة متفق عليها مسبقًا."
+                }
+            },
+            {
+                "featured": false,
+                "en": {
+                    "question": "Can you take over an existing project?",
+                    "answer": "Often, yes. We start with a short review of the code and hosting, then tell you honestly what state it is in and what we suggest fixing first."
+                },
+                "ar": {
+                    "question": "هل يمكنكم استلام مشروع قائم؟",
+                    "answer": "غالبًا نعم. نبدأ بمراجعة قصيرة للكود والاستضافة، ثم نخبرك بصراحة عن حالته وما نقترح إصلاحه أولًا."
+                }
+            }
+        ]
+    }
+]

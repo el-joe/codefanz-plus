@@ -23,3 +23,26 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Static assets (deploy/production/nginx/codefanz-site.conf has the same policy for Nginx).
+# AVIF is served first on every page; older mime.types files do not know the extension.
+<IfModule mod_mime.c>
+    AddType image/avif .avif
+    AddType image/webp .webp
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Vite output is content-hashed and media variants live under a per-upload uuid that is never reused: cache for
+    # a year and never revalidate.
+    <If "%{REQUEST_URI} =~ m#^/(build/assets|storage/media)/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    # Site images (images/cinematic) have deterministic names that a rebuild can overwrite: 30 days, then revalidate
+    # by ETag. Give a changed still a new file name when it must reach returning visitors at once.
+    <ElseIf "%{REQUEST_URI} =~ m#^/images/#">
+        Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
+    </ElseIf>
+    <ElseIf "%{REQUEST_URI} =~ m#^/(favicon\.(ico|svg)|apple-touch-icon\.png)$#">
+        Header set Cache-Control "public, max-age=604800"
+    </ElseIf>
+</IfModule>

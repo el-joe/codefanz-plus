@@ -46,10 +46,12 @@ test('statistics come only from published admin figures', function () {
     Statistic::factory()->draft()->withTranslation('en', ['label' => 'Draft figure'])->create(['value' => 9]);
     Statistic::factory()->withTranslation('en', ['label' => 'Milestones on time', 'suffix' => '%'])->create(['value' => 98.5]);
 
+    // The number counts up client-side from its final value in the HTML (data-count-to); the suffix follows it.
     $this->get('/en')
-        ->assertSee('120+')
+        ->assertSeeText('120+')
         ->assertSee('Projects delivered')
-        ->assertSee('98.5%')
+        ->assertSeeText('98.5%')
+        ->assertSee('data-count-to="98.5" data-count-decimals="1">98.5</span>%', false)
         ->assertDontSee('Draft figure');
 });
 
@@ -65,7 +67,7 @@ test('custom copy and live data render in english and arabic', function () {
     Faq::factory()->withTranslation('en', ['question' => 'Do I own the code?'])->create();
 
     $this->get('/en')
-        ->assertSee('<html lang="en" dir="ltr">', false)
+        ->assertSee('<html lang="en" dir="ltr" class="dark" data-theme="cinematic">', false)
         ->assertSee('We build software that lasts')
         ->assertSee('Free estimate')
         ->assertSee('Discover')
@@ -74,7 +76,7 @@ test('custom copy and live data render in english and arabic', function () {
         ->assertSee('Do I own the code?');
 
     $this->get('/ar')
-        ->assertSee('<html lang="ar" dir="rtl">', false)
+        ->assertSee('<html lang="ar" dir="rtl" class="dark" data-theme="cinematic">', false)
         ->assertSee('نبني برمجيات تدوم')
         ->assertSee('عيادة مميزة')
         ->assertSee('شريك رائع.')
@@ -103,4 +105,29 @@ test('section limits cap the number of items', function () {
     preg_match('#data-section="services".*?</section>#s', $html, $match);
 
     expect(substr_count($match[0], route('services.index', ['locale' => 'en']).'/'))->toBe(2);
+});
+
+test('titled sections carry film-slate numbers in display order with latin digits kept ltr in arabic', function () {
+    Service::factory()->withTranslation('en')->withTranslation('ar')->create();
+    Statistic::factory()->withTranslation('en', ['label' => 'Projects delivered'])->withTranslation('ar', ['label' => 'مشاريع'])->create(['value' => 12]);
+    Faq::factory()->withTranslation('en')->withTranslation('ar')->create();
+
+    $english = $this->get('/en')->assertSuccessful();
+    $english->assertSeeInOrder(['data-section="services"', '<span dir="ltr">01</span> — ', 'data-section="statistics"', 'data-section="faq"', '<span dir="ltr">02</span> — '], false);
+    expect(substr_count($english->getContent(), '<span dir="ltr">0'))->toBe(2);
+
+    $this->get('/ar')->assertSuccessful()->assertSee('<span dir="ltr">01</span> — ', false);
+});
+
+test('the hero opens the page inside the letterbox and other first sections keep the header offset', function () {
+    $this->get('/en')->assertSuccessful()
+        ->assertSee('<main id="main" class="">', false)
+        ->assertSee('cine-bar-top', false)
+        ->assertSee('cine-kenburns', false);
+
+    Statistic::factory()->withTranslation('en', ['label' => 'Projects delivered'])->create(['value' => 12]);
+    sectionOf(PageSectionType::Statistics)->update(['sort_order' => 0]);
+    sectionOf(PageSectionType::Hero)->update(['sort_order' => 1]);
+
+    $this->get('/en')->assertSuccessful()->assertSee('<main id="main" class="pt-16 lg:pt-20">', false);
 });

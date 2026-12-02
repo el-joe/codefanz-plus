@@ -1,0 +1,274 @@
+{
+  "id": "cfzHealthMonit12",
+  "name": "12 - Watcher + platform health monitor",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8351a876-c113-5fe6-880f-9c6f5058dc90",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 12 · Watcher + platform health (every 10 min)\nSigned `GET platform-health` (91) and alerts on:\n- CodeFanz unreachable / any `/health` check failing (database, cache, queue, scheduler, disk)\n- Mostaql watcher heartbeat older than `HEALTH_WATCHER_STALE_MINUTES` (15), a watcher error in the last 15 min, ingest paused\n- **all AI models cooling down** in the Laravel failover chain\n- n8n deliveries failed in 24 h / backlog > 20\n\nFirst failure → alert, still failing → **hourly** reminder, fixed → recovery message (state per issue in static data).",
+        "height": 300,
+        "width": 680,
+        "color": 7
+      },
+      "id": "3acb262a-1437-5671-b5a0-3cdb2e15fcb9",
+      "name": "About 12",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/10 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "02962c8c-1cba-5989-a5ce-0a04932b202b",
+      "name": "Every 10 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { label: 'health', method: 'GET', report: 'platform-health' } }];\n"
+      },
+      "id": "16159eac-b5c6-5fca-8d6a-2475af478d1c",
+      "name": "Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cfzLaravelApiR91"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "5c913045-7f07-5d64-bacd-d383b1563a2f",
+      "name": "Get platform health (signed)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const SITE = String($env.CODEFANZ_SITE_URL || '').replace(/\\/+$/, '');\nconst num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });\nconst pct = (v) => (v === null || v === undefined) ? '—' : num(v) + '%';\nconst usd = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });\nconst clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst cairo = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '—';\nconst VERDICT_AR = { apply: 'يستحق التقدم', maybe: 'ربما', skip: 'غير مناسب', not_analyzed: 'بدون تحليل' };\nconst requireOk = (results) => {\n  const bad = results.filter((r) => !r.ok);\n  if (bad.length) throw new Error('CodeFanz API failed: ' + bad.map((r) => `${r.label} -> ${r.status} ${r.error}`).join('; '));\n};\n\n// Issues are tracked one by one in workflow static data (persisted for production/trigger runs only):\n// a new issue alerts at once, an ongoing one reminds every hour, a resolved one sends a recovery line.\nconst REMIND_MS = 60 * 60 * 1000;\nconst staleMin = Number($env.HEALTH_WATCHER_STALE_MINUTES || 15);\nconst r = $input.first().json || {};\nconst d = r.data || {};\nconst issues = {};\nif (!r.ok) {\n  issues.app_unreachable = { critical: true, text: `CodeFanz لا يستجيب لتقرير الصحة: ${r.status || 'no response'} ${clip(r.error || '', 200)}` };\n} else {\n  const checks = (d.app && d.app.checks) || {};\n  for (const [name, c] of Object.entries(checks)) {\n    if (c && c.ok === false) issues['app_' + name] = { critical: name === 'database', text: `فحص ${name} فشل: ${clip(JSON.stringify(c), 200)}` };\n  }\n  const w = d.watcher || {};\n  if (w.paused) issues.watcher_paused = { critical: false, text: 'استقبال مشاريع مستقل موقوف بمفتاح الطوارئ (project_watch_ingest).' };\n  else if (w.minutes_since_heartbeat === null || w.minutes_since_heartbeat === undefined) issues.watcher_stale = { critical: false, text: 'مراقب مستقل لم يرسل أي نبضة (heartbeat) حتى الآن.' };\n  else if (w.minutes_since_heartbeat > staleMin) issues.watcher_stale = { critical: false, text: `مراقب مستقل متوقف: آخر نبضة منذ ${w.minutes_since_heartbeat} دقيقة (${cairo(w.last_heartbeat_at)}).` };\n  if (w.last_error && w.last_error_at && Date.now() - new Date(w.last_error_at).getTime() < 15 * 60 * 1000) {\n    issues.watcher_error = { critical: false, text: `آخر خطأ للمراقب (${cairo(w.last_error_at)}): ${clip(w.last_error, 200)}` };\n  }\n  const ai = d.ai || {};\n  if (ai.all_cooling_down) issues.ai_cooling = { critical: false, text: `كل نماذج الذكاء الاصطناعي (${ai.models_enabled}) في فترة تهدئة حتى ${cairo(ai.next_available_at)}. آخر الأخطاء: ` + (ai.models || []).map((m) => `${m.provider}/${m.model}: ${clip(m.last_error || '', 80)}`).join(' | ') };\n  const a = d.automation || {};\n  if ((a.failed_deliveries_24h || 0) > 0) issues.deliveries_failed = { critical: false, text: `${a.failed_deliveries_24h} تسليمًا إلى n8n فشل نهائيًا خلال 24 ساعة (Admin → n8n integrations → run log).` };\n  if ((a.pending_deliveries || 0) > 20) issues.deliveries_backlog = { critical: false, text: `${a.pending_deliveries} تسليمًا معلقًا — هل يعمل queue:work؟` };\n}\nconst state = $getWorkflowStaticData('global');\nconst known = state.issues || {};\nconst now = Date.now();\nconst fresh = [], reminders = [], recovered = [];\nfor (const [k, i] of Object.entries(issues)) {\n  const prev = known[k];\n  if (!prev) { fresh.push(i.text); known[k] = { since: now, last_alert: now, checks: 1 }; }\n  else {\n    prev.checks = (prev.checks || 0) + 1;\n    if (now - prev.last_alert >= REMIND_MS) { reminders.push(`${i.text} (مستمر منذ ${cairo(new Date(prev.since).toISOString())})`); prev.last_alert = now; }\n  }\n}\nfor (const k of Object.keys(known)) {\n  if (!issues[k]) { recovered.push(`${k} — بعد ${Math.round((now - known[k].since) / 60000)} دقيقة`); delete known[k]; }\n}\nstate.issues = known;\nstate.checked_at = new Date(now).toISOString();\nconst notify = fresh.length + reminders.length + recovered.length > 0;\nconst critical = Object.values(issues).some((i) => i.critical);\nconst lines = [];\nif (fresh.length) lines.push('🔴 مشكلات جديدة:', ...fresh.map((t) => '- ' + t));\nif (reminders.length) lines.push(...(lines.length ? [''] : []), '⏰ تذكير (ما زالت قائمة):', ...reminders.map((t) => '- ' + t));\nif (recovered.length) lines.push(...(lines.length ? [''] : []), '✅ عادت للعمل:', ...recovered.map((t) => '- ' + t));\nconst level = fresh.length || reminders.length ? (critical ? 'error' : 'warning') : 'info';\nconst title = fresh.length || reminders.length ? `مراقبة CodeFanz: ${Object.keys(issues).length} مشكلة قائمة` : 'مراقبة CodeFanz: كل شيء عاد للعمل';\nreturn [{ json: { notify, healthy: Object.keys(issues).length === 0, issues: Object.keys(issues), title, text: lines.join('\\n'), level,\n  source: '12-health-monitor', link: SITE ? SITE + '/admin' : null,\n  snapshot: { app_ok: d.app ? d.app.ok : false, watcher: d.watcher || null, ai: d.ai ? { enabled: d.ai.models_enabled, available: d.ai.models_available } : null, automation: d.automation || null } } }];\n"
+      },
+      "id": "2ccc4b5c-5ede-56bd-adb6-af9034630faf",
+      "name": "Evaluate issues",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c674d815-e614-5e63-8843-f6b082cd3892",
+              "leftValue": "={{ $json.notify }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c6d3b7cb-174a-5831-8462-eb8500a9b33a",
+      "name": "Alert, reminder or recovery?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cfzNotifyOwner90"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "f1ce1604-5e71-5639-868e-af200a5f7031",
+      "name": "Notify owner",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "af2afdbd-1cf4-5215-af2b-4584bdfb3527",
+      "name": "Nothing new",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Every 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request": {
+      "main": [
+        [
+          {
+            "node": "Get platform health (signed)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get platform health (signed)": {
+      "main": [
+        [
+          {
+            "node": "Evaluate issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate issues": {
+      "main": [
+        [
+          {
+            "node": "Alert, reminder or recovery?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert, reminder or recovery?": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nothing new",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "cfzErrorHandle00"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "versionId": "7259e041-ed05-5062-9b01-2bdb13348550"
+}

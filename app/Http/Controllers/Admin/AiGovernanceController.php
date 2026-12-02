@@ -15,7 +15,7 @@ use Illuminate\View\View;
 
 /**
  * AI governance (automation.manage): one place to see and pause every AI feature (assistant, content studio, SEO
- * suggestions, social copy, radar) and MCP writes, with this month's usage against each cap. Toggles reuse the
+ * suggestions, social copy, Mostaql watch) and MCP writes, with this month's usage against each cap. Toggles reuse the
  * audited emergency-control endpoint.
  */
 class AiGovernanceController extends Controller

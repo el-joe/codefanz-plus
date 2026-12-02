@@ -134,11 +134,11 @@ test('anthropic is selected from settings and receives a messages api request', 
     expect(AiUsageLog::sole()->estimated_cost_minor)->toBe(0.04);
 });
 
-test('rate limits and server errors are retried with backoff', function () {
+test('server errors are retried with backoff on the same model', function () {
     configureAi();
     Http::fake(['api.openai.com/*' => Http::sequence()
-        ->push(['error' => ['message' => 'slow down']], 429)
         ->push(['error' => ['message' => 'oops']], 503)
+        ->push(['error' => ['message' => 'oops']], 502)
         ->push(openAiReply('{"reply":"Third time"}'))]);
 
     $response = app(AiGateway::class)->complete(AiFeature::ProjectAssistant, sampleRequest());
@@ -147,6 +147,19 @@ test('rate limits and server errors are retried with backoff', function () {
     Http::assertSentCount(3);
     Sleep::assertSleptTimes(2);
     expect(AiUsageLog::sole()->status)->toBe(AiUsageStatus::Succeeded);
+});
+
+test('a rate limit is not retried on the same model: the gateway fails over instead', function () {
+    configureAi();
+    Http::fake(['api.openai.com/*' => Http::response(['error' => ['message' => 'slow down', 'type' => 'rate_limit_error']], 429)]);
+
+    expect(fn () => app(AiGateway::class)->complete(AiFeature::ProjectAssistant, sampleRequest()))
+        ->toThrow(fn (AiUnavailable $exception) => expect($exception->reason)->toBe(AiUnavailableReason::Failed)
+            ->and($exception->getPrevious()->isRateLimit())->toBeTrue());
+
+    Http::assertSentCount(1);
+    Sleep::assertNeverSlept();
+    expect(AiUsageLog::sole()->error)->toBe('HTTP 429 (rate_limit_error)');
 });
 
 test('client errors are not retried and are logged as failures without the request body', function () {

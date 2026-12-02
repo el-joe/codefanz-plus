@@ -4,13 +4,16 @@ use App\Enums\Role;
 use App\Models\MenuItem;
 use App\Models\User;
 
-test('the public site is always light while the admin can opt into the dark theme', function () {
+test('the public site is always the dark cinematic theme while the admin keeps its own theme toggle', function () {
     $public = $this->get('/en/about')->assertSuccessful();
-    $public->assertSee('<html lang="en" dir="ltr">', false)
+    $public->assertSee('<html lang="en" dir="ltr" class="dark" data-theme="cinematic">', false)
+        ->assertSee('data-site', false)
         ->assertDontSee('codefanz-themeable', false)
         ->assertDontSee("localStorage.getItem('codefanz-theme')", false);
 
-    $this->get('/en/this-page-does-not-exist')->assertNotFound()->assertDontSee('codefanz-theme', false);
+    $this->get('/en/this-page-does-not-exist')->assertNotFound()
+        ->assertSee('class="dark" data-theme="cinematic"', false)
+        ->assertDontSee('codefanz-theme', false);
 
     $admin = User::factory()->role(Role::Administrator)->withConfirmedTwoFactor()->create();
 
@@ -18,6 +21,7 @@ test('the public site is always light while the admin can opt into the dark them
         ->assertSuccessful()
         ->assertSee('<meta name="codefanz-themeable" content="1">', false)
         ->assertSee("localStorage.getItem('codefanz-theme') === 'dark'", false)
+        ->assertDontSee('data-theme="cinematic"', false)
         ->assertDontSee('prefers-color-scheme', false);
 });
 

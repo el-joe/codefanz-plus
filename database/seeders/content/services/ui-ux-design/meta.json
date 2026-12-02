@@ -1,0 +1,110 @@
+{
+    "ar_slug": "تصميم-واجهات-وتجربة-المستخدم",
+    "tier": "specialist",
+    "icon": "palette",
+    "featured": false,
+    "technologies": [
+        "tailwindcss",
+        "javascript"
+    ],
+    "cover_alt": {
+        "en": "Glass discs, a glass pyramid and a brass compass on a dark table.",
+        "ar": "أقراص زجاجية وهرم زجاجي وفرجار نحاسي على طاولة داكنة."
+    },
+    "en": {
+        "title": "UI/UX & Bilingual Design",
+        "summary": "Interface and experience design for web and mobile products, with Arabic and English designed together: right-to-left layouts, Arabic typography and accessible forms.",
+        "seo_title": "UI/UX design for Arabic and English products | CodeFanz",
+        "seo_description": "Web and mobile interfaces designed in Arabic and English together: user flows, right-to-left layouts, Arabic typography, accessibility and design systems."
+    },
+    "ar": {
+        "title": "تصميم الواجهات وتجربة المستخدم",
+        "summary": "تصميم واجهات وتجربة استخدام لمنتجات الويب والجوال، مع تصميم العربية والإنجليزية معًا: تخطيط من اليمين لليسار وخطوط عربية ونماذج إدخال سهلة الوصول.",
+        "seo_title": "تصميم واجهات وتجربة المستخدم بالعربية والإنجليزية | CodeFanz",
+        "seo_description": "تصمّم CodeFanz واجهات الويب والجوال بالعربية والإنجليزية معًا: مسارات المستخدم والتخطيط من اليمين لليسار والخطوط العربية وسهولة الوصول وأنظمة التصميم."
+    },
+    "deliverables": [
+        {
+            "en": {
+                "title": "User flows",
+                "description": "The key journeys mapped and agreed before visual design."
+            },
+            "ar": {
+                "title": "مسارات المستخدم",
+                "description": "الرحلات الأساسية مرسومة ومتفق عليها قبل التصميم البصري."
+            }
+        },
+        {
+            "en": {
+                "title": "Screen designs in both languages",
+                "description": "Desktop and mobile, English and Arabic side by side."
+            },
+            "ar": {
+                "title": "تصاميم الشاشات باللغتين",
+                "description": "للحاسوب والجوال، بالإنجليزية والعربية جنبًا إلى جنب."
+            }
+        },
+        {
+            "en": {
+                "title": "Clickable prototype",
+                "description": "Test the flows before anything is built."
+            },
+            "ar": {
+                "title": "نموذج أولي تفاعلي",
+                "description": "اختبر المسارات قبل بناء أي شيء."
+            }
+        },
+        {
+            "en": {
+                "title": "Design system",
+                "description": "Components, colours, type and spacing tokens."
+            },
+            "ar": {
+                "title": "نظام تصميم",
+                "description": "مكوّنات وألوان وخطوط ومتغيرات للمسافات."
+            }
+        },
+        {
+            "en": {
+                "title": "Accessibility review",
+                "description": "Contrast, focus, labels and form errors in both languages."
+            },
+            "ar": {
+                "title": "مراجعة سهولة الوصول",
+                "description": "التباين والتركيز والتسميات وأخطاء النماذج باللغتين."
+            }
+        }
+    ],
+    "faqs": [
+        {
+            "en": {
+                "question": "Do you only design products you also build?",
+                "answer": "Most of our design work is part of a build, but we can design a product your own team will develop and hand over a complete design system."
+            },
+            "ar": {
+                "question": "هل تصمّمون فقط المنتجات التي تطوّرونها؟",
+                "answer": "معظم أعمال التصميم لدينا جزء من مشروع تطوير، لكن يمكننا تصميم منتج يطوّره فريقك وتسليم نظام تصميم كامل."
+            }
+        },
+        {
+            "en": {
+                "question": "Which Arabic fonts do you recommend?",
+                "answer": "It depends on the brand and the screen sizes. We test candidates with real Arabic content, numbers and mixed English terms before choosing."
+            },
+            "ar": {
+                "question": "ما الخطوط العربية التي تنصحون بها؟",
+                "answer": "يعتمد ذلك على الهوية وأحجام الشاشات. نختبر الخيارات بمحتوى عربي حقيقي وأرقام ومصطلحات إنجليزية مختلطة قبل الاختيار."
+            }
+        },
+        {
+            "en": {
+                "question": "Can you fix the Arabic version of an existing product?",
+                "answer": "Yes. We audit the right-to-left experience, list the issues by impact and fix them in design and code."
+            },
+            "ar": {
+                "question": "هل يمكنكم إصلاح النسخة العربية من منتج قائم؟",
+                "answer": "نعم. نراجع تجربة الاتجاه من اليمين لليسار، ونرتّب المشكلات حسب أثرها، ونصلحها في التصميم والكود."
+            }
+        }
+    ]
+}

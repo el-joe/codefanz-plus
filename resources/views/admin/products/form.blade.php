@@ -74,6 +74,17 @@
                 'selected' => $selectedScreenshots,
             ])
 
+            @foreach (\App\Models\Language::alternates() as $code => $language)
+                @include('admin.portfolio._media-list', [
+                    'name' => 'localized_screenshot_media_ids['.$code.']',
+                    'errorKey' => 'localized_screenshot_media_ids.'.$code,
+                    'title' => __('Screenshots — :language version', ['language' => $language['native_name']]),
+                    'description' => __('Optional. When set, the :language site shows these images instead of the default screenshots.', ['language' => $language['native_name']]),
+                    'label' => __('Screenshot'),
+                    'selected' => array_values(array_filter((array) old('localized_screenshot_media_ids.'.$code, $product->exists ? ($product->localeMediaIds('screenshots')[$code] ?? []) : []))),
+                ])
+            @endforeach
+
             @include('admin.portfolio._technologies', [
                 'selected' => $selectedTechnologies,
                 'legend' => __('Technologies the product is built with.'),
@@ -124,9 +135,12 @@
             </x-ui.card>
 
             <x-ui.card :title="__('Cover image')">
+                <div class="flex flex-col gap-4">
                 <x-ui.select name="cover_media_id" form="product-form" :label="__('Image from the media library')" :value="$coverId" :placeholder="__('No cover image')"
                              :options="$images->mapWithKeys(fn ($image) => [$image->id => $image->original_name])->all()"
                              :helper="__('Only optimized images are listed. Upload new images in the media library.')" />
+                @include('admin.media._locale-cover', ['name' => 'localized_cover_media_id', 'form' => 'product-form', 'selected' => $product->exists ? array_map(fn (array $ids): ?int => $ids[0] ?? null, $product->localeMediaIds('cover')) : []])
+                </div>
             </x-ui.card>
 
             @if ($product->exists)

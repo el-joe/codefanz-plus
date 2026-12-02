@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "rtl",
+        "arabic",
+        "ux",
+        "checklist"
+    ],
+    "cover_alt": {
+        "en": "A stone arch in a still lake whose reflection completes a glowing ring of teal and indigo light",
+        "ar": "قوس حجري في بحيرة ساكنة يكتمل انعكاسه حلقةً مضيئة بالفيروزي والنيلي"
+    },
+    "en": {
+        "title": "RTL Design Checklist: Mirroring Interfaces for Arabic",
+        "excerpt": "What should mirror in an Arabic interface, what must never flip, and how to handle numerals, mixed-direction text and LTR form fields. A practical checklist for web and mobile teams.",
+        "seo_title": "RTL Design Checklist for Arabic Interfaces",
+        "seo_description": "A practical RTL design checklist: what to mirror, what not to flip, numerals, bidi text, LTR form fields and testing with real Arabic content.",
+        "focus_keyword": "RTL design checklist"
+    },
+    "ar": {
+        "title": "قائمة تحقق لتصميم الواجهات العربية من اليمين لليسار",
+        "excerpt": "ما الذي يجب أن ينعكس في الواجهة العربية، وما الذي لا يُقلب أبدًا، وكيف تتعامل مع الأرقام والنصوص مختلطة الاتجاه والحقول التي تبقى من اليسار لليمين. قائمة عملية لفرق الويب والجوال.",
+        "seo_title": "قائمة تحقق تصميم الواجهات العربية RTL",
+        "seo_description": "قائمة عملية لتصميم الواجهات العربية: ما الذي ينعكس وما الذي لا ينعكس، والأرقام، والنص المختلط، وحقول LTR، والاختبار بمحتوى عربي حقيقي.",
+        "focus_keyword": "تصميم الواجهات العربية"
+    }
+}

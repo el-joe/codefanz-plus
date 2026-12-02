@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "rtl",
+        "arabic",
+        "ux"
+    ],
+    "cover_alt": {
+        "en": "A long concrete colonnade lit evenly from both sides in indigo and teal",
+        "ar": "رواق خرساني طويل تضيئه أعمدته من الجانبين بالنيلي والفيروزي"
+    },
+    "en": {
+        "title": "CSS Logical Properties: One Stylesheet for LTR and RTL",
+        "excerpt": "Replace left and right with start and end, drop your rtl.css overrides, and handle the few things that do not flip on their own, in plain CSS and with Tailwind CSS v4 utilities.",
+        "seo_title": "CSS Logical Properties for RTL and LTR Layouts",
+        "seo_description": "Use CSS logical properties and Tailwind v4 utilities to support Arabic RTL and English LTR from one stylesheet, plus a practical migration plan.",
+        "focus_keyword": "CSS logical properties"
+    },
+    "ar": {
+        "title": "خصائص CSS المنطقية: ملف تنسيق واحد للاتجاهين",
+        "excerpt": "استبدل اليمين واليسار بالبداية والنهاية، وتخلّص من ملف rtl.css، وتعامل مع العناصر القليلة التي لا تنعكس وحدها، في CSS العادي ومع أدوات Tailwind CSS v4.",
+        "seo_title": "خصائص CSS المنطقية لدعم RTL وLTR",
+        "seo_description": "كيف تستخدم خصائص CSS المنطقية وأدوات Tailwind v4 لدعم العربية والإنجليزية من ملف تنسيق واحد، مع خطة عملية لترحيل ملفاتك القائمة.",
+        "focus_keyword": "خصائص CSS المنطقية"
+    }
+}

@@ -16,7 +16,7 @@ MCP server + API, Freelance Radar, n8n integration, security review, accessibili
 and production preparation (`deploy/production/`, DEPLOYMENT_GUIDE). Full Pest suite green on MySQL 8.
 
 **Needs the owner before go-live (QA_CHECKLIST §5):** production server, DNS and TLS; `.env` values (SMTP, DB
-passwords, `HEALTH_TOKEN`) and the backup key; first Super Admin (`php artisan app:create-super-admin`) with 2FA; legal
+passwords, `HEALTH_TOKEN`) and the backup key; owner account from `SEED_OWNER_*` (created by the deploy's `db:seed`, or `php artisan app:create-super-admin`) with 2FA; legal
 pages and real content approved in both languages; 🔑 payment gateway accounts (sandbox → live) and webhook
 registration; 🔑 social app approvals (LinkedIn, Meta, X); 🔑 OpenAI/Anthropic key and budget; 🔑 Google (GA4,
 service account, Search Console); 🔑 Telegram bot, Freelancer token, Upwork API key; 🔑 n8n workflows; uptime

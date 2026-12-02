@@ -3,9 +3,15 @@
 @php
     $locale = app()->getLocale();
     $direction = \App\Models\Language::active()[$locale]['direction'] ?? 'ltr';
+    // The " · CodeFanz" suffix is added only when the title does not name the brand already and stays within the
+    // ~60 characters search results show.
+    $documentTitle = filled($title)
+        ? (str_contains($title, 'CodeFanz') || mb_strlen($title) > 49 ? $title : $title.' · CodeFanz')
+        : 'CodeFanz';
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', $locale) }}" dir="{{ $direction }}">
+{{-- The public website is always the dark cinematic theme (docs/DESIGN_CINEMATIC_SCREENS.md); admin/portal keep their toggle. --}}
+<html lang="{{ str_replace('_', '-', $locale) }}" dir="{{ $direction }}"@if ($site) class="dark" data-theme="cinematic"@endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,7 +19,10 @@
     @if (\Illuminate\Support\Facades\Vite::cspNonce())
         <meta name="csp-nonce" content="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     @endif
-    <title>{{ isset($title) ? $title.' · ' : '' }}CodeFanz</title>
+    <title>{{ $documentTitle }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @isset($meta) {{ $meta }} @endisset
     @if ($themeable)
         {{-- Light is the designed default; dark only when the user chose it with the theme toggle (admin, portal). --}}

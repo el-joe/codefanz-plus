@@ -32,3 +32,6 @@ Thumbs.db
 /.yarn
 /.pnp.*
 /yarn.lock
+
+# Personal Claude Code settings
+/.claude/settings.local.json

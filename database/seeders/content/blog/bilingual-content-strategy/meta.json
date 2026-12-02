@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "arabic",
+        "seo",
+        "ux",
+        "mena"
+    ],
+    "cover_alt": {
+        "en": "Two rivers of indigo and teal light braiding across a dark plain",
+        "ar": "نهران من الضوء النيلي والفيروزي يتجدلان عبر سهل مظلم"
+    },
+    "en": {
+        "title": "Bilingual Content Strategy for Arabic and English Readers",
+        "excerpt": "How to plan content that feels native in both Arabic and English: transcreation, choosing the source language, Arabic register, a shared glossary, sync workflows and CMS structure.",
+        "seo_title": "Bilingual Content Strategy for Arabic and English",
+        "seo_description": "Plan Arabic and English content that reads as native: transcreation, register choices, a shared glossary, per-language SEO and a CMS built for both.",
+        "focus_keyword": "bilingual content strategy"
+    },
+    "ar": {
+        "title": "استراتيجية المحتوى ثنائي اللغة للقارئ العربي والإنجليزي",
+        "excerpt": "كيف تخطط لمحتوى يبدو أصيلًا بالعربية والإنجليزية معًا: إعادة الصياغة بدل الترجمة الحرفية، واختيار لغة المصدر ومستوى العربية، ومسرد مصطلحات موحّد، وبنية محتوى تُبقي النسختين متزامنتين.",
+        "seo_title": "استراتيجية المحتوى ثنائي اللغة بالعربية والإنجليزية",
+        "seo_description": "خطط لمحتوى عربي وإنجليزي يبدو أصيلًا: إعادة الصياغة، ومستوى العربية المناسب، ومسرد موحد، وسيو لكل لغة، ونظام محتوى يخدم اللغتين.",
+        "focus_keyword": "المحتوى ثنائي اللغة"
+    }
+}

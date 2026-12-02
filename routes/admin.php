@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\AiProviderName;
 use App\Http\Controllers\Admin\AiGenerationController;
 use App\Http\Controllers\Admin\AiGovernanceController;
+use App\Http\Controllers\Admin\AiProviderController;
 use App\Http\Controllers\Admin\AiUsageController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AuditLogController;
@@ -30,6 +32,8 @@ use App\Http\Controllers\Admin\McpClientController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\MenuItemController;
+use App\Http\Controllers\Admin\NoteController;
+use App\Http\Controllers\Admin\NoteGroupController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PaymentController;
@@ -48,12 +52,9 @@ use App\Http\Controllers\Admin\ProjectConversationController;
 use App\Http\Controllers\Admin\ProjectDocumentController;
 use App\Http\Controllers\Admin\ProjectMilestoneController;
 use App\Http\Controllers\Admin\ProjectNoteController;
+use App\Http\Controllers\Admin\ProjectWatchController;
+use App\Http\Controllers\Admin\ProjectWatchSettingsController;
 use App\Http\Controllers\Admin\PromptTemplateController;
-use App\Http\Controllers\Admin\RadarAnalyticsController;
-use App\Http\Controllers\Admin\RadarController;
-use App\Http\Controllers\Admin\RadarFilterController;
-use App\Http\Controllers\Admin\RadarProposalController;
-use App\Http\Controllers\Admin\RadarSettingsController;
 use App\Http\Controllers\Admin\RedirectController;
 use App\Http\Controllers\Admin\RefundController;
 use App\Http\Controllers\Admin\RoleController;
@@ -83,6 +84,24 @@ Route::put('profile/author', AuthorProfileController::class)->name('profile.auth
 Route::middleware('two-factor')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
 
+    // Personal notes: private to each admin; {note}, {trashedNote} and {noteGroup} only bind the signed-in user's own.
+    Route::get('notes', [NoteController::class, 'index'])->name('notes.index');
+    Route::get('notes/{note}/edit', [NoteController::class, 'edit'])->whereNumber('note')->name('notes.edit');
+    Route::get('note-groups', [NoteGroupController::class, 'index'])->name('note-groups.index');
+    Route::middleware('throttle:120,1')->group(function (): void {
+        Route::post('notes', [NoteController::class, 'store'])->name('notes.store');
+        Route::match(['put', 'patch'], 'notes/{note}', [NoteController::class, 'update'])->whereNumber('note')->name('notes.update');
+        Route::delete('notes/{note}', [NoteController::class, 'destroy'])->whereNumber('note')->name('notes.destroy');
+        Route::post('notes/{trashedNote}/restore', [NoteController::class, 'restore'])->whereNumber('trashedNote')->name('notes.restore');
+        Route::patch('notes/{note}/pin', [NoteController::class, 'togglePin'])->whereNumber('note')->name('notes.pin');
+        Route::patch('notes/{note}/group', [NoteController::class, 'updateGroup'])->whereNumber('note')->name('notes.group');
+
+        Route::post('note-groups', [NoteGroupController::class, 'store'])->name('note-groups.store');
+        Route::patch('note-groups/reorder', [NoteGroupController::class, 'reorder'])->name('note-groups.reorder');
+        Route::match(['put', 'patch'], 'note-groups/{noteGroup}', [NoteGroupController::class, 'update'])->whereNumber('noteGroup')->name('note-groups.update');
+        Route::delete('note-groups/{noteGroup}', [NoteGroupController::class, 'destroy'])->whereNumber('noteGroup')->name('note-groups.destroy');
+    });
+
     Route::get('approvals', [ChangeRequestController::class, 'index'])->name('approvals.index');
     Route::post('approvals/bulk', [ChangeRequestController::class, 'bulk'])->middleware('throttle:20,1')->name('approvals.bulk');
     Route::get('approvals/{changeRequest}', [ChangeRequestController::class, 'show'])->name('approvals.show');
@@ -106,29 +125,22 @@ Route::middleware('two-factor')->group(function (): void {
         Route::delete('clients/{client}/token', [McpClientController::class, 'revokeToken'])->name('clients.token.destroy');
     });
 
-    // Freelance Radar (B09, M10): viewing needs radar.view; every change needs radar.manage.
-    Route::middleware('can:radar.view')->prefix('radar')->name('radar.')->group(function (): void {
-        Route::get('/', [RadarController::class, 'index'])->name('index');
-        Route::get('analytics', RadarAnalyticsController::class)->name('analytics');
-        Route::get('projects/{project}', [RadarController::class, 'show'])->name('projects.show');
+    // Mostaql watch: projects collected by tools/mostaql-watcher. Viewing needs project_watch.view; every change needs
+    // project_watch.manage.
+    Route::middleware('can:project_watch.view')->prefix('project-watch')->name('project-watch.')->group(function (): void {
+        Route::get('/', [ProjectWatchController::class, 'index'])->name('index');
+        Route::get('projects/{project}', [ProjectWatchController::class, 'show'])->name('projects.show');
 
-        Route::middleware('can:radar.manage')->group(function (): void {
-            Route::post('projects/{project}/status', [RadarController::class, 'status'])->name('projects.status');
-            Route::post('projects/{project}/ai-score', [RadarController::class, 'aiScore'])->middleware('throttle:20,1')->name('projects.ai-score');
-            Route::post('projects/{project}/lead', [RadarController::class, 'convert'])->name('projects.convert');
-            Route::post('projects/{project}/proposals', [RadarProposalController::class, 'store'])->middleware('throttle:20,1')->name('projects.proposals.store');
-            Route::put('projects/{project}/proposals/{proposal}', [RadarProposalController::class, 'update'])->scopeBindings()->name('projects.proposals.update');
-            Route::post('platforms/{platform}/fetch', [RadarController::class, 'fetch'])->middleware('throttle:10,1')->name('platforms.fetch');
-            Route::get('settings', [RadarSettingsController::class, 'edit'])->name('settings');
-            Route::put('settings', [RadarSettingsController::class, 'update'])->name('settings.update');
-            Route::put('platforms/{platform}', [RadarSettingsController::class, 'platform'])->name('platforms.update');
-            Route::post('telegram/test', [RadarSettingsController::class, 'telegramTest'])->middleware('throttle:6,1')->name('telegram.test');
-            Route::post('rescore', [RadarSettingsController::class, 'rescore'])->middleware('throttle:6,1')->name('rescore');
-            Route::get('filters/create', [RadarFilterController::class, 'create'])->name('filters.create');
-            Route::post('filters', [RadarFilterController::class, 'store'])->name('filters.store');
-            Route::get('filters/{filter}/edit', [RadarFilterController::class, 'edit'])->name('filters.edit');
-            Route::put('filters/{filter}', [RadarFilterController::class, 'update'])->name('filters.update');
-            Route::delete('filters/{filter}', [RadarFilterController::class, 'destroy'])->name('filters.destroy');
+        Route::middleware('can:project_watch.manage')->group(function (): void {
+            Route::post('projects/{project}/status', [ProjectWatchController::class, 'status'])->name('projects.status');
+            Route::post('projects/{project}/analyze', [ProjectWatchController::class, 'analyze'])->middleware('throttle:20,1')->name('projects.analyze');
+            Route::post('projects/{project}/proposal', [ProjectWatchController::class, 'generateProposal'])->middleware('throttle:20,1')->name('projects.proposal.generate');
+            Route::put('projects/{project}/proposal', [ProjectWatchController::class, 'updateProposal'])->name('projects.proposal.update');
+            Route::post('projects/{project}/lead', [ProjectWatchController::class, 'convert'])->name('projects.convert');
+            Route::get('settings', [ProjectWatchSettingsController::class, 'edit'])->name('settings');
+            Route::put('settings', [ProjectWatchSettingsController::class, 'update'])->name('settings.update');
+            Route::post('settings/secret', [ProjectWatchSettingsController::class, 'rotateSecret'])->middleware('throttle:6,1')->name('settings.secret');
+            Route::post('settings/test-email', [ProjectWatchSettingsController::class, 'testEmail'])->middleware('throttle:6,1')->name('settings.test-email');
         });
     });
 
@@ -384,6 +396,22 @@ Route::middleware('two-factor')->group(function (): void {
     });
 
     Route::get('ai-usage', AiUsageController::class)->middleware('can:settings.manage')->name('ai-usage');
+
+    // AI providers & models: connections, the failover chain and smart usage (keys are settings, so settings.manage).
+    Route::middleware('can:settings.manage')->prefix('ai-providers')->name('ai-providers.')->group(function (): void {
+        $providers = array_column(AiProviderName::cases(), 'value');
+
+        Route::get('/', [AiProviderController::class, 'index'])->name('index');
+        Route::put('providers/{provider}', [AiProviderController::class, 'updateProvider'])->whereIn('provider', $providers)->name('providers.update');
+        Route::post('providers/{provider}/test', [AiProviderController::class, 'testProvider'])->whereIn('provider', $providers)->middleware('throttle:10,1')->name('providers.test');
+        Route::post('providers/{provider}/sync', [AiProviderController::class, 'syncModels'])->whereIn('provider', $providers)->middleware('throttle:10,1')->name('providers.sync');
+        Route::post('models', [AiProviderController::class, 'storeModel'])->name('models.store');
+        Route::put('models/{aiModel}', [AiProviderController::class, 'updateModel'])->name('models.update');
+        Route::post('models/{aiModel}/move', [AiProviderController::class, 'moveModel'])->name('models.move');
+        Route::post('models/{aiModel}/reset-cooldown', [AiProviderController::class, 'resetCooldown'])->name('models.reset-cooldown');
+        Route::delete('models/{aiModel}', [AiProviderController::class, 'destroyModel'])->name('models.destroy');
+        Route::put('routing', [AiProviderController::class, 'updateRouting'])->name('routing.update');
+    });
 
     Route::get('audit-logs', AuditLogController::class)->middleware('can:audit.view')->name('audit-logs.index');
 });

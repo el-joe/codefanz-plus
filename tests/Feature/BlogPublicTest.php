@@ -65,7 +65,7 @@ test('the blog index renders in Arabic, right to left', function () {
 
     $this->get('/ar/blog')
         ->assertSuccessful()
-        ->assertSee('<html lang="ar" dir="rtl">', false)
+        ->assertSee('<html lang="ar" dir="rtl" class="dark" data-theme="cinematic">', false)
         ->assertSee('لارافيل أم نود لمنتجك القادم')
         ->assertSee('الهندسة');
 });
@@ -126,7 +126,7 @@ test('an Arabic article renders right to left with its own translation', functio
 
     $this->get('/ar/blog/'.rawurlencode('لارافيل-أم-نود'))
         ->assertSuccessful()
-        ->assertSee('<html lang="ar" dir="rtl">', false)
+        ->assertSee('<html lang="ar" dir="rtl" class="dark" data-theme="cinematic">', false)
         ->assertSee('لارافيل أم نود لمنتجك القادم')
         ->assertSee('مهندس رئيسي')
         ->assertSee('href="#'.'متى-يفوز-لارافيل'.'"', false)

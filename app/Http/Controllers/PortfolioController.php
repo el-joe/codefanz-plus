@@ -28,7 +28,7 @@ class PortfolioController extends Controller
             'translations',
             'industry' => fn ($query) => $query->published()->with('translations'),
             'technologies' => fn ($query) => $query->where('is_visible', true)->with('translations')->ordered(),
-            'cover.variants',
+            'localizedCover.variants',
         ];
     }
 
@@ -57,13 +57,18 @@ class PortfolioController extends Controller
             ? $listed()->where('is_featured', true)->with([...self::cardRelations(), 'category.translations'])->ordered()->first()
             : null;
 
+        $listingPage = $projects
+            ->when($featured, fn (Builder $query) => $query->whereKeyNot($featured->getKey()))
+            ->with(self::cardRelations())
+            ->ordered()
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
+
+        // A page number past the last page is not a real listing page (404, never an empty indexable page).
+        abort_if($listingPage->currentPage() > max(1, $listingPage->lastPage()), 404);
+
         return view('portfolio.index', [
-            'projects' => $projects
-                ->when($featured, fn (Builder $query) => $query->whereKeyNot($featured->getKey()))
-                ->with(self::cardRelations())
-                ->ordered()
-                ->paginate(self::PER_PAGE)
-                ->withQueryString(),
+            'projects' => $listingPage,
             'featured' => $featured,
             'categories' => PortfolioCategory::query()
                 ->translatedIn($locale)
@@ -100,7 +105,7 @@ class PortfolioController extends Controller
                 'technologies' => fn ($query) => $query->where('is_visible', true)->withProficiency()->with('translations')->ordered(),
                 'category.translations',
                 'services' => fn ($query) => $query->published()->translatedIn($locale)->with('translations')->ordered(),
-                'gallery.variants',
+                'localizedGallery.variants',
             ])
             ->findOrFail($translation->portfolio_project_id);
 

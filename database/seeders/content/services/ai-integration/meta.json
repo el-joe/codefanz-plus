@@ -1,0 +1,112 @@
+{
+    "ar_slug": "تكامل-الذكاء-الاصطناعي",
+    "tier": "core",
+    "icon": "sparkles",
+    "featured": true,
+    "technologies": [
+        "laravel",
+        "php",
+        "mysql",
+        "redis"
+    ],
+    "cover_alt": {
+        "en": "A glowing sphere woven from fine threads of light floats in low fog.",
+        "ar": "كرة متوهجة منسوجة من خيوط ضوء دقيقة تطفو فوق ضباب منخفض."
+    },
+    "en": {
+        "title": "AI Integration",
+        "summary": "Practical AI features inside the software you already use: drafting, search, classification and assistants, scoped carefully, evaluated on real examples and kept under human review.",
+        "seo_title": "AI integration for business software | CodeFanz",
+        "seo_description": "Practical AI features for web platforms: assistants, smart search, drafting and classification in Arabic and English, with evaluation and human review."
+    },
+    "ar": {
+        "title": "تكامل الذكاء الاصطناعي",
+        "summary": "ميزات ذكاء اصطناعي عملية داخل البرمجيات التي تستخدمها: صياغة المسودات والبحث والتصنيف والمساعدات الذكية، بنطاق مدروس وتقييم على أمثلة حقيقية ومراجعة بشرية.",
+        "seo_title": "تكامل الذكاء الاصطناعي في برمجيات الأعمال | CodeFanz",
+        "seo_description": "تضيف CodeFanz ميزات ذكاء اصطناعي عملية إلى منصات الويب: مساعدات وبحث ذكي وصياغة وتصنيف بالعربية والإنجليزية، مع التقييم والمراجعة البشرية."
+    },
+    "deliverables": [
+        {
+            "en": {
+                "title": "Use-case scoping",
+                "description": "A written definition of the feature, its users and what success means."
+            },
+            "ar": {
+                "title": "تحديد حالة الاستخدام",
+                "description": "تعريف مكتوب للميزة ومستخدميها ومعنى النجاح."
+            }
+        },
+        {
+            "en": {
+                "title": "AI feature in your platform",
+                "description": "Assistants, smart search, drafting or classification built into your system."
+            },
+            "ar": {
+                "title": "ميزة ذكاء اصطناعي داخل منصتك",
+                "description": "مساعدات أو بحث ذكي أو صياغة أو تصنيف مدمجة في نظامك."
+            }
+        },
+        {
+            "en": {
+                "title": "Evaluation set",
+                "description": "Real examples in Arabic and English, run on every change."
+            },
+            "ar": {
+                "title": "مجموعة تقييم",
+                "description": "أمثلة حقيقية بالعربية والإنجليزية تُشغَّل مع كل تغيير."
+            }
+        },
+        {
+            "en": {
+                "title": "Human review workflow",
+                "description": "Drafts, approvals and an audit trail where it matters."
+            },
+            "ar": {
+                "title": "سير عمل للمراجعة البشرية",
+                "description": "مسودات واعتمادات وسجل تدقيق حيث يلزم."
+            }
+        },
+        {
+            "en": {
+                "title": "Usage and cost controls",
+                "description": "Limits, logging and a switch to turn the feature off."
+            },
+            "ar": {
+                "title": "ضوابط الاستخدام والتكلفة",
+                "description": "حدود وسجلات ومفتاح لإيقاف الميزة."
+            }
+        }
+    ],
+    "faqs": [
+        {
+            "en": {
+                "question": "Which AI models do you use?",
+                "answer": "It depends on the task, the languages involved, cost and where your data may be processed. We keep the provider behind one interface so it can be changed later."
+            },
+            "ar": {
+                "question": "ما نماذج الذكاء الاصطناعي التي تستخدمونها؟",
+                "answer": "يعتمد ذلك على المهمة واللغات والتكلفة والأماكن المسموح بمعالجة بياناتك فيها. ونضع المزوّد خلف واجهة واحدة حتى يمكن تغييره لاحقًا."
+            }
+        },
+        {
+            "en": {
+                "question": "Does it work in Arabic?",
+                "answer": "Yes, and we test it in Arabic on purpose. Quality varies by model and task, which is why we evaluate on your own examples."
+            },
+            "ar": {
+                "question": "هل يعمل بالعربية؟",
+                "answer": "نعم، ونختبره بالعربية عن قصد. تختلف الجودة حسب النموذج والمهمة، ولهذا نقيّم على أمثلة من بياناتك."
+            }
+        },
+        {
+            "en": {
+                "question": "Will AI publish things on its own?",
+                "answer": "Not unless you decide it should. By default, AI output is a draft that a person reviews and approves."
+            },
+            "ar": {
+                "question": "هل سينشر الذكاء الاصطناعي شيئًا من تلقاء نفسه؟",
+                "answer": "لا، إلا إذا قررت ذلك. افتراضيًا تكون مخرجات الذكاء الاصطناعي مسودة يراجعها شخص ويعتمدها."
+            }
+        }
+    ]
+}

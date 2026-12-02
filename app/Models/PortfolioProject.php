@@ -12,6 +12,7 @@ use App\Models\Concerns\HasTranslations;
 use Database\Factories\PortfolioProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -149,9 +150,40 @@ class PortfolioProject extends Model implements Approvable
         return $this->mediaIn('gallery');
     }
 
+    /**
+     * @return MorphToMany<Media, $this>
+     */
+    public function localizedGallery(): MorphToMany
+    {
+        return $this->localizedMediaIn('gallery');
+    }
+
+    /**
+     * Gallery for the current locale (its own set when it has one), falling back to the default gallery.
+     *
+     * @return Collection<int, Media>
+     */
+    public function galleryImages(): Collection
+    {
+        return $this->resolveLocalizedMedia('localizedGallery', 'gallery');
+    }
+
+    /**
+     * Default cover plus the current locale's own cover (public pages); resolve with coverImage().
+     *
+     * @return MorphToMany<Media, $this>
+     */
+    public function localizedCover(): MorphToMany
+    {
+        return $this->localizedMediaIn('cover');
+    }
+
+    /**
+     * The current locale's cover when `localizedCover` is loaded and has one, otherwise the default cover.
+     */
     public function coverImage(): ?Media
     {
-        return $this->cover->first();
+        return $this->resolveLocalizedMedia('localizedCover', 'cover')->first();
     }
 
     /**

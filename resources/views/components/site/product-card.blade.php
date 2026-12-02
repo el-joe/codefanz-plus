@@ -1,12 +1,27 @@
-{{-- Figma "Card/Product" (v2: radius 24, hairline, card shadow, brand → violet tile with glow): icon tile, name + tagline (availability badge unless generally available), three key features and the demo (contact form, topic=demo) / learn-more actions. Expects translations loaded. --}}
+{{--
+    Cinematic "Card/Product" (§4.5): solid surface, radius 24, padding 32; a 236px cover (180 on mobile, radius 16) that
+    fades into the surface, then the icon tile, name + tagline (availability badge unless generally available), three key
+    features with teal checks and the demo (contact form, topic=demo) / learn-more actions. The cover is the uploaded one
+    when `localizedCover.variants` is loaded, otherwise the cinematic product still (SiteImages::productCover). Expects translations loaded.
+--}}
 @props(['product', 'headingTag' => 'h3'])
 
 @php
     $translation = $product->exactTranslation(app()->getLocale());
     $url = route('products.show', ['slug' => $translation->slug]);
+    $cover = $product->relationLoaded('localizedCover') ? $product->coverImage() : null;
+    $coverSizes = '(min-width: 1024px) 562px, calc(100vw - 6.5rem)';
 @endphp
 
-<li {{ $attributes->merge(['class' => 'flex flex-col items-start gap-5 rounded-3xl border border-v2-hairline bg-surface p-6 shadow-v2-card transition duration-200 ease-out hover:-translate-y-1 hover:border-brand-600/30 hover:shadow-v2-lift sm:p-8']) }}>
+<li {{ $attributes->merge(['class' => 'group flex flex-col items-start gap-5 rounded-cine-card border border-cine-hairline bg-cine-surface p-6 transition duration-240 ease-out hover:-translate-y-1 hover:border-cine-indigo-300/45 hover:shadow-cine-card-hover sm:p-8']) }}>
+    <div class="relative h-45 w-full overflow-hidden rounded-cine-media border border-cine-hairline bg-cine-void lg:h-59">
+        @if ($cover)
+            <x-media.picture :media="$cover" :sizes="$coverSizes" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
+        @else
+            <x-site.image :name="\App\Services\SiteImages::productCover($product)" :sizes="$coverSizes" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
+        @endif
+        <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-cine-surface/80 to-transparent" aria-hidden="true"></div>
+    </div>
     <div class="flex w-full items-center gap-4">
         <span class="flex size-14 shrink-0 items-center justify-center rounded-lg tile-v2-product text-fg-on-brand" aria-hidden="true"><x-ui.icon :name="$product->icon ?? 'layers'" :size="28" /></span>
         <div class="flex min-w-0 flex-1 flex-col gap-1">

@@ -1,0 +1,111 @@
+{
+    "ar_slug": "الصيانة-والدعم",
+    "tier": "specialist",
+    "icon": "refresh",
+    "featured": false,
+    "technologies": [
+        "laravel",
+        "php",
+        "mysql"
+    ],
+    "cover_alt": {
+        "en": "Metal gears with a soft teal glow rest on dark velvet.",
+        "ar": "تروس معدنية بتوهج فيروزي خافت على قماش مخملي داكن."
+    },
+    "en": {
+        "title": "Maintenance & Support",
+        "summary": "Ongoing care after launch: security and framework updates, bug fixes, small improvements and a clear way to report issues, agreed in advance.",
+        "seo_title": "Software maintenance and support | CodeFanz",
+        "seo_description": "CodeFanz keeps web platforms and apps healthy after launch with security and framework updates, bug fixes, small improvements and a clear support process."
+    },
+    "ar": {
+        "title": "الصيانة والدعم",
+        "summary": "رعاية مستمرة بعد الإطلاق: تحديثات الأمان وإطار العمل وإصلاح الأخطاء والتحسينات الصغيرة وطريقة واضحة للإبلاغ عن المشكلات، كلها متفق عليها مسبقًا.",
+        "seo_title": "صيانة البرمجيات والدعم الفني | CodeFanz",
+        "seo_description": "تحافظ CodeFanz على سلامة منصات الويب والتطبيقات بعد الإطلاق بتحديثات الأمان وإطار العمل وإصلاح الأخطاء والتحسينات الصغيرة وعملية دعم واضحة."
+    },
+    "deliverables": [
+        {
+            "en": {
+                "title": "Security and framework updates",
+                "description": "Tested updates for Laravel, packages and the server."
+            },
+            "ar": {
+                "title": "تحديثات الأمان وإطار العمل",
+                "description": "تحديثات مختبرة لـ Laravel والحزم والخادم."
+            }
+        },
+        {
+            "en": {
+                "title": "Bug fixes",
+                "description": "Reported issues triaged and fixed by priority."
+            },
+            "ar": {
+                "title": "إصلاح الأخطاء",
+                "description": "فرز المشكلات المبلّغ عنها وإصلاحها حسب الأولوية."
+            }
+        },
+        {
+            "en": {
+                "title": "Small improvements",
+                "description": "Steady enhancements from an agreed list."
+            },
+            "ar": {
+                "title": "تحسينات صغيرة",
+                "description": "تطويرات منتظمة من قائمة متفق عليها."
+            }
+        },
+        {
+            "en": {
+                "title": "Support channel",
+                "description": "A clear way to report issues and follow their status."
+            },
+            "ar": {
+                "title": "قناة للدعم",
+                "description": "طريقة واضحة للإبلاغ عن المشكلات ومتابعة حالتها."
+            }
+        },
+        {
+            "en": {
+                "title": "Periodic report",
+                "description": "What changed, what we found and what we recommend."
+            },
+            "ar": {
+                "title": "تقرير دوري",
+                "description": "ما الذي تغيّر وما الذي وجدناه وما الذي نوصي به."
+            }
+        }
+    ],
+    "faqs": [
+        {
+            "en": {
+                "question": "Do you support platforms you did not build?",
+                "answer": "Yes, after a health check. Some codebases need a round of fixes before they can be supported reliably, and we will tell you if so."
+            },
+            "ar": {
+                "question": "هل تدعمون منصات لم تبنوها؟",
+                "answer": "نعم، بعد فحص شامل. بعض المشاريع تحتاج إلى جولة إصلاحات قبل أن يمكن دعمها بثقة، وسنخبرك إن كان الأمر كذلك."
+            }
+        },
+        {
+            "en": {
+                "question": "How are support requests handled?",
+                "answer": "Through an agreed channel, with priorities set together. Urgent production issues come before improvements."
+            },
+            "ar": {
+                "question": "كيف تُعالج طلبات الدعم؟",
+                "answer": "عبر قناة متفق عليها، مع تحديد الأولويات معًا. وتسبق المشكلات العاجلة في بيئة التشغيل أي تحسينات."
+            }
+        },
+        {
+            "en": {
+                "question": "Is maintenance a fixed monthly fee?",
+                "answer": "It can be, or it can be billed by time used. We suggest a model once we know the platform and the level of support you need."
+            },
+            "ar": {
+                "question": "هل الصيانة رسوم شهرية ثابتة؟",
+                "answer": "يمكن أن تكون كذلك، ويمكن أن تُحتسب حسب الوقت المستخدم. نقترح النموذج المناسب بعد أن نعرف المنصة ومستوى الدعم الذي تحتاج إليه."
+            }
+        }
+    ]
+}

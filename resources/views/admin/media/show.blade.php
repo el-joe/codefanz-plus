@@ -22,6 +22,9 @@
                     @foreach (\App\Models\Language::active() as $code => $language)
                         <x-ui.input :name="'alt['.$code.']'" :id="'alt-'.$code" :label="__('Alt text (:language)', ['language' => $language['native_name']])" :value="$media->alt[$code] ?? ''" :dir="$language['direction']" />
                     @endforeach
+                    @foreach (\App\Models\Language::active() as $code => $language)
+                        <x-ui.input :name="'caption['.$code.']'" :id="'caption-'.$code" :label="__('Caption (:language, optional)', ['language' => $language['native_name']])" :value="$media->caption[$code] ?? ''" :dir="$language['direction']" />
+                    @endforeach
                     <x-ui.input name="folder" :label="__('Folder')" :value="$media->folder" dir="ltr" />
                     <x-ui.button>{{ __('Save') }}</x-ui.button>
                 </form>

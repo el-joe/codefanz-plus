@@ -37,6 +37,7 @@ class SaveProductRequest extends FormRequest
             'demo_enabled' => $this->boolean('demo_enabled'),
             'features' => array_values((array) $this->input('features', [])),
             'screenshot_media_ids' => $this->filledIds('screenshot_media_ids'),
+            ...($this->has('localized_screenshot_media_ids') ? ['localized_screenshot_media_ids' => $this->filledLocaleIds('localized_screenshot_media_ids')] : []),
         ]);
     }
 
@@ -60,6 +61,8 @@ class SaveProductRequest extends FormRequest
             'cover_media_id' => ['nullable', 'integer', $this->libraryImageRule()],
             'screenshot_media_ids' => ['array', 'max:'.self::MAX_SCREENSHOTS],
             'screenshot_media_ids.*' => ['integer', 'distinct', $this->libraryImageRule()],
+            ...$this->localeImageRules('localized_cover_media_id'),
+            ...$this->localeImageRules('localized_screenshot_media_ids', multiple: true, max: self::MAX_SCREENSHOTS),
             'technology_ids' => ['nullable', 'array', 'max:60'],
             'technology_ids.*' => ['integer', 'distinct', Rule::exists('technologies', 'id')->whereNull('deleted_at')],
             'features' => ['array', 'max:'.self::MAX_FEATURES],

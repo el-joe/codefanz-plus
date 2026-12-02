@@ -61,7 +61,7 @@ class PortfolioProjectController extends Controller
     {
         Gate::authorize('update', $project);
 
-        $project->load(['translations', 'technologies', 'services', 'cover', 'gallery']);
+        $project->load(['translations', 'technologies', 'services', 'cover', 'gallery', 'localeMedia']);
 
         return view('admin.portfolio.form', [
             ...$this->formOptions(),

@@ -10,15 +10,15 @@
         'supported' => ['dot' => 'bg-ink-300', 'label' => __('Supported')],
     ];
 @endphp
-<x-site.section :tone="$tone" aria-labelledby="{{ $headingId }}" data-section="technologies">
-    <x-site.section-heading :id="$headingId" :eyebrow="$copy['eyebrow']" :heading="$copy['heading']" :subheading="$copy['subheading']" />
+<x-site.section :tone="$tone" backdrop="section-technologies" backdrop-height="h-[23.75rem] lg:h-155" aria-labelledby="{{ $headingId }}" data-section="technologies">
+    <x-site.section-heading :id="$headingId" align="start" :number="$number" :eyebrow="$copy['eyebrow']" :heading="$copy['heading']" :subheading="$copy['subheading']" />
 
     @if ($groups->count() > 1)
         <div data-tabs class="flex flex-col items-center gap-12">
-            <div role="tablist" data-tablist hidden aria-label="{{ __('Technology categories') }}" class="flex max-w-full gap-1 overflow-x-auto rounded-full border border-v2-hairline bg-v2-tint p-1">
+            <div role="tablist" data-tablist hidden aria-label="{{ __('Technology categories') }}" class="flex max-w-full gap-1 overflow-x-auto rounded-full glass-cine p-1">
                 @foreach ($groups as $key => $technologies)
                     <button type="button" role="tab" data-tab id="tech-tab-{{ $key }}" aria-controls="tech-panel-{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}"
-                            class="rounded-full px-3.5 py-1.5 type-label-md whitespace-nowrap text-fg-secondary hover:text-fg aria-selected:bg-surface aria-selected:text-fg aria-selected:shadow-v2-card">{{ $groupName($technologies, $key) }}</button>
+                            class="rounded-full px-3.5 py-1.5 type-label-md whitespace-nowrap text-fg-secondary hover:text-fg aria-selected:bg-cine-surface-2 aria-selected:text-fg">{{ $groupName($technologies, $key) }}</button>
                 @endforeach
             </div>
             <div class="w-full">
@@ -43,7 +43,7 @@
     @endif
 
     <div class="flex flex-col items-center gap-6">
-        <ul class="flex flex-wrap justify-center gap-x-5 gap-y-2 type-body-xs text-fg-tertiary" aria-label="{{ __('Legend') }}">
+        <ul class="flex flex-wrap justify-center gap-x-5 gap-y-2 type-body-xs text-fg-secondary" aria-label="{{ __('Legend') }}">
             @foreach ($levels as $level)
                 <li class="flex items-center gap-2"><span class="size-2 rounded-full {{ $legend[$level->value]['dot'] }}" aria-hidden="true"></span>{{ $legend[$level->value]['label'] }}</li>
             @endforeach

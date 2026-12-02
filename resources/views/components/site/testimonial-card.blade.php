@@ -7,7 +7,7 @@
     $byline = collect([$quote?->author_role, $testimonial->company])->filter()->implode(' · ');
 @endphp
 
-<li {{ $attributes->merge(['class' => 'flex flex-col rounded-3xl border border-v2-hairline bg-surface p-6 shadow-v2-card']) }}>
+<li {{ $attributes->merge(['class' => 'flex flex-col rounded-cine-card border border-cine-hairline bg-cine-surface p-6']) }}>
     <figure class="flex h-full flex-col gap-5">
         <div class="flex items-start justify-between gap-4">
             <span class="h-10 font-sans text-[3.5rem] leading-[1] font-extrabold text-fg-brand rtl:-scale-x-100" aria-hidden="true">&ldquo;</span>
@@ -31,7 +31,7 @@
             <span class="flex min-w-0 flex-col">
                 <{{ $headingTag }} class="type-label-md text-fg" dir="auto">{{ $testimonial->author_name }}</{{ $headingTag }}>
                 @if ($byline !== '')
-                    <span class="type-body-xs text-fg-tertiary" dir="auto">{{ $byline }}</span>
+                    <span class="type-body-xs text-fg-secondary" dir="auto">{{ $byline }}</span>
                 @endif
             </span>
         </figcaption>

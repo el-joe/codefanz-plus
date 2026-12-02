@@ -1,0 +1,273 @@
+{
+  "id": "cfzLeadFollowU15",
+  "name": "15 - Lead follow-up reminder",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "0b1979b0-9918-5daa-90ba-8b3dc26bad5c",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 15 · Lead follow-up reminder (daily 10:00 Cairo)\nSigned `GET stale-leads?days=3` (91): open leads with an **overdue follow-up date** and open leads with **no activity for 3 days**\n→ list with references, status, owner and admin links → **90** (nothing is sent when the list is empty).",
+        "height": 180,
+        "width": 640,
+        "color": 7
+      },
+      "id": "01fdd520-3659-5520-b95e-96fcdac9b4ad",
+      "name": "About 15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 10 * * *"
+            }
+          ]
+        }
+      },
+      "id": "4c004a43-1eac-5da3-be61-aebb7ab42410",
+      "name": "Every day 10:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { label: 'stale', method: 'GET', report: 'stale-leads', query: { days: 3, limit: 10 } } }];\n"
+      },
+      "id": "8c95ce12-a539-503f-b517-4652415ed660",
+      "name": "Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cfzLaravelApiR91"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "a5265636-895d-59d6-a4c5-bd5e6d968c17",
+      "name": "Get stale leads (signed)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const SITE = String($env.CODEFANZ_SITE_URL || '').replace(/\\/+$/, '');\nconst num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });\nconst pct = (v) => (v === null || v === undefined) ? '—' : num(v) + '%';\nconst usd = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });\nconst clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst cairo = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '—';\nconst VERDICT_AR = { apply: 'يستحق التقدم', maybe: 'ربما', skip: 'غير مناسب', not_analyzed: 'بدون تحليل' };\nconst requireOk = (results) => {\n  const bad = results.filter((r) => !r.ok);\n  if (bad.length) throw new Error('CodeFanz API failed: ' + bad.map((r) => `${r.label} -> ${r.status} ${r.error}`).join('; '));\n};\n\nconst res = $input.all().map((i) => i.json);\nrequireOk(res);\nconst d = res[0].data;\nconst c = d.counts || {};\nconst total = (c.overdue_follow_ups || 0) + (c.stale || 0);\nif (!total) return [{ json: { notify: false, summary: `لا متابعات متأخرة. العملاء المحتملون المفتوحون: ${num(c.open)}` } }];\nconst fmt = (l) => `- ${l.reference}${l.name ? ' (' + l.name + ')' : ''} · ${l.status} · ${l.priority}`\n  + (l.follow_up_at ? ` · موعد المتابعة ${cairo(l.follow_up_at)}` : ` · بلا نشاط منذ ${l.days_without_activity} يوم`)\n  + (l.assignee ? ` · ${l.assignee}` : ' · غير مُسند') + `\\n  ${l.admin_url}`;\nconst lines = [];\nif ((d.overdue_follow_ups || []).length) lines.push(`⏰ مواعيد متابعة فات وقتها (${num(c.overdue_follow_ups)}):`, ...d.overdue_follow_ups.map(fmt), '');\nif ((d.stale || []).length) lines.push(`💤 بلا أي نشاط منذ ${d.days} أيام أو أكثر (${num(c.stale)}):`, ...d.stale.map(fmt), '');\nlines.push(`العملاء المحتملون المفتوحون: ${num(c.open)}`);\nreturn [{ json: { notify: true, title: `متابعة العملاء المحتملين: ${num(total)} بحاجة لرد`, text: lines.join('\\n'),\n  level: c.overdue_follow_ups ? 'warning' : 'info', source: '15-lead-follow-up', link: d.admin_url } }];\n"
+      },
+      "id": "75de027f-d2c8-5e99-9715-f82f63f79d9c",
+      "name": "Build reminder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "93119e77-e90f-581f-ba4d-2ad08fcbc2e2",
+              "leftValue": "={{ $json.notify }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6c06f31a-e204-581b-aade-f16aca17ec07",
+      "name": "Anything to follow up?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cfzNotifyOwner90"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "284533c4-ec57-5ddf-88ad-05a739ca8b5e",
+      "name": "Notify owner",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "443493dd-5de9-51a6-88fd-3f2c0fd84507",
+      "name": "All followed up",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Every day 10:00": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request": {
+      "main": [
+        [
+          {
+            "node": "Get stale leads (signed)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get stale leads (signed)": {
+      "main": [
+        [
+          {
+            "node": "Build reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build reminder": {
+      "main": [
+        [
+          {
+            "node": "Anything to follow up?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything to follow up?": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "All followed up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "cfzErrorHandle00"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "versionId": "6dac37e9-434a-55b8-bc8b-4067f1f14e70"
+}
