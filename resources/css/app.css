@@ -177,6 +177,39 @@
     --color-icon-secondary: var(--cf-icon-secondary);
     --color-icon-brand: var(--cf-icon-brand);
     --color-icon-success: var(--cf-icon-success);
+
+/* Admin Notes palette (Figma "notes" collection, Light/Dark modes). */
+    --color-note-default-bg: var(--cf-note-default-bg);
+    --color-note-default-border: var(--cf-note-default-border);
+    --color-note-default-dot: var(--cf-note-default-dot);
+    --color-note-yellow-bg: var(--cf-note-yellow-bg);
+    --color-note-yellow-border: var(--cf-note-yellow-border);
+    --color-note-yellow-dot: var(--cf-note-yellow-dot);
+    --color-note-orange-bg: var(--cf-note-orange-bg);
+    --color-note-orange-border: var(--cf-note-orange-border);
+    --color-note-orange-dot: var(--cf-note-orange-dot);
+    --color-note-red-bg: var(--cf-note-red-bg);
+    --color-note-red-border: var(--cf-note-red-border);
+    --color-note-red-dot: var(--cf-note-red-dot);
+    --color-note-pink-bg: var(--cf-note-pink-bg);
+    --color-note-pink-border: var(--cf-note-pink-border);
+    --color-note-pink-dot: var(--cf-note-pink-dot);
+    --color-note-purple-bg: var(--cf-note-purple-bg);
+    --color-note-purple-border: var(--cf-note-purple-border);
+    --color-note-purple-dot: var(--cf-note-purple-dot);
+    --color-note-blue-bg: var(--cf-note-blue-bg);
+    --color-note-blue-border: var(--cf-note-blue-border);
+    --color-note-blue-dot: var(--cf-note-blue-dot);
+    --color-note-teal-bg: var(--cf-note-teal-bg);
+    --color-note-teal-border: var(--cf-note-teal-border);
+    --color-note-teal-dot: var(--cf-note-teal-dot);
+    --color-note-green-bg: var(--cf-note-green-bg);
+    --color-note-green-border: var(--cf-note-green-border);
+    --color-note-green-dot: var(--cf-note-green-dot);
+    --color-note-text: var(--cf-note-text);
+    --color-note-text-muted: var(--cf-note-text-muted);
+    --color-note-icon: var(--cf-note-icon);
+    --color-note-swatch-ring: var(--cf-note-swatch-ring);
 }
 
 :root {
@@ -279,6 +312,245 @@
 
     color-scheme: dark;
 }
+
+/*
+ * Admin Notes colours. An element with data-note-tone="{color}" exposes --note-bg / --note-border / --note-dot to
+ * itself and its children (cards, editor, composer, swatches, filter dots), so one attribute recolours everything.
+ */
+:root {
+    --cf-note-default-bg: #ffffff;
+    --cf-note-default-border: #dce0ea;
+    --cf-note-default-dot: #ffffff;
+    --cf-note-yellow-bg: #fef7c3;
+    --cf-note-yellow-border: #f2df85;
+    --cf-note-yellow-dot: #facc15;
+    --cf-note-orange-bg: #ffead5;
+    --cf-note-orange-border: #f7c79a;
+    --cf-note-orange-dot: #fb923c;
+    --cf-note-red-bg: #fee4e2;
+    --cf-note-red-border: #f5b3ad;
+    --cf-note-red-dot: #f87171;
+    --cf-note-pink-bg: #fce7f6;
+    --cf-note-pink-border: #efb6dc;
+    --cf-note-pink-dot: #f472b6;
+    --cf-note-purple-bg: #efebff;
+    --cf-note-purple-border: #cfc4ff;
+    --cf-note-purple-dot: #a78bfa;
+    --cf-note-blue-bg: #e0f0ff;
+    --cf-note-blue-border: #a9d3fa;
+    --cf-note-blue-dot: #60a5fa;
+    --cf-note-teal-bg: #d5f5f0;
+    --cf-note-teal-border: #94dfd3;
+    --cf-note-teal-dot: #2dd4bf;
+    --cf-note-green-bg: #e3f8e5;
+    --cf-note-green-border: #a6e3ae;
+    --cf-note-green-dot: #4ade80;
+    --cf-note-text: #141826;
+    --cf-note-text-muted: #4d556a;
+    --cf-note-icon: #363d50;
+    --cf-note-swatch-ring: #c2c8d6;
+}
+
+.dark {
+    --cf-note-default-bg: #141826;
+    --cf-note-default-border: #363d50;
+    --cf-note-default-dot: #141826;
+    --cf-note-yellow-bg: #3a3212;
+    --cf-note-yellow-border: #5c4f1a;
+    --cf-note-yellow-dot: #facc15;
+    --cf-note-orange-bg: #3d2512;
+    --cf-note-orange-border: #63401f;
+    --cf-note-orange-dot: #fb923c;
+    --cf-note-red-bg: #3f1a1a;
+    --cf-note-red-border: #6a2b2b;
+    --cf-note-red-dot: #f87171;
+    --cf-note-pink-bg: #3b1630;
+    --cf-note-pink-border: #632550;
+    --cf-note-pink-dot: #f472b6;
+    --cf-note-purple-bg: #251c4a;
+    --cf-note-purple-border: #3f327a;
+    --cf-note-purple-dot: #a78bfa;
+    --cf-note-blue-bg: #132a45;
+    --cf-note-blue-border: #1f4670;
+    --cf-note-blue-dot: #60a5fa;
+    --cf-note-teal-bg: #0f3330;
+    --cf-note-teal-border: #1a5650;
+    --cf-note-teal-dot: #2dd4bf;
+    --cf-note-green-bg: #15331b;
+    --cf-note-green-border: #23552d;
+    --cf-note-green-dot: #4ade80;
+    --cf-note-text: #f5f6fa;
+    --cf-note-text-muted: #c2c8d6;
+    --cf-note-icon: #dce0ea;
+    --cf-note-swatch-ring: #4d556a;
+}
+
+[data-note-tone='default'] {
+    --note-bg: var(--cf-note-default-bg);
+    --note-border: var(--cf-note-default-border);
+    --note-dot: var(--cf-note-default-dot);
+}
+
+[data-note-tone='yellow'] {
+    --note-bg: var(--cf-note-yellow-bg);
+    --note-border: var(--cf-note-yellow-border);
+    --note-dot: var(--cf-note-yellow-dot);
+}
+
+[data-note-tone='orange'] {
+    --note-bg: var(--cf-note-orange-bg);
+    --note-border: var(--cf-note-orange-border);
+    --note-dot: var(--cf-note-orange-dot);
+}
+
+[data-note-tone='red'] {
+    --note-bg: var(--cf-note-red-bg);
+    --note-border: var(--cf-note-red-border);
+    --note-dot: var(--cf-note-red-dot);
+}
+
+[data-note-tone='pink'] {
+    --note-bg: var(--cf-note-pink-bg);
+    --note-border: var(--cf-note-pink-border);
+    --note-dot: var(--cf-note-pink-dot);
+}
+
+[data-note-tone='purple'] {
+    --note-bg: var(--cf-note-purple-bg);
+    --note-border: var(--cf-note-purple-border);
+    --note-dot: var(--cf-note-purple-dot);
+}
+
+[data-note-tone='blue'] {
+    --note-bg: var(--cf-note-blue-bg);
+    --note-border: var(--cf-note-blue-border);
+    --note-dot: var(--cf-note-blue-dot);
+}
+
+[data-note-tone='teal'] {
+    --note-bg: var(--cf-note-teal-bg);
+    --note-border: var(--cf-note-teal-border);
+    --note-dot: var(--cf-note-teal-dot);
+}
+
+[data-note-tone='green'] {
+    --note-bg: var(--cf-note-green-bg);
+    --note-border: var(--cf-note-green-border);
+    --note-dot: var(--cf-note-green-dot);
+}
+
+/* Check mark on a colour swatch: dark on every dot except the dark-mode default dot. */
+[data-note-tone] {
+    --note-check: #141826;
+}
+
+.dark [data-note-tone='default'] {
+    --note-check: #f5f6fa;
+}
+
+/*
+ * Notes list view ([data-notes-view="list"] on the page root): the same card markup laid out as full-width rows
+ * (min 64px, radius 12, 4px inline-start bar in the group dot colour, 1-line title + 1-line preview, group tag,
+ * time and actions at the end). Phones: title, 2-line preview, then tag + time + actions below.
+ * Unlayered on purpose so it outranks the grid utilities on the same elements.
+ */
+[data-notes-view='list'] [data-notes-grid] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    columns: auto;
+}
+
+[data-notes-view='list'] [data-note] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.125rem;
+    min-height: 4rem;
+    margin: 0;
+    padding: 0.625rem 0.75rem 0.625rem 1rem;
+    padding-inline: 1rem 0.75rem;
+    border-radius: 0.75rem;
+    border-inline-start: 4px solid var(--note-dot);
+}
+
+[data-notes-view='list'] [data-note][data-note-tone='default'] {
+    border-inline-start-color: var(--note-border);
+}
+
+[data-notes-view='list'] [data-note] > a[data-note-open] {
+    border-radius: 0.75rem;
+}
+
+[data-notes-view='list'] [data-note] > :nth-child(2) {
+    grid-column: 1;
+}
+
+[data-notes-view='list'] [data-note-title] {
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    -webkit-line-clamp: 1;
+}
+
+[data-notes-view='list'] [data-note-body] {
+    grid-column: 1;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    color: var(--cf-note-text-muted);
+    -webkit-line-clamp: 1;
+}
+
+[data-notes-view='list'] [data-note] > :last-child {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+}
+
+[data-notes-view='list'] [data-note-pin-form][data-placement='header'] {
+    display: none;
+}
+
+[data-notes-view='list'] [data-note-pin-form][data-placement='footer'] {
+    display: block;
+}
+
+@media (width < 40rem) {
+    [data-notes-view='list'] [data-note] {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 0.75rem 0.5rem;
+    }
+
+    [data-notes-view='list'] [data-note-body] {
+        -webkit-line-clamp: 2;
+    }
+
+    [data-notes-view='list'] [data-note] > :last-child {
+        grid-column: 1;
+        grid-row: auto;
+        height: auto;
+    }
+
+    [data-notes-view='list'] [data-note-actions] {
+        display: none;
+    }
+
+    [data-notes-view='list'] [data-note-more] {
+        display: flex;
+    }
+
+    [data-notes-view='list'] [data-note][data-pinned='true'] [data-note-pin-mark] {
+        display: block;
+    }
+}
+
+/* Note editor dialog entrance (desktop modal and mobile sheet); skipped under prefers-reduced-motion via motion-safe. */
+@keyframes note-editor-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+}
+
 
 @layer base {
     html {

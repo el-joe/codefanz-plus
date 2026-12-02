@@ -9,23 +9,20 @@ use App\Enums\KillSwitchKey;
 use App\Enums\LeadActivityType;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
-use App\Enums\RadarPlatformStatus;
 use App\Enums\Role;
-use App\Events\RadarProjectScored;
+use App\Events\WatchedProjectDiscovered;
 use App\Jobs\DeliverAutomationWebhook;
 use App\Models\AuditLog;
 use App\Models\AutomationRun;
 use App\Models\AutomationWorkflow;
 use App\Models\Customer;
 use App\Models\Lead;
-use App\Models\RadarPlatform;
-use App\Models\RadarProject;
 use App\Models\SupportTicket;
 use App\Models\User;
+use App\Models\WatchedProject;
 use App\Services\Automation\AutomationDelivery;
 use App\Services\Automation\WebhookSigner;
 use App\Services\KillSwitches;
-use Database\Seeders\RadarPlatformSeeder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -105,10 +102,9 @@ test('personal data is only sent to workflows that allow it', function () {
 test('failed deliveries are retried with backoff, logged, then marked failed and can be retried by hand', function () {
     config(['codefanz.automation.tries' => 3]);
     Http::fake(['n8n.example.test/*' => Http::sequence()->push('down', 500)->push('down', 502)->push('down', 503)->push(['ok' => true])]);
-    $workflow = AutomationWorkflow::factory()->create(['events' => ['radar.project_scored']]);
-    $this->seed(RadarPlatformSeeder::class);
+    $workflow = AutomationWorkflow::factory()->create(['events' => ['project_watch.new_project']]);
 
-    event(new RadarProjectScored(RadarProject::factory()->create()));
+    event(new WatchedProjectDiscovered(WatchedProject::factory()->create(), true));
 
     $run = AutomationRun::query()->sole();
     expect($run->status)->toBe(AutomationRunStatus::Pending)->and($run->attempts)->toBe(1)->and($run->error)->toBe('HTTP 500');
@@ -246,28 +242,6 @@ test('an inbound endpoint can open a support ticket for a customer', function ()
     Http::assertSent(fn (Request $request): bool => $request['event'] === 'ticket.opened' && $request['data']['ticket']['reference'] === $ticket->reference && ! isset($request['data']['ticket']['subject']));
 });
 
-test('a Mostaql alert email forwarded by n8n is imported and activates the email connector', function () {
-    $this->seed(RadarPlatformSeeder::class);
-    expect(RadarPlatform::query()->where('key', 'mostaql')->sole()->status)->toBe(RadarPlatformStatus::NeedsCredentials);
-
-    $this->actingAs($this->admin)->post(route('admin.automation.store'), [
-        'name' => 'Radar: collect Mostaql email alerts', 'direction' => 'inbound', 'action' => 'radar_email', 'acts_as_user_id' => $this->sales->id, 'is_enabled' => '1',
-    ])->assertRedirect();
-
-    $workflow = AutomationWorkflow::query()->sole();
-    expect(RadarPlatform::query()->where('key', 'mostaql')->sole()->status)->toBe(RadarPlatformStatus::Active);
-
-    $payload = ['from' => 'Mostaql <no-reply@mostaql.com>', 'subject' => 'مشاريع جديدة', 'html' => file_get_contents(base_path('tests/Fixtures/radar/mostaql-alert.html'))];
-
-    signedInbound($this, $workflow, $payload, 'imap-1')->assertOk()->assertJsonPath('result.created', 2);
-    signedInbound($this, $workflow, $payload, 'imap-2')->assertOk()->assertJsonPath('result.unchanged', 2);
-
-    expect(RadarProject::query()->count())->toBe(2)
-        ->and(RadarProject::query()->where('external_id', '812345')->sole()->language)->toBe('ar');
-
-    signedInbound($this, $workflow, ['from' => 'someone@example.test', 'text' => 'hello'], 'imap-3')->assertStatus(422);
-});
-
 // --- Admin --------------------------------------------------------------------------------------------------------
 
 test('administrators create workflows; the secret is shown once and never stored in plain text', function () {
@@ -318,7 +292,7 @@ test('n8n screens need automation.manage', function () {
 
 test('n8n screens render in English and Arabic', function () {
     $outbound = AutomationWorkflow::factory()->create(['name' => 'Payment confirmed → notify PM']);
-    $inbound = AutomationWorkflow::factory()->inbound(AutomationAction::RadarEmail, $this->sales)->create(['name' => 'Radar email']);
+    $inbound = AutomationWorkflow::factory()->inbound(AutomationAction::CreateLead, $this->sales)->create(['name' => 'Lead from email']);
 
     $this->actingAs($this->admin)->get(route('admin.automation.index'))
         ->assertSuccessful()

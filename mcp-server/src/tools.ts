@@ -125,7 +125,7 @@ export const tools: ToolDefinition[] = [
         scope: 'leads:read',
         inputSchema: {
             status: z.enum(['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'won', 'lost']).optional(),
-            source: z.enum(['quote_form', 'contact_form', 'ai_assistant', 'manual', 'mcp', 'radar']).optional(),
+            source: z.enum(['quote_form', 'contact_form', 'ai_assistant', 'manual', 'mcp', 'project_watch']).optional(),
             per_page: perPage,
             cursor,
         },

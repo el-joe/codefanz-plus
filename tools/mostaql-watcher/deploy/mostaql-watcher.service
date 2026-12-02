@@ -1,0 +1,23 @@
+# systemd --user unit for the Mostaql watcher (installed by install-user-service.sh into
+# ~/.config/systemd/user/mostaql-watcher.service). @WATCHER_DIR@ is replaced by the install script.
+# Production: same unit as a system service with User= set to the deploy user (see README.md).
+[Unit]
+Description=Mostaql watcher (new development projects -> CodeFanz)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@WATCHER_DIR@
+ExecStart=@WATCHER_DIR@/.venv/bin/python @WATCHER_DIR@/mostaql_watcher.py
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=30
+KillSignal=SIGTERM
+Environment=PYTHONUNBUFFERED=1
+# the unit inherits nothing secret; the watcher reads @WATCHER_DIR@/.env
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

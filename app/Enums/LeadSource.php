@@ -12,7 +12,7 @@ enum LeadSource: string
     case AiAssistant = 'ai_assistant';
     case Manual = 'manual';
     case Mcp = 'mcp';
-    case Radar = 'radar';
+    case ProjectWatch = 'project_watch';
     case Automation = 'automation';
 
     public function label(): string
@@ -23,7 +23,7 @@ enum LeadSource: string
             self::AiAssistant => __('AI assistant'),
             self::Manual => __('Manual'),
             self::Mcp => __('MCP'),
-            self::Radar => __('Freelance Radar'),
+            self::ProjectWatch => __('Mostaql watch'),
             self::Automation => __('n8n automation'),
         };
     }

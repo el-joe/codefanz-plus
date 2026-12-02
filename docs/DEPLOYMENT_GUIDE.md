@@ -164,8 +164,7 @@ old release keeps serving, the switch is a single `rename()`, and rollback is th
    (tested in `tests/Feature/Operations/ProductionSeedersTest.php`): languages (missing rows created; active flag, default
    and order kept — fixed in M12, it used to re-activate a disabled language), roles/permissions (the code-defined
    matrix is re-applied; the admin matrix is read-only), kill switches (`firstOrCreate`, never reset), AI studio brand
-   profile + prompt templates (created once, edits kept), radar platforms (connector facts follow code; switch, cadence
-   and limits kept), page sections (missing ones added), menus (one per location); then the **owner account**
+   profile + prompt templates (created once, edits kept), page sections (missing ones added), menus (one per location); then the **owner account**
    (`OwnerAccountSeeder`, §3.1: created once from `SEED_OWNER_*`, never overwritten) and, **on the first run only**,
    the real **site content** (`SiteContentSeeder`, tested in `tests/Feature/DatabaseSeederTest.php`). Site content
    runs only when a Super Admin exists (otherwise it is skipped with a note and tried again on the next deploy) and
@@ -256,7 +255,7 @@ in the file, `max_requests 500`, slow log at 10 s, status/ping paths. `expose_ph
 
 | Program | Queue | Jobs | Procs | Worker flags | `stopwaitsecs` |
 |---|---|---|---|---|---|
-| `codefanz-queue-default` | `default` | `DeliverAutomationWebhook` (60 s), `SendAnalyticsEvent` (15 s), `ScoreRadarProjectWithAi`, `SendRadarAlert`, `RunSeoAudit` (1800 s) | 2 | `--tries=3 --backoff=10 --timeout=120 --max-time=3600 --memory=256` | 1860 |
+| `codefanz-queue-default` | `default` | `DeliverAutomationWebhook` (60 s), `SendAnalyticsEvent` (15 s), `ProcessNewWatchedProjects` (900 s), `NewWatchedProjects` mail, `RunSeoAudit` (1800 s) | 2 | `--tries=3 --backoff=10 --timeout=120 --max-time=3600 --memory=256` | 1860 |
 | `codefanz-queue-media` | `media` | `OptimizeImage` (180 s, AVIF/WebP) | 1 | `--timeout=180 --max-jobs=200 --memory=640`, PHP 768M | 240 |
 | `codefanz-queue-social` | `social` | `PublishSocialPost` (120 s), `RefreshSocialAccountToken`, `FetchSocialMetrics` (900 s) | 1 | `--tries=3 --timeout=120 --max-time=3600` | 960 |
 
@@ -274,7 +273,7 @@ backup at 02:15 and the restore drill on the 1st at 04:30). Scheduled in `routes
 | `scheduler-heartbeat` (closure) | every minute | writes the heartbeat read by `/health` and `app:check-production` |
 | `posts:publish-scheduled` | every minute, no overlap | publish approved articles whose time has come |
 | `social:publish-due` | every minute, no overlap | queue approved social posts that are due (`social` queue) |
-| `radar:fetch` | every 5 min, no overlap | Freelance Radar API platforms (each platform's own cadence/budget applies) |
+| `mostaql:watch --once` | every 5 min, no overlap, background | Mostaql watcher fallback (`MOSTAQL_WATCH_SCHEDULE`); exits at once while the systemd watcher runs — see `tools/mostaql-watcher/README.md` |
 | `social:refresh-tokens` | every 15 min, no overlap | refresh OAuth tokens before expiry |
 | `payments:expire-links` | hourly | expire payment links past their date |
 | `social:fetch-metrics` | every 6 h, no overlap | metrics for API-published posts |
@@ -282,7 +281,6 @@ backup at 02:15 and the restore drill on the 1st at 04:30). Scheduled in `routes
 | `tickets:close-resolved` | daily 02:30 | close tickets resolved for `SUPPORT_AUTO_CLOSE_DAYS` |
 | `payments:reconcile` | daily 03:10 | re-derive milestone paid amounts from the ledger |
 | `analytics:sync` | daily 06:00, no overlap | GA4 / Search Console snapshot |
-| `radar:digest` | daily `RADAR_DIGEST_TIME` (08:00) | Telegram digest |
 | `seo:audit` | Mondays 05:00 | queued SEO crawl (`RunSeoAudit`) |
 
 Check with `php artisan schedule:list`. One server only: if a second app server is ever added, run cron on one of them.

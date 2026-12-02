@@ -63,7 +63,8 @@ class AiUsageLimits
 
     public function userRequestsToday(int $userId): int
     {
-        return AiUsageLog::query()->where('user_id', $userId)->where('created_at', '>=', now()->startOfDay())->count();
+        // Failover attempts after the first are not extra requests.
+        return AiUsageLog::query()->where('user_id', $userId)->where('attempt', 1)->where('created_at', '>=', now()->startOfDay())->count();
     }
 
     public function userTokensThisMonth(int $userId): int

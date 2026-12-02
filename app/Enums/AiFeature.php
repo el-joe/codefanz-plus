@@ -10,7 +10,7 @@ enum AiFeature: string
 {
     case ProjectAssistant = 'project_assistant';
     case ContentStudio = 'content_studio';
-    case Radar = 'radar';
+    case ProjectWatch = 'project_watch';
     case SeoAssistant = 'seo_assistant';
     case Social = 'social';
 
@@ -19,7 +19,7 @@ enum AiFeature: string
         return match ($this) {
             self::ProjectAssistant => __('AI Project Assistant'),
             self::ContentStudio => __('AI Content Studio'),
-            self::Radar => __('Freelance Radar'),
+            self::ProjectWatch => __('Mostaql watch'),
             self::SeoAssistant => __('AI SEO suggestions'),
             self::Social => __('AI social copy'),
         };
@@ -33,7 +33,7 @@ enum AiFeature: string
         return match ($this) {
             self::ProjectAssistant => KillSwitchKey::AiAssistant,
             self::ContentStudio => KillSwitchKey::AiContentStudio,
-            self::Radar => KillSwitchKey::AiRadar,
+            self::ProjectWatch => KillSwitchKey::AiProjectWatch,
             self::SeoAssistant => KillSwitchKey::AiSeo,
             self::Social => KillSwitchKey::AiSocial,
         };
