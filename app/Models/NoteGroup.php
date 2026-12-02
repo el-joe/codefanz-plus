@@ -9,10 +9,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
- * A user-managed group of personal admin notes. Its colour is the card colour of every note in it.
+ * A user-managed group of personal admin notes. A note may sit in many groups; its card colour is the colour of
+ * its first group in the owner's order.
  */
 #[Fillable(['name', 'color', 'position'])]
 class NoteGroup extends Model
@@ -53,11 +54,11 @@ class NoteGroup extends Model
     }
 
     /**
-     * @return HasMany<Note, $this>
+     * @return BelongsToMany<Note, $this>
      */
-    public function notes(): HasMany
+    public function notes(): BelongsToMany
     {
-        return $this->hasMany(Note::class);
+        return $this->belongsToMany(Note::class)->withTimestamps();
     }
 
     /**

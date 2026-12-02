@@ -10,12 +10,13 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * A private note kept by one admin user. Never audited: the content is personal.
  */
-#[Fillable(['title', 'content', 'note_group_id', 'is_pinned', 'pinned_at'])]
+#[Fillable(['title', 'content', 'is_pinned', 'pinned_at'])]
 class Note extends Model
 {
     /** @use HasFactory<NoteFactory> */
@@ -48,19 +49,26 @@ class Note extends Model
     }
 
     /**
-     * @return BelongsTo<NoteGroup, $this>
+     * The owner's groups this note is filed in, in the owner's group order (position, name, id).
+     *
+     * @return BelongsToMany<NoteGroup, $this>
      */
-    public function group(): BelongsTo
+    public function groups(): BelongsToMany
     {
-        return $this->belongsTo(NoteGroup::class, 'note_group_id');
+        return $this->belongsToMany(NoteGroup::class)
+            ->withTimestamps()
+            ->orderBy('note_groups.position')
+            ->orderBy('note_groups.name')
+            ->orderBy('note_groups.id');
     }
 
     /**
-     * The card colour: the group's colour, or the default for an ungrouped note.
+     * The card colour: the colour of the note's first group (in group order), or the default for an ungrouped note.
+     * Uses the loaded `groups` relation when present, so eager-load it for lists.
      */
     public function effectiveColor(): NoteColor
     {
-        return $this->group?->color ?? NoteColor::Default;
+        return $this->groups->first()?->color ?? NoteColor::Default;
     }
 
     /**

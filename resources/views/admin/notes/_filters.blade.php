@@ -2,13 +2,14 @@
     Search field + group chip row (Figma index frames): All (count) · groups (dot, name, count) · No group (count) ·
     dashed "+ New group" · spacer · Manage. A plain GET form: the search submits on Enter, the chips are links that keep
     the search term. "+ New group" is a <details> form without JavaScript; with it, the notes script opens the Group
-    Picker's create panel, rebuilds the group chips after every change and opens the Manage dialog. On phones the row
-    scrolls sideways and Manage is pinned as an icon at the end of the sticky search bar.
+    Picker's create panel, rebuilds the group chips after every change, searches as you type (results swapped in place)
+    and opens the Manage dialog over the Manage link (which leads to the no-JS groups page). On phones the row scrolls
+    sideways and Manage is pinned as an icon at the end of the sticky search bar.
 --}}
 @php
     $activeGroup = $ungroupedOnly ? 'none' : ($group?->id);
-    $chipUrl = fn ($value) => route('admin.notes.index', array_filter(['q' => $search, 'group' => $value, 'view' => in_array(request()->query('view'), ['grid', 'list'], true) ? request()->query('view') : null], fn ($item) => filled($item)));
-    $ungroupedCount = max(0, $total - $groups->sum('notes_count'));
+    $viewQuery = in_array(request()->query('view'), ['grid', 'list'], true) ? request()->query('view') : null;
+    $chipUrl = fn ($value, $term = null) => route('admin.notes.index', array_filter(['q' => $term ?? $search, 'group' => $value, 'view' => $viewQuery], fn ($item) => filled($item)));
 @endphp
 <form method="GET" action="{{ route('admin.notes.index') }}" role="search" data-note-filters
       class="flex flex-col gap-3 max-sm:sticky max-sm:top-0 max-sm:z-20 max-sm:-mx-5 max-sm:bg-canvas/95 max-sm:px-5 max-sm:py-3 max-sm:backdrop-blur">
@@ -26,17 +27,16 @@
             <x-ui.icon name="search" size="18" class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-icon-secondary" />
             <input id="notes-search" type="search" name="q" value="{{ $search }}" placeholder="{{ __('Search notes') }}" maxlength="200" dir="auto" enterkeyhint="search"
                    class="h-11 w-full rounded-md border border-line bg-surface ps-10 pe-10 text-base text-fg placeholder:text-fg-tertiary focus:border-line-focus focus:ring-4 focus:ring-brand/20 focus:outline-none sm:h-10 sm:text-sm [&::-webkit-search-cancel-button]:hidden">
-            @if ($search !== '')
-                <a href="{{ $chipUrl($activeGroup) }}" aria-label="{{ __('Clear search') }}" title="{{ __('Clear search') }}"
-                   class="absolute end-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-icon-primary hover:bg-subtle">
-                    <x-ui.icon name="x" size="16" />
-                </a>
-            @endif
+            <x-ui.icon name="loader" size="16" data-search-spinner class="pointer-events-none absolute end-10 top-1/2 hidden -translate-y-1/2 text-icon-secondary motion-safe:animate-spin" />
+            <a href="{{ $chipUrl($activeGroup, '') }}" data-search-clear aria-label="{{ __('Clear search') }}" title="{{ __('Clear search') }}" @if ($search === '') hidden @endif
+               class="absolute end-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-icon-primary hover:bg-subtle">
+                <x-ui.icon name="x" size="16" />
+            </a>
         </div>
-        <button type="button" data-open-manage hidden aria-label="{{ __('Manage groups') }}" title="{{ __('Manage groups') }}"
-                class="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-line bg-surface text-icon-primary hover:bg-subtle sm:hidden">
+        <a href="{{ route('admin.note-groups.index') }}" data-open-manage aria-label="{{ __('Manage groups') }}" title="{{ __('Manage groups') }}"
+           class="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-line bg-surface text-icon-primary hover:bg-subtle sm:hidden">
             <x-ui.icon name="settings" size="18" />
-        </button>
+        </a>
         {{-- Figma "View Toggle" (163:6418). Plain submit buttons without JavaScript (?view=); the script switches in place. --}}
         <div role="group" aria-label="{{ __('Layout') }}" class="inline-flex h-9 shrink-0 items-center gap-0.5 rounded-[10px] border border-line bg-subtle p-0.5">
             @foreach (['grid' => ['layout-grid', __('Grid view')], 'list' => ['list', __('List view')]] as $value => [$iconName, $label])
@@ -84,10 +84,10 @@
             {{ __('No groups yet — create groups like “Clients” or “Ideas” to sort your notes.') }}
         </p>
 
-        <button type="button" data-open-manage hidden class="ms-auto hidden h-8 sm:inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 text-xs/4 font-semibold text-fg-secondary hover:bg-subtle">
+        <a href="{{ route('admin.note-groups.index') }}" data-open-manage class="ms-auto hidden h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs/4 font-semibold text-fg-secondary hover:bg-subtle sm:inline-flex">
             <x-ui.icon name="settings" size="16" />
             {{ __('Manage') }}
-        </button>
+        </a>
     </nav>
     <p data-chip-error role="alert" class="hidden items-center gap-1.5 text-xs text-fg-danger"></p>
 </form>

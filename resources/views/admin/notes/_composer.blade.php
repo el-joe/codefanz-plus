@@ -4,11 +4,11 @@
     saves over JSON and handles Esc / Close (save when something was typed, otherwise collapse).
 --}}
 @php
-    $oldGroupId = old('note_group_id') !== null && old('note_group_id') !== '' ? (int) old('note_group_id') : null;
+    $oldGroupIds = array_map('intval', array_filter((array) old('note_group_ids', []), 'filled'));
     $hasError = $errors->has('title') || $errors->has('content');
 @endphp
 <form id="note-composer" method="POST" action="{{ route('admin.notes.store') }}" data-note-composer data-state="expanded"
-      data-note-tone="{{ $groups->firstWhere('id', $oldGroupId)?->color->value ?? 'default' }}" @if ($hasError) data-error @endif
+      data-note-tone="{{ $groups->first(fn ($group) => in_array($group->id, $oldGroupIds, true))?->color->value ?? 'default' }}" @if ($hasError) data-error @endif
       class="group/composer mx-auto flex w-full max-w-[600px] flex-col rounded-[14px] border border-(--note-border) bg-(--note-bg) text-note-text shadow-xs transition-colors focus-within:shadow-md data-error:border-line-danger">
     @csrf
     <div class="flex items-start gap-1 ps-5 pe-3 pt-3.5 group-data-[state=collapsed]/composer:hidden">
@@ -48,7 +48,7 @@
     </p>
 
     <div class="flex flex-wrap items-center gap-2 px-4 pt-3 pb-3 group-data-[state=collapsed]/composer:hidden">
-        @include('admin.notes._group-select', ['id' => 'composer-group', 'groups' => $groups, 'selected' => $oldGroupId])
+        @include('admin.notes._group-select', ['id' => 'composer-group', 'groups' => $groups, 'selected' => $oldGroupIds])
         <div class="ms-auto flex items-center gap-2">
             <button type="button" data-composer-close hidden class="rounded-md px-3 py-1.5 text-sm font-semibold text-fg-brand hover:bg-black/5 dark:hover:bg-white/10">{{ __('Close') }}</button>
             <x-ui.button size="sm">{{ __('Save') }}</x-ui.button>

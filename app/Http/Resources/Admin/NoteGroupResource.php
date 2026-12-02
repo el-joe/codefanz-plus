@@ -7,7 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * A note group as the notes page and its manage-groups dialog need it. notes_count is present only when loaded.
+ * A note group as the notes page and its manage-groups dialog need it. notes_count (present only when loaded) counts
+ * the non-trashed notes in the group; a note in several groups counts once in each.
  *
  * @mixin NoteGroup
  */
