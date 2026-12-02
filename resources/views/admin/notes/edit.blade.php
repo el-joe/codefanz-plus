@@ -1,8 +1,7 @@
 {{-- No-JavaScript fallback of the note editor dialog: the same card, as a page. --}}
 @php
     $groups ??= auth()->user()->noteGroups()->ordered()->get();
-    $selectedGroupId = old('note_group_id', $note->note_group_id);
-    $selectedGroupId = $selectedGroupId === null || $selectedGroupId === '' ? null : (int) $selectedGroupId;
+    $selectedGroupIds = array_map('intval', array_filter((array) old('note_group_ids', $note->groups->modelKeys()), 'filled'));
 @endphp
 <x-layouts.admin :title="__('Edit note')" :crumb="__('Notes')">
     <div data-note-tone="{{ $note->color->value }}" class="mx-auto flex w-full max-w-[640px] flex-col gap-4 rounded-[20px] border border-(--note-border) bg-(--note-bg) px-6 pt-5 pb-4 text-note-text shadow-xl max-sm:px-5">
@@ -31,7 +30,7 @@
             @endif
             <p class="text-xs/[18px] text-note-text-muted">{{ __('Edited :time', ['time' => $note->updated_at?->diffForHumans()]) }}</p>
             <div class="flex flex-wrap items-center gap-2">
-                @include('admin.notes._group-select', ['id' => 'group', 'groups' => $groups, 'selected' => $selectedGroupId])
+                @include('admin.notes._group-select', ['id' => 'group', 'groups' => $groups, 'selected' => $selectedGroupIds])
                 <div class="ms-auto flex items-center gap-2">
                     <x-ui.button variant="ghost" :href="route('admin.notes.index')">{{ __('Cancel') }}</x-ui.button>
                     <x-ui.button>{{ __('Save') }}</x-ui.button>

@@ -7,9 +7,9 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Moves a note into one of the owner's groups, or out of any group with a null note_group_id.
+ * Replaces a note's groups with exactly the given ones; an empty list (or null) leaves it in no group.
  */
-class AssignNoteGroupRequest extends FormRequest
+class SyncNoteGroupsRequest extends FormRequest
 {
     use ValidatesNote;
 
@@ -23,8 +23,6 @@ class AssignNoteGroupRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'note_group_id' => ['present', ...$this->noteGroupIdRules()],
-        ];
+        return $this->noteGroupIdsRules('present');
     }
 }

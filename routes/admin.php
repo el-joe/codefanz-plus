@@ -94,7 +94,9 @@ Route::middleware('two-factor')->group(function (): void {
         Route::delete('notes/{note}', [NoteController::class, 'destroy'])->whereNumber('note')->name('notes.destroy');
         Route::post('notes/{trashedNote}/restore', [NoteController::class, 'restore'])->whereNumber('trashedNote')->name('notes.restore');
         Route::patch('notes/{note}/pin', [NoteController::class, 'togglePin'])->whereNumber('note')->name('notes.pin');
-        Route::patch('notes/{note}/group', [NoteController::class, 'updateGroup'])->whereNumber('note')->name('notes.group');
+        Route::put('notes/{note}/groups', [NoteController::class, 'syncGroups'])->whereNumber('note')->name('notes.groups');
+        Route::post('notes/{note}/groups/{noteGroup}', [NoteController::class, 'attachGroup'])->whereNumber(['note', 'noteGroup'])->name('notes.groups.attach');
+        Route::delete('notes/{note}/groups/{noteGroup}', [NoteController::class, 'detachGroup'])->whereNumber(['note', 'noteGroup'])->name('notes.groups.detach');
 
         Route::post('note-groups', [NoteGroupController::class, 'store'])->name('note-groups.store');
         Route::patch('note-groups/reorder', [NoteGroupController::class, 'reorder'])->name('note-groups.reorder');
