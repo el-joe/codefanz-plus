@@ -7,9 +7,9 @@ use App\Enums\KillSwitchKey;
 use App\Enums\Permission;
 use App\Enums\PostStatus;
 use App\Enums\ProjectStatus;
-use App\Enums\RadarProjectStatus;
 use App\Enums\SocialPostStatus;
 use App\Enums\TicketStatus;
+use App\Enums\WatchedProjectStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\ChangeRequest;
@@ -17,10 +17,10 @@ use App\Models\ContactMessage;
 use App\Models\Lead;
 use App\Models\Post;
 use App\Models\Project;
-use App\Models\RadarProject;
 use App\Models\SocialPost;
 use App\Models\SupportTicket;
 use App\Models\User;
+use App\Models\WatchedProject;
 use App\Services\KillSwitches;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -91,8 +91,8 @@ class DashboardController extends Controller
             $cards[] = ['key' => 'social', 'label' => __('Scheduled posts'), 'value' => SocialPost::query()->where('status', SocialPostStatus::Scheduled)->count(), 'hint' => __('Social media'), 'icon' => 'calendar-clock', 'tone' => 'brand', 'route' => 'admin.social.posts.index'];
         }
 
-        if ($user->can(Permission::RadarView->value)) {
-            $cards[] = ['key' => 'radar', 'label' => __('New opportunities'), 'value' => RadarProject::query()->where('status', RadarProjectStatus::New)->count(), 'hint' => __('Freelance Radar'), 'icon' => 'radar', 'tone' => 'accent', 'route' => 'admin.radar.index'];
+        if ($user->can(Permission::ProjectWatchView->value)) {
+            $cards[] = ['key' => 'project_watch', 'label' => __('New opportunities'), 'value' => WatchedProject::query()->where('status', WatchedProjectStatus::New)->count(), 'hint' => __('Mostaql watch'), 'icon' => 'radar', 'tone' => 'accent', 'route' => 'admin.project-watch.index'];
         }
 
         return $cards;

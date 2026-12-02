@@ -6,6 +6,7 @@ use App\Actions\Automation\SaveAutomationWorkflow;
 use App\Enums\AutomationAction;
 use App\Enums\AutomationDirection;
 use App\Enums\AutomationEvent;
+use App\Enums\AutomationReport;
 use App\Enums\AutomationRunStatus;
 use App\Enums\KillSwitchKey;
 use App\Enums\Permission;
@@ -141,6 +142,7 @@ class AutomationController extends Controller
             'directions' => AutomationDirection::options(),
             'events' => AutomationEvent::subscribable(),
             'actions' => AutomationAction::options(),
+            'reports' => array_map(fn (AutomationReport $report): string => $report->value, AutomationReport::cases()),
             'staff' => User::query()->holdingPermission(Permission::AdminAccess)->where('is_active', true)->orderBy('name')->pluck('name', 'id'),
         ];
     }

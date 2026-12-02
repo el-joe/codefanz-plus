@@ -40,5 +40,7 @@
         <env name="SEED_OWNER_PASSWORD" value=""/>
         <env name="SEED_OWNER_2FA_SECRET" value=""/>
         <env name="SEED_OWNER_RECOVERY_CODE" value=""/>
+        <!-- A local .env may allow private outbound URLs (n8n on 127.0.0.1); tests always run with the SSRF guard on. -->
+        <env name="ALLOW_PRIVATE_OUTBOUND" value="false"/>
     </php>
 </phpunit>

@@ -1,0 +1,878 @@
+{
+  "id": "cfzSalesEvents13",
+  "name": "13 - Sales & support events (signed webhook)",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f2f420d5-07e4-5efb-a242-5662871f2289",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 13 · Sales & support events (webhook from CodeFanz)\nLaravel → `POST /webhook/codefanz-sales-events` (outbound workflow **n8n: Sales & support events**). Same verification/dedupe as 10.\n- `lead.created` → **92** drafts a first reply (FreeLLMAPI → Ollama) → stored as a **lead note** through the signed inbound\n  endpoint *n8n: add lead note* (91 POST) → instant alert with the draft\n- `lead.status_changed` → won 🎉 / lost / progress message with next steps\n- `payment.succeeded` → payment confirmed + thank-you reminder\n- `ticket.opened` → alert, level by priority (urgent = error, high = warning)\n- `test.ping` → confirmation · stale leads are handled by **15** (daily)",
+        "height": 320,
+        "width": 780,
+        "color": 7
+      },
+      "id": "cd4e84c3-a251-546e-9fa7-48466c51b0d9",
+      "name": "About 13",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "codefanz-sales-events",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "3508922e-bf6e-5c53-9005-7e277c8f43b7",
+      "name": "CodeFanz webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4fc15ac9-4719-5e6e-81f1-0bc3814d8440"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Manual run: a signed sample delivery shaped exactly like the Webhook node output (headers + raw body as binary).\nconst crypto = require('crypto');\nconst secret = String($env.CODEFANZ_WEBHOOK_SECRET_SALES || '');\nconst payload = {\n  id: 'manual-' + Date.now(), event: 'lead.created', occurred_at: new Date().toISOString(),\n  data: { lead: { reference: 'LD-SAMPLE', source: 'quote_form', status: 'new', priority: 'normal', preferred_locale: 'ar', country: 'EG',\n    budget_range: 'under_5k', created_at: new Date().toISOString(), admin_url: String($env.CODEFANZ_SITE_URL || '') + '/admin/leads' } },\n};\nconst raw = JSON.stringify(payload);\nconst ts = String(Math.floor(Date.now() / 1000));\nreturn [{ json: { headers: {\n    'x-codefanz-timestamp': ts,\n    'x-codefanz-signature': 'sha256=' + crypto.createHmac('sha256', secret).update(ts + '.' + raw).digest('hex'),\n    'x-codefanz-delivery': payload.id, 'x-codefanz-event': payload.event,\n  }, body: payload, sample: true },\n  binary: { data: { data: Buffer.from(raw, 'utf8').toString('base64'), mimeType: 'application/json' } } }];\n"
+      },
+      "id": "9662fb86-762a-53f6-8486-cb9dd6734124",
+      "name": "Signed sample delivery",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// CodeFanz signs every delivery: X-CodeFanz-Signature = \"sha256=\" + hex HMAC-SHA256(secret, \"{X-CodeFanz-Timestamp}.{raw body}\").\n// Checks (cheapest first): secret configured, raw body present, timestamp fresh, signature (constant time), then the\n// delivery id must be new (Laravel retries reuse it) — remembered in workflow static data (production runs only).\nconst crypto = require('crypto');\nconst secret = String($env.CODEFANZ_WEBHOOK_SECRET_SALES || '');\nconst tolerance = Number($env.CODEFANZ_SIGNATURE_TOLERANCE_SECONDS || 300);\nconst item = $input.first();\nconst h = item.json.headers || {};\nconst ts = String(h['x-codefanz-timestamp'] || '');\nconst sig = String(h['x-codefanz-signature'] || '').trim();\nconst delivery = String(h['x-codefanz-delivery'] || '');\nconst reject = (reason, status) => [{ json: { valid: false, duplicate: false, reason, status, delivery } }];\nif (!secret) return reject('n8n secret CODEFANZ_WEBHOOK_SECRET_SALES is not configured (run n8n/provision.sh)', 503);\nconst b = item.binary && item.binary.data;\nconst raw = b && b.data ? Buffer.from(b.data, 'base64').toString('utf8') : '';\nif (!raw) return reject('empty or missing raw body', 400);\nif (!/^\\d+$/.test(ts) || Math.abs(Math.floor(Date.now() / 1000) - Number(ts)) > tolerance) return reject('stale or missing timestamp', 401);\nconst expected = 'sha256=' + crypto.createHmac('sha256', secret).update(ts + '.' + raw).digest('hex');\nconst a = Buffer.from(expected), g = Buffer.from(sig);\nif (a.length !== g.length || !crypto.timingSafeEqual(a, g)) return reject('invalid signature', 401);\nif (!/^[A-Za-z0-9._:-]{1,100}$/.test(delivery)) return reject('missing delivery id', 400);\nlet payload;\ntry { payload = JSON.parse(raw); } catch (e) { return reject('invalid json', 400); }\nconst state = $getWorkflowStaticData('global');\nconst seen = state.deliveries || {};\nconst now = Date.now();\nfor (const [k, t] of Object.entries(seen)) if (now - t > 48 * 3600 * 1000) delete seen[k];\nconst duplicate = !!seen[delivery];\nseen[delivery] = seen[delivery] || now;\nconst keys = Object.keys(seen);\nif (keys.length > 500) keys.sort((x, y) => seen[x] - seen[y]).slice(0, keys.length - 500).forEach((k) => delete seen[k]);\nstate.deliveries = seen;\nreturn [{ json: { valid: true, duplicate, reason: duplicate ? 'duplicate delivery' : null, status: 200, delivery,\n  event: String(payload.event || h['x-codefanz-event'] || ''), payload } }];\n"
+      },
+      "id": "6fcb92b7-063c-5f7b-bfac-cb4d8a3dc085",
+      "name": "Verify signature + dedupe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "78c4198b-3d3f-5149-9060-d8275dff9abe",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "11d38313-b0c4-5408-aaa6-4bf4bca81463",
+      "name": "Signature valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.reason }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "e1190832-b6a6-5f15-8944-0789c782c669",
+      "name": "Reject (401)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "069c5913-0ec9-5a96-8ee5-fa622a2c594f",
+              "leftValue": "={{ $json.duplicate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "701b1cb6-c1cf-5264-9498-ba022fe7845b",
+      "name": "Already processed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"duplicate\", delivery: $json.delivery }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "393b61ed-b494-5527-acd2-0363b6e2fded",
+      "name": "Duplicate (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"accepted\", delivery: $json.delivery }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "6eef2c8d-aa11-5457-9dc2-0a661462b9d0",
+      "name": "Accept (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const v = $('Verify signature + dedupe').first().json;\nreturn [{ json: { event: v.event, delivery: v.delivery, data: (v.payload || {}).data || {}, occurred_at: (v.payload || {}).occurred_at } }];\n"
+      },
+      "id": "73a12381-e560-5393-bd09-075bd4839d5e",
+      "name": "Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a9e9dd3c-071e-5272-82d0-791d4d2d2dd2",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "lead.created",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "lead.created"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7ee76ad8-18ab-5739-a85c-110fd128fa39",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "lead.status_changed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "lead.status_changed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a9c786b1-8913-5a4f-b28b-b841f59f6b03",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "payment.succeeded",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "payment.succeeded"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "564ac942-6fa5-52d6-8338-6c12d3b880d9",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "ticket.opened",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ticket.opened"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cdb74ac9-1b99-5d8a-925f-3e81bb8965c5",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "test.ping",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "test.ping"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "7a03df31-69b3-54e2-a86c-d0ef6e084e83",
+      "name": "Route by event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const SITE = String($env.CODEFANZ_SITE_URL || '').replace(/\\/+$/, '');\nconst num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });\nconst pct = (v) => (v === null || v === undefined) ? '—' : num(v) + '%';\nconst usd = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });\nconst clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst cairo = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '—';\nconst VERDICT_AR = { apply: 'يستحق التقدم', maybe: 'ربما', skip: 'غير مناسب', not_analyzed: 'بدون تحليل' };\nconst requireOk = (results) => {\n  const bad = results.filter((r) => !r.ok);\n  if (bad.length) throw new Error('CodeFanz API failed: ' + bad.map((r) => `${r.label} -> ${r.status} ${r.error}`).join('; '));\n};\nconst SOURCE_AR = { quote_form: 'طلب عرض سعر', contact_form: 'نموذج التواصل', ai_assistant: 'المساعد الذكي', manual: 'إدخال يدوي', mcp: 'MCP', project_watch: 'مستقل', automation: 'أتمتة' };\n// New lead: prepare an AI prompt for a first-reply draft (no personal data unless the outbound workflow allows it).\nconst { data } = $input.first().json;\nconst l = data.lead || {};\nconst ar = (l.preferred_locale || 'ar') === 'ar';\nconst facts = [`source: ${l.source}`, `priority: ${l.priority}`, `preferred language: ${l.preferred_locale}`, `country: ${l.country || 'unknown'}`,\n  `budget range: ${l.budget_range || 'unknown'}`, l.company ? `company: ${l.company}` : null, l.name ? `name: ${l.name}` : null].filter(Boolean).join('\\n');\nreturn [{ json: {\n  purpose: 'lead-first-reply', max_tokens: 450, temperature: 0.5,\n  system: 'You write short, warm, professional first replies for CodeFanz, a software company (web apps, Laravel, Vue, Flutter mobile apps, n8n automation, AI integrations). Never invent prices, dates or facts. Ask 2-3 qualifying questions. Sign as \"فريق CodeFanz\" / \"The CodeFanz team\".',\n  prompt: `A new lead arrived. Facts:\\n${facts}\\n\\nWrite the first reply ${ar ? 'in Arabic (Egyptian-friendly Modern Standard Arabic)' : 'in English'} (max 110 words), ready to paste in an email. No subject line.`,\n} }];\n"
+      },
+      "id": "ac7af999-6fc9-59bb-b3dd-24acd77a2611",
+      "name": "Lead: AI prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cfzAiComplete092"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "3b81c7dc-6db3-59f1-8879-d8ba0309e30f",
+      "name": "Draft first reply (AI)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2020,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const SITE = String($env.CODEFANZ_SITE_URL || '').replace(/\\/+$/, '');\nconst num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });\nconst pct = (v) => (v === null || v === undefined) ? '—' : num(v) + '%';\nconst usd = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });\nconst clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst cairo = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '—';\nconst VERDICT_AR = { apply: 'يستحق التقدم', maybe: 'ربما', skip: 'غير مناسب', not_analyzed: 'بدون تحليل' };\nconst requireOk = (results) => {\n  const bad = results.filter((r) => !r.ok);\n  if (bad.length) throw new Error('CodeFanz API failed: ' + bad.map((r) => `${r.label} -> ${r.status} ${r.error}`).join('; '));\n};\nconst SOURCE_AR = { quote_form: 'طلب عرض سعر', contact_form: 'نموذج التواصل', ai_assistant: 'المساعد الذكي', manual: 'إدخال يدوي', mcp: 'MCP', project_watch: 'مستقل', automation: 'أتمتة' };\nconst l = ($('Event').first().json.data || {}).lead || {};\nconst ai = $input.first().json;\nconst draft = ai.ok ? ai.text : '';\nconst store = String($env.CODEFANZ_LEAD_NOTE_ENABLED || 'true') === 'true' && !!draft && !!l.reference && !String(l.reference).startsWith('LD-SAMPLE');\nreturn [{ json: { store, draft, ai_provider: ai.provider, ai_attempts: ai.attempts, lead: l,\n  request: { label: 'lead_note', method: 'POST', action: 'lead_note', body: { lead_reference: l.reference,\n    body: `مسودة رد أولي مقترحة من n8n (AI · ${ai.provider || '-'}) — راجعها قبل الإرسال:\\n\\n${draft}` } } } }];\n"
+      },
+      "id": "d5a70502-74aa-54f4-af5a-99d7069ec0bc",
+      "name": "Build lead note",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2240,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7c3dd622-017d-5dfa-ba12-0abadc0603ee",
+              "leftValue": "={{ $json.store }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "315b8ee9-9917-54d4-8d46-4c3491a20c0f",
+      "name": "Store draft as lead note?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2460,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $input.first().json.request }];\n"
+      },
+      "id": "bcdd558a-921a-5aba-8f17-4474b9473cbe",
+      "name": "Lead note request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2680,
+        -520
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cfzLaravelApiR91"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "a8dbd670-1d13-5723-accd-4af3174e3d7d",
+      "name": "Add lead note (signed)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2900,
+        -520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const SITE = String($env.CODEFANZ_SITE_URL || '').replace(/\\/+$/, '');\nconst num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });\nconst pct = (v) => (v === null || v === undefined) ? '—' : num(v) + '%';\nconst usd = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });\nconst clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst cairo = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '—';\nconst VERDICT_AR = { apply: 'يستحق التقدم', maybe: 'ربما', skip: 'غير مناسب', not_analyzed: 'بدون تحليل' };\nconst requireOk = (results) => {\n  const bad = results.filter((r) => !r.ok);\n  if (bad.length) throw new Error('CodeFanz API failed: ' + bad.map((r) => `${r.label} -> ${r.status} ${r.error}`).join('; '));\n};\nconst SOURCE_AR = { quote_form: 'طلب عرض سعر', contact_form: 'نموذج التواصل', ai_assistant: 'المساعد الذكي', manual: 'إدخال يدوي', mcp: 'MCP', project_watch: 'مستقل', automation: 'أتمتة' };\nconst n = $('Build lead note').first().json;\nconst l = n.lead;\nconst noteRes = ('method' in $json && $json.label === 'lead_note') ? $json : null;\nconst lines = [\n  `المرجع: ${l.reference} — المصدر: ${SOURCE_AR[l.source] || l.source} — الأولوية: ${l.priority}`,\n  `اللغة: ${l.preferred_locale || '—'} — الدولة: ${l.country || '—'} — الميزانية: ${l.budget_range || '—'}`,\n];\nif (l.name || l.company) lines.push(`العميل: ${[l.name, l.company].filter(Boolean).join(' — ')}`);\nif (n.draft) {\n  lines.push('', `✍️ مسودة رد أولي (AI · ${n.ai_provider}):`, clip(n.draft, 1200));\n  lines.push(noteRes ? (noteRes.ok ? '✅ حُفظت المسودة كملاحظة على العميل المحتمل.' : `⚠️ تعذر حفظ المسودة كملاحظة: ${noteRes.status} ${noteRes.error}`) : '(لم تُحفظ كملاحظة)');\n} else {\n  lines.push('', `(مسودة الرد غير متاحة: ${(n.ai_attempts || []).map((a) => a.provider + ' ' + (a.status || '') + ' ' + clip(a.error || '', 60)).join(' | ') || 'AI disabled'})`);\n}\nlines.push('', 'رد خلال ساعة يرفع فرص الإغلاق — ابدأ من لوحة التحكم.');\nreturn [{ json: { title: `عميل محتمل جديد ${l.reference}${l.priority === 'high' ? ' (أولوية عالية)' : ''}`, text: lines.join('\\n'),\n  level: l.priority === 'high' ? 'urgent' : 'info', source: '13-sales-events', link: l.admin_url } }];\n"
+      },
+      "id": "88eb289a-bb29-59d8-9256-d4b62f0de276",
+      "name": "Lead message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const SITE = String($env.CODEFANZ_SITE_URL || '').replace(/\\/+$/, '');\nconst num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });\nconst pct = (v) => (v === null || v === undefined) ? '—' : num(v) + '%';\nconst usd = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });\nconst clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst cairo = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '—';\nconst VERDICT_AR = { apply: 'يستحق التقدم', maybe: 'ربما', skip: 'غير مناسب', not_analyzed: 'بدون تحليل' };\nconst requireOk = (results) => {\n  const bad = results.filter((r) => !r.ok);\n  if (bad.length) throw new Error('CodeFanz API failed: ' + bad.map((r) => `${r.label} -> ${r.status} ${r.error}`).join('; '));\n};\n\nconst { data } = $input.first().json;\nconst l = data.lead || {};\nconst AR = { new: 'جديد', contacted: 'تم التواصل', qualified: 'مؤهل', proposal: 'عرض سعر', negotiation: 'تفاوض', won: 'تم الكسب', lost: 'خسارة' };\nconst won = data.to === 'won', lost = data.to === 'lost';\nconst lines = [`${l.reference}: ${AR[data.from] || data.from} ← ${AR[data.to] || data.to}`];\nif (won) lines.push('', '🎉 مبروك! الخطوة التالية: أنشئ العميل والمشروع ورابط الدفع للدفعة الأولى، وأرسل رسالة ترحيب.');\nif (lost) lines.push('', 'سجّل سبب الخسارة في الملاحظات، وجدول متابعة بعد 60 يومًا إن كان مناسبًا.');\nreturn [{ json: { title: won ? `تم كسب ${l.reference} 🎉` : `تغيّرت حالة ${l.reference}`, text: lines.join('\\n'),\n  level: won ? 'urgent' : 'info', source: '13-sales-events', link: l.admin_url } }];\n"
+      },
+      "id": "f7f2f21d-3a3e-56a7-9222-432155b8bc14",
+      "name": "Status message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const SITE = String($env.CODEFANZ_SITE_URL || '').replace(/\\/+$/, '');\nconst num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });\nconst pct = (v) => (v === null || v === undefined) ? '—' : num(v) + '%';\nconst usd = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });\nconst clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst cairo = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '—';\nconst VERDICT_AR = { apply: 'يستحق التقدم', maybe: 'ربما', skip: 'غير مناسب', not_analyzed: 'بدون تحليل' };\nconst requireOk = (results) => {\n  const bad = results.filter((r) => !r.ok);\n  if (bad.length) throw new Error('CodeFanz API failed: ' + bad.map((r) => `${r.label} -> ${r.status} ${r.error}`).join('; '));\n};\n\nconst { data } = $input.first().json;\nconst p = data.payment || {};\nconst amount = (Number(p.amount_minor || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\nconst lines = [`المرجع: ${p.reference} — ${amount} ${p.currency} عبر ${p.gateway}`, `وقت الدفع: ${cairo(p.paid_at)} (القاهرة)`, '',\n  'اقتراح: أرسل للعميل رسالة شكر مع الإيصال/الفاتورة وأخبره بالخطوة التالية في المشروع.'];\nreturn [{ json: { title: `💰 دفعة مؤكدة: ${amount} ${p.currency}`, text: lines.join('\\n'), level: 'urgent', source: '13-sales-events', link: p.admin_url } }];\n"
+      },
+      "id": "1c8bf8fb-5107-5f96-a767-719a8f44a719",
+      "name": "Payment message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const SITE = String($env.CODEFANZ_SITE_URL || '').replace(/\\/+$/, '');\nconst num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });\nconst pct = (v) => (v === null || v === undefined) ? '—' : num(v) + '%';\nconst usd = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });\nconst clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst cairo = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '—';\nconst VERDICT_AR = { apply: 'يستحق التقدم', maybe: 'ربما', skip: 'غير مناسب', not_analyzed: 'بدون تحليل' };\nconst requireOk = (results) => {\n  const bad = results.filter((r) => !r.ok);\n  if (bad.length) throw new Error('CodeFanz API failed: ' + bad.map((r) => `${r.label} -> ${r.status} ${r.error}`).join('; '));\n};\n\nconst { data } = $input.first().json;\nconst t = data.ticket || {};\nconst LEVEL = { urgent: 'error', high: 'warning', normal: 'info', low: 'info' };\nconst lines = [`المرجع: ${t.reference} — العميل: ${t.customer || '—'}`, `التصنيف: ${t.category} — الأولوية: ${t.priority} — الحالة: ${t.status}`];\nif (t.subject) lines.push(`الموضوع: ${clip(t.subject, 200)}`);\nif (t.priority === 'urgent' || t.priority === 'high') lines.push('', 'أولوية مرتفعة: رد أولي خلال ساعة.');\nreturn [{ json: { title: `تذكرة دعم جديدة ${t.reference} (${t.priority})`, text: lines.join('\\n'), level: LEVEL[t.priority] || 'info',\n  source: '13-sales-events', link: t.admin_url } }];\n"
+      },
+      "id": "ef1d4afd-6c87-5fc6-91c8-ecb4a979051e",
+      "name": "Ticket message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const { delivery, data } = $input.first().json;\nreturn [{ json: { title: 'اختبار الربط: أحداث المبيعات والدعم → n8n', text: `وصل حدث الاختبار والتوقيع صحيح.\\nDelivery: ${delivery}\\n${JSON.stringify(data).slice(0, 400)}`,\n  level: 'info', source: '13-sales-events' } }];\n"
+      },
+      "id": "77208ecf-cafe-5a74-b830-746dfc71c2db",
+      "name": "Test message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        360
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "622e817f-88df-5e0a-9502-61f12755cf1f",
+      "name": "Unknown event",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cfzNotifyOwner90"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "28f455c6-1671-519b-8d31-5a37e6b3d702",
+      "name": "Notify owner",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3340,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "CodeFanz webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify signature + dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Signed sample delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signed sample delivery": {
+      "main": [
+        [
+          {
+            "node": "Verify signature + dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify signature + dedupe": {
+      "main": [
+        [
+          {
+            "node": "Signature valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature valid?": {
+      "main": [
+        [
+          {
+            "node": "Already processed?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject (401)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already processed?": {
+      "main": [
+        [
+          {
+            "node": "Duplicate (200)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Accept (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accept (200)": {
+      "main": [
+        [
+          {
+            "node": "Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event": {
+      "main": [
+        [
+          {
+            "node": "Route by event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by event": {
+      "main": [
+        [
+          {
+            "node": "Lead: AI prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Status message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Payment message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ticket message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Test message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unknown event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead: AI prompt": {
+      "main": [
+        [
+          {
+            "node": "Draft first reply (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft first reply (AI)": {
+      "main": [
+        [
+          {
+            "node": "Build lead note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build lead note": {
+      "main": [
+        [
+          {
+            "node": "Store draft as lead note?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store draft as lead note?": {
+      "main": [
+        [
+          {
+            "node": "Lead note request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lead message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead note request": {
+      "main": [
+        [
+          {
+            "node": "Add lead note (signed)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add lead note (signed)": {
+      "main": [
+        [
+          {
+            "node": "Lead message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead message": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status message": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment message": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket message": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test message": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "cfzErrorHandle00"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "versionId": "4c6a9e84-0de8-5098-9eda-399e8371fbaf"
+}

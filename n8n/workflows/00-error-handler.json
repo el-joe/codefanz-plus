@@ -1,0 +1,115 @@
+{
+  "id": "cfzErrorHandle00",
+  "name": "00 - Error handler (notify owner)",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 00 · Error handler\nEvery other workflow (except 90) points here (Settings → Error workflow). A failed production run → Arabic message with\nworkflow, node, error and execution link → **90 Notify owner**.",
+        "height": 180,
+        "width": 560,
+        "color": 7
+      },
+      "id": "65404070-00ea-5420-977c-0ffbd6eafc03",
+      "name": "About 00",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c3eb1a5c-8bc7-57e3-b90e-d285a1f7efad",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Error Trigger payload: { execution: { id, url, error, lastNodeExecuted, mode }, workflow: { id, name } }\n// (or { trigger: { error }, workflow } when the trigger node itself failed).\nconst d = $input.first().json;\nconst wf = d.workflow || {};\nconst ex = d.execution || {};\nconst err = ex.error || (d.trigger && d.trigger.error) || {};\nconst node = ex.lastNodeExecuted || (err.node && err.node.name) || '—';\nconst lines = [\n  `سير العمل / Workflow: ${wf.name || '?'} (${wf.id || '?'})`,\n  `العقدة / Node: ${node}`,\n  `الخطأ / Error: ${String(err.message || err.description || 'unknown error').slice(0, 800)}`,\n  `التنفيذ / Execution: ${ex.id || '—'} (${ex.mode || 'trigger'})`,\n  `الوقت: ${new Date().toLocaleString('en-GB', { timeZone: 'Africa/Cairo' })} (القاهرة)`,\n];\nreturn [{ json: { title: `فشل سير عمل n8n: ${wf.name || '?'}`, text: lines.join('\\n'), level: 'error', source: '00-error-handler', link: ex.url || null } }];\n"
+      },
+      "id": "edcb6840-f7cb-54ef-8d21-96608b28a21b",
+      "name": "Build error message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cfzNotifyOwner90"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "f20f292b-bf3c-5ee6-8c1c-63003d3a223a",
+      "name": "Notify owner",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build error message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build error message": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "versionId": "f7580563-4cee-5ce2-a01a-d51201a34352"
+}

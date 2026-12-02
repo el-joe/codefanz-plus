@@ -4,8 +4,8 @@ namespace App\Services\Automation;
 
 use App\Models\Lead;
 use App\Models\Payment;
-use App\Models\RadarProject;
 use App\Models\SupportTicket;
+use App\Models\WatchedProject;
 
 /**
  * Event payloads sent to n8n. Personal data (names, emails, phone numbers, ticket subjects) is only included for
@@ -72,24 +72,56 @@ class AutomationPayloads
     }
 
     /**
+     * A watched Mostaql project (event "project_watch.new_project"). Listing data is public on Mostaql; the client is
+     * only the display name Mostaql shows. Documented in docs/SETUP_RADAR_AND_SOCIAL.md (Mostaql watch → n8n).
+     *
      * @return array<string, mixed>
      */
-    public function radarProject(RadarProject $project): array
+    public function watchedProject(WatchedProject $project, bool $notify): array
     {
-        $project->loadMissing('platform');
-
         return [
             'id' => $project->id,
-            'platform' => $project->platform?->key,
-            'title' => $project->title,
+            'source' => $project->source,
+            'external_id' => $project->external_id,
             'url' => $project->url,
-            'budget' => $project->budgetLabel(),
+            'title' => $project->title,
+            'brief' => $project->brief,
+            'description' => $project->description !== null ? mb_substr($project->description, 0, 8000) : null,
+            'client_name' => $project->client_name,
+            'category' => $project->category,
+            'published_at' => $project->published_at?->toIso8601String(),
+            'bids_count' => $project->bids_count,
+            'budget' => [
+                'min' => $project->budget_min,
+                'max' => $project->budget_max,
+                'currency' => $project->currency,
+                'label' => $project->budgetLabel(),
+            ],
+            'duration' => $project->duration,
             'skills' => $project->skillList(),
-            'language' => $project->language,
             'status' => $project->status->value,
-            'score' => $project->score,
-            'ai_score' => $project->ai_score,
-            'admin_url' => route('admin.radar.projects.show', $project),
+            'keywords' => [
+                'score' => $project->keyword_score,
+                'matched' => array_values((array) ($project->keyword_matches['matched'] ?? [])),
+                'excluded_by' => array_values((array) ($project->keyword_matches['excluded_by'] ?? [])),
+                'below_budget' => (bool) ($project->keyword_matches['below_budget'] ?? false),
+                'matches' => (bool) ($project->keyword_matches['matches'] ?? false),
+            ],
+            'ai' => $project->ai_analyzed_at === null ? null : [
+                'score' => $project->ai_score,
+                'verdict' => $project->ai_verdict?->value,
+                'summary_ar' => $project->ai_summary,
+                'reasons' => array_values((array) $project->ai_reasons),
+                'risks' => array_values((array) $project->ai_risks),
+                'suggested_bid' => $project->ai_suggested_bid,
+                'estimated_days' => $project->ai_estimated_days,
+                'model' => $project->ai_model,
+                'analyzed_at' => $project->ai_analyzed_at->toIso8601String(),
+            ],
+            'ai_error' => $project->ai_error,
+            'proposal' => $project->proposal === null ? null : ['locale' => $project->proposal_locale, 'text' => $project->proposal],
+            'notify' => $notify,
+            'admin_url' => route('admin.project-watch.projects.show', $project),
         ];
     }
 }

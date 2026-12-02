@@ -1,0 +1,5 @@
+# runtime data (sqlite, encryption config, logs, owner credentials), secrets and dependencies — see README.md
+node_modules/
+data/
+.env
+n8n.pid

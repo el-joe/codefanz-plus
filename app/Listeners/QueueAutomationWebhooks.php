@@ -6,8 +6,8 @@ use App\Enums\AutomationEvent;
 use App\Events\LeadCreated;
 use App\Events\LeadStatusChanged;
 use App\Events\PaymentSucceeded;
-use App\Events\RadarProjectScored;
 use App\Events\SupportTicketOpened;
+use App\Events\WatchedProjectDiscovered;
 use App\Models\AutomationWorkflow;
 use App\Services\Automation\AutomationDispatcher;
 use App\Services\Automation\AutomationPayloads;
@@ -50,10 +50,10 @@ class QueueAutomationWebhooks
         ]);
     }
 
-    public function handleRadarProjectScored(RadarProjectScored $event): void
+    public function handleWatchedProjectDiscovered(WatchedProjectDiscovered $event): void
     {
-        $this->dispatcher->dispatch(AutomationEvent::RadarProjectScored, fn (): array => [
-            'project' => $this->payloads->radarProject($event->project),
+        $this->dispatcher->dispatch(AutomationEvent::ProjectWatchNewProject, fn (): array => [
+            'project' => $this->payloads->watchedProject($event->project, $event->notify),
         ]);
     }
 }

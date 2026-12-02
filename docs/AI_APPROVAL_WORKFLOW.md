@@ -50,7 +50,7 @@ Pending ──► UnderReview ──► Approved ──► Applied
 
 - Staff with `ai.use` generate from versioned prompt templates (`prompt_templates` + `prompt_template_versions`,
   managed under `ai.manage` together with the brand voice in `brand_profiles`). Every call goes through
-  `AiGateway`, which checks the feature's kill switches (`ai_content_studio` / `ai_seo` / `ai_social` / `ai_radar`
+  `AiGateway`, which checks the feature's kill switches (`ai_content_studio` / `ai_seo` / `ai_social` / `ai_project_watch`
   plus the `ai_automation` master; the public assistant only `ai_assistant`), the monthly budget (hard stop) and the
   per-user / per-feature caps in Settings → AI limits **before** calling the provider.
 - The system prompt contains only admin-configured text (template, brand voice, glossary) and fixed safety rules.

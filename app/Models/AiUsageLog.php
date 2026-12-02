@@ -9,13 +9,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
  * One AI provider call: tokens, estimated cost (US cents, four decimals), latency and outcome. Never holds prompts.
  */
 #[Fillable([
-    'feature', 'provider', 'model', 'input_tokens', 'output_tokens', 'estimated_cost_minor', 'currency',
+    'feature', 'provider', 'model', 'ai_model_id', 'attempt', 'input_tokens', 'output_tokens', 'estimated_cost_minor', 'currency',
     'latency_ms', 'status', 'error', 'user_id', 'lead_id', 'chat_session_id', 'created_at',
 ])]
 class AiUsageLog extends Model
@@ -37,7 +38,16 @@ class AiUsageLog extends Model
             'output_tokens' => 'integer',
             'estimated_cost_minor' => 'float',
             'latency_ms' => 'integer',
+            'attempt' => 'integer',
         ];
+    }
+
+    /**
+     * @return BelongsTo<AiModel, $this>
+     */
+    public function aiModel(): BelongsTo
+    {
+        return $this->belongsTo(AiModel::class);
     }
 
     /**
