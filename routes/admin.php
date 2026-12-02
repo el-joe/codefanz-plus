@@ -32,6 +32,8 @@ use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\MenuItemController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\NoteController;
+use App\Http\Controllers\Admin\NoteGroupController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentLinkController;
 use App\Http\Controllers\Admin\PortfolioCategoryController;
@@ -82,6 +84,24 @@ Route::put('profile/author', AuthorProfileController::class)->name('profile.auth
 
 Route::middleware('two-factor')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
+    // Personal notes: private to each admin; {note}, {trashedNote} and {noteGroup} only bind the signed-in user's own.
+    Route::get('notes', [NoteController::class, 'index'])->name('notes.index');
+    Route::get('notes/{note}/edit', [NoteController::class, 'edit'])->whereNumber('note')->name('notes.edit');
+    Route::get('note-groups', [NoteGroupController::class, 'index'])->name('note-groups.index');
+    Route::middleware('throttle:120,1')->group(function (): void {
+        Route::post('notes', [NoteController::class, 'store'])->name('notes.store');
+        Route::match(['put', 'patch'], 'notes/{note}', [NoteController::class, 'update'])->whereNumber('note')->name('notes.update');
+        Route::delete('notes/{note}', [NoteController::class, 'destroy'])->whereNumber('note')->name('notes.destroy');
+        Route::post('notes/{trashedNote}/restore', [NoteController::class, 'restore'])->whereNumber('trashedNote')->name('notes.restore');
+        Route::patch('notes/{note}/pin', [NoteController::class, 'togglePin'])->whereNumber('note')->name('notes.pin');
+        Route::patch('notes/{note}/group', [NoteController::class, 'updateGroup'])->whereNumber('note')->name('notes.group');
+
+        Route::post('note-groups', [NoteGroupController::class, 'store'])->name('note-groups.store');
+        Route::patch('note-groups/reorder', [NoteGroupController::class, 'reorder'])->name('note-groups.reorder');
+        Route::match(['put', 'patch'], 'note-groups/{noteGroup}', [NoteGroupController::class, 'update'])->whereNumber('noteGroup')->name('note-groups.update');
+        Route::delete('note-groups/{noteGroup}', [NoteGroupController::class, 'destroy'])->whereNumber('noteGroup')->name('note-groups.destroy');
+    });
+
 
     Route::get('approvals', [ChangeRequestController::class, 'index'])->name('approvals.index');
     Route::post('approvals/bulk', [ChangeRequestController::class, 'bulk'])->middleware('throttle:20,1')->name('approvals.bulk');

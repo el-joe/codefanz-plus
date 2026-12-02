@@ -10,6 +10,7 @@
     $navGroups = [
         ['key' => 'main', 'label' => null, 'icon' => null, 'items' => [
             ['label' => __('Overview'), 'icon' => 'layout-dashboard', 'route' => 'admin.dashboard', 'can' => 'admin.access'],
+            ['label' => __('Notes'), 'icon' => 'sticky-note', 'route' => 'admin.notes.index', 'can' => 'admin.access'],
             ['label' => __('Approvals'), 'icon' => 'clipboard-check', 'route' => 'admin.approvals.index', 'can' => 'viewAny', 'model' => \App\Models\ChangeRequest::class, 'count' => $pendingApprovalsCount ?? null],
         ]],
         ['key' => 'sales', 'label' => __('Sales & CRM'), 'icon' => 'handshake', 'items' => [

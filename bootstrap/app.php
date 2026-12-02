@@ -79,7 +79,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // The consent cookie (written by the banner script) and GA4's own _ga cookie are read as plain text.
         // Rate limits for Fortify's credential routes that Fortify itself does not throttle (M11).
         $middleware->web(append: [ThrottleSensitiveAuthRoutes::class]);
-        $middleware->encryptCookies(except: [AnalyticsConsent::COOKIE, '_ga']);
+        // notes_view: the Notes page grid/list choice, written by resources/js/modules/notes.js (plain grid|list, validated on read).
+        $middleware->encryptCookies(except: [AnalyticsConsent::COOKIE, '_ga', 'notes_view']);
         $middleware->alias([
             'active' => EnsureUserIsActive::class,
             'two-factor' => RequireTwoFactor::class,
