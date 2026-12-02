@@ -1,8 +1,10 @@
 /**
  * Admin Notes page ([data-notes], admin/notes/index): progressive enhancement of a page that already works with
  * plain forms. Adds the collapsing composer, the editor dialog / mobile sheet with debounced autosave, optimistic
- * pin, regroup and delete (with Undo), note groups (picker, chip menu, Manage dialog — see note-groups.js) and the
- * grid / list switch. Note text is only ever written with textContent / value.
+ * pin, group ticks (a note may sit in many groups; attach / detach save at once) and delete (with Undo), note groups
+ * (multi-select picker, chip menu, Manage dialog — see note-groups.js), debounced live search and the grid / list
+ * switch. A card's colour is its first group's colour in the user's group order. Note text is only ever written with
+ * textContent / value.
  */
 import { request } from '../services/http';
 import { toast } from './toast';
@@ -17,20 +19,25 @@ import {
     placeNear,
     renameChipInline,
     renderGroupChips,
-    selectedGroup,
-    setSelectedGroup,
+    selectedColor,
+    selectedGroupIds,
+    setSelectedGroups,
     showError,
     syncGroupSelect,
 } from './note-groups';
 
 const AUTOSAVE_DELAY = 800;
+const SEARCH_DELAY = 300;
 const UNDO_TIMEOUT = 6000;
 const VIEW_KEY = 'codefanz-notes-view';
+const GROUP_PLACEHOLDER = '__GROUP__';
 const PLURAL_ORDER = ['zero', 'one', 'two', 'few', 'many', 'other'];
 const TRASH_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 const UNDO_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="rtl:-scale-x-100"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
 
 const isBlank = (value) => (value ?? '').trim() === '';
+const groupIds = (note) => (note?.groups ?? []).map((group) => group.id);
+const sameIds = (a, b) => a.join() === b.join();
 
 /** Grows a textarea with its content (the mobile sheet lets the textarea fill and scroll instead). */
 function autoGrow(textarea) {
@@ -44,6 +51,17 @@ function autoGrow(textarea) {
 
     textarea.style.height = 'auto';
     textarea.style.height = `${textarea.scrollHeight + 2}px`;
+}
+
+/** GET a server-rendered page as a document (no JSON headers, so the controller answers HTML). */
+async function fetchDocument(url, signal) {
+    const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'text/html' }, signal });
+
+    if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+    }
+
+    return new DOMParser().parseFromString(await response.text(), 'text/html');
 }
 
 export function init() {
@@ -68,16 +86,17 @@ export function init() {
     };
 
     const template = root.querySelector('template[data-note-template]');
-    const sections = {
-        pinned: root.querySelector('[data-notes-section="pinned"]'),
-        others: root.querySelector('[data-notes-section="others"]'),
-    };
-    const gridFor = (pinned) => sections[pinned ? 'pinned' : 'others'].querySelector('[data-notes-grid]');
-    const emptyState = root.querySelector('[data-notes-empty]');
+    const tagTemplate = root.querySelector('template[data-note-tag-template]');
+    // The results region is swapped by live search, so its parts are always looked up fresh.
+    const results = () => root.querySelector('[data-notes-results]');
+    const section = (name) => root.querySelector(`[data-notes-section="${name}"]`);
+    const gridFor = (pinned) => section(pinned ? 'pinned' : 'others').querySelector('[data-notes-grid]');
     const filters = root.querySelector('[data-notes-filters]');
     const countBadge = root.querySelector('[data-notes-count]');
+    const live = root.querySelector('[data-notes-live]');
     const activeGroup = root.dataset.activeGroup ?? '';
     let total = Number(root.dataset.total ?? 0);
+    let ungrouped = Number(root.dataset.ungroupedCount ?? 0);
 
     root.dataset.enhanced = 'true';
 
@@ -87,7 +106,28 @@ export function init() {
 
     // ── Groups ──────────────────────────────────────────────────────────────
     const store = createGroupStore(root);
-    const groupedTotal = () => store.all().reduce((sum, group) => sum + (group.notes_count ?? 0), 0);
+    const groupRef = (group) => ({ id: group.id, name: group.name, color: group.color });
+
+    /** The note with its groups refreshed from the store (names, colours, order) and its colour = the first group's. */
+    const normalize = (note) => {
+        const groups = (note.groups ?? [])
+            .map((group) => store.find(group.id))
+            .filter(Boolean)
+            .sort((a, b) => store.indexOf(a.id) - store.indexOf(b.id))
+            .map(groupRef);
+
+        return { ...note, groups, color: groups[0]?.color ?? 'default' };
+    };
+
+    /** Whether a note belongs in the current group filter (as a reload would show it). */
+    const matchesFilter = (note) => {
+        if (activeGroup === '') {
+            return true;
+        }
+
+        return activeGroup === 'none' ? note.groups.length === 0 : note.groups.some((group) => String(group.id) === activeGroup);
+    };
+
     const chipUrl = (value) => {
         const url = new URL(root.dataset.indexUrl, window.location.origin);
         const current = new URL(window.location.href);
@@ -106,9 +146,52 @@ export function init() {
 
         return url.toString();
     };
-    const refreshChips = () => renderGroupChips(root, store, { total, activeGroup, chipUrl, t });
+    const refreshChips = () => renderGroupChips(root, store, { total, ungrouped, activeGroup, chipUrl, t });
+
+    /**
+     * Moves one note's weight between chip counts: fromIds → toIds (null = the note is absent, e.g. created or
+     * deleted). A note counts once in each of its groups, and in "No group" when it has none.
+     */
+    function moveCounts(fromIds, toIds) {
+        const deltas = {};
+        let ungroupedDelta = 0;
+
+        [[fromIds, -1], [toIds, 1]].forEach(([ids, sign]) => {
+            if (!ids) {
+                return;
+            }
+
+            ids.forEach((id) => {
+                deltas[id] = (deltas[id] ?? 0) + sign;
+            });
+
+            if (ids.length === 0) {
+                ungroupedDelta += sign;
+            }
+        });
+
+        ungrouped = Math.max(0, ungrouped + ungroupedDelta);
+        store.adjustCounts(deltas);
+        refreshChips();
+    }
+
+    /** The server's "No group" count, after changes this page cannot count itself (a deleted group). */
+    async function refreshUngroupedCount() {
+        try {
+            const page = await fetchDocument(window.location.href);
+            const value = page.querySelector('[data-notes]')?.dataset.ungroupedCount;
+
+            if (value !== undefined) {
+                ungrouped = Number(value);
+                refreshChips();
+            }
+        } catch {
+            // Keep the local estimate.
+        }
+    }
+
     const groupSelects = () => [...root.querySelectorAll('[data-note-group-select]')];
-    const picker = createGroupPicker(root.querySelector('[data-group-picker]'), store, { t, ungroupedCount: () => Math.max(0, total - groupedTotal()) });
+    const picker = createGroupPicker(root.querySelector('[data-group-picker]'), store, { t });
     const confirm = createDeleteConfirm(root.querySelector('[data-delete-group]'), { t, choice });
     const deleteGroup = async (group) => {
         if (!(await confirm.ask(group))) {
@@ -137,26 +220,41 @@ export function init() {
     });
 
     store.subscribe((event) => {
-        // A renamed / recoloured group recolours all of its cards at once; a deleted group leaves them ungrouped.
-        if (event.type === 'update' || event.type === 'delete') {
-            const { group } = event;
-            cards().filter((card) => readNote(card).group?.id === group.id).forEach((card) => {
+        // A renamed / recoloured / reordered / deleted group refreshes the tags and colour of every card it touches.
+        if (event.type === 'update' || event.type === 'delete' || event.type === 'reorder') {
+            const affected = new Set(event.affectedNoteIds ?? []);
+            let emptied = 0;
+
+            cards().forEach((card) => {
                 const note = readNote(card);
-                renderCard(card, event.type === 'delete'
-                    ? { ...note, color: 'default', group: null }
-                    : { ...note, color: group.color, group: { id: group.id, name: group.name, color: group.color } });
+                const touched = event.type === 'reorder' || affected.has(note.id) || note.groups.some((group) => group.id === event.group?.id);
+
+                if (!touched) {
+                    return;
+                }
+
+                const next = normalize({ ...note, groups: note.groups.filter((group) => event.type !== 'delete' || group.id !== event.group.id) });
+
+                if (note.groups.length > 0 && next.groups.length === 0) {
+                    emptied += 1;
+                }
+
+                renderCard(card, next);
             });
 
-            if (editor.current()?.group?.id === group.id) {
-                editor.refresh();
+            if (event.type === 'delete') {
+                ungrouped += emptied;
+                refreshUngroupedCount();
             }
+
+            syncSections();
+            editor.refresh();
         }
 
         groupSelects().forEach((select) => syncGroupSelect(select, store, t));
-        const composerSelect = composer?.querySelector('[data-note-group-select]');
 
-        if (composer && composerSelect) {
-            composer.dataset.noteTone = selectedGroup(composerSelect).color;
+        if (composer) {
+            composer.dataset.noteTone = selectedColor(composer.querySelector('[data-note-group-select]'), store);
         }
 
         refreshChips();
@@ -176,7 +274,11 @@ export function init() {
             return;
         }
 
-        if (event.target.closest('[data-open-manage]')) {
+        // Manage links lead to the no-JS groups page; here they open the dialog instead.
+        const manage = event.target.closest('[data-open-manage]');
+
+        if (manage && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+            event.preventDefault();
             manager.open();
 
             return;
@@ -188,9 +290,6 @@ export function init() {
             event.preventDefault();
             picker.open({ anchor: newGroup, createOnly: true });
         }
-    });
-    root.querySelectorAll('[data-open-manage]').forEach((button) => {
-        button.hidden = false;
     });
 
     // ── Grid / list view ────────────────────────────────────────────────────
@@ -241,36 +340,58 @@ export function init() {
         refreshChips();
     }
 
-    function syncSections() {
-        const pinnedCount = gridFor(true).children.length;
-        const othersCount = gridFor(false).children.length;
+    const shown = (grid) => [...grid.children].filter((card) => !card.hidden).length;
 
-        sections.pinned.hidden = pinnedCount === 0;
-        sections.others.hidden = othersCount === 0;
+    function syncSections() {
+        const pinnedCount = shown(gridFor(true));
+        const othersCount = shown(gridFor(false));
+
+        section('pinned').hidden = pinnedCount === 0;
+        section('others').hidden = othersCount === 0 && !section('others').querySelector('nav');
         root.querySelector('[data-notes-others-heading]')?.classList.toggle('sr-only', pinnedCount === 0);
-        emptyState.hidden = pinnedCount + othersCount > 0;
+        root.querySelector('[data-notes-empty]').hidden = pinnedCount + othersCount > 0;
 
         if (filters && total > 0) {
             filters.hidden = false;
         }
     }
 
+    /** The group tags of a card: every group, plus the "+N" More Tag naming those past the second (list rows). */
+    function renderTags(card, groups) {
+        const box = card.querySelector('[data-note-tags]');
+        const more = box.querySelector('[data-note-more-tag]');
+        const hiddenNames = groups.slice(2).map((group) => group.name);
+
+        box.querySelectorAll('[data-note-tag]').forEach((tag) => tag.remove());
+        groups.forEach((group) => {
+            const tag = tagTemplate.content.firstElementChild.cloneNode(true);
+            tag.dataset.groupId = group.id;
+            tag.querySelector('[data-note-tag-dot]').dataset.noteTone = group.color;
+            tag.querySelector('[data-note-tag-name]').textContent = group.name;
+            box.insertBefore(tag, more);
+        });
+
+        more.hidden = hiddenNames.length === 0;
+        more.title = hiddenNames.join(', ');
+        more.querySelector('[data-note-more-count]').textContent = `+${hiddenNames.length}`;
+        more.querySelector('[data-note-more-names]').textContent = hiddenNames.join(', ');
+        box.hidden = groups.length === 0;
+    }
+
     /** Writes a note into a card (also used for template clones). The same markup serves grid and list views. */
-    function renderCard(card, note) {
+    function renderCard(card, raw) {
+        const note = normalize(raw);
         card.dataset.noteJson = JSON.stringify(note);
-        card.dataset.noteTone = note.color ?? 'default';
+        card.dataset.noteTone = note.color;
         card.dataset.titled = String(!isBlank(note.title));
         card.dataset.pinned = String(Boolean(note.is_pinned));
+        card.hidden = !matchesFilter(note);
 
         card.querySelector('[data-note-title]').textContent = note.title ?? '';
         const body = card.querySelector('[data-note-body]');
         body.textContent = note.content ?? '';
         body.hidden = isBlank(note.content);
-
-        const tag = card.querySelector('[data-note-group-tag]');
-        tag.hidden = !note.group;
-        tag.querySelector('[data-note-group-dot]').dataset.noteTone = note.group?.color ?? 'default';
-        tag.querySelector('[data-note-group-name]').textContent = note.group?.name ?? '';
+        renderTags(card, note.groups);
 
         const time = card.querySelector('[data-note-time]');
         time.textContent = note.updated_human ? t('edited', { time: note.updated_human }) : '';
@@ -290,9 +411,35 @@ export function init() {
             form.action = note.urls.destroy;
         });
         card.querySelectorAll('[data-note-group-form]').forEach((form) => {
-            form.action = note.urls.group;
+            form.action = note.urls.groups;
+            form.querySelectorAll('input[name="note_group_ids[]"]').forEach((input) => {
+                input.checked = note.groups.some((group) => String(group.id) === input.value);
+            });
         });
     }
+
+    /** Renders a note the server answered, unless other group changes on the card are still in flight. */
+    function settle(card, serverNote) {
+        if ((card.dataset.pendingGroups ?? '0') !== '0') {
+            renderCard(card, { ...serverNote, groups: readNote(card).groups });
+
+            return;
+        }
+
+        const current = groupIds(readNote(card));
+        const next = normalize(serverNote);
+
+        if (!sameIds([...current].sort(), groupIds(next).sort())) {
+            moveCounts(current, groupIds(next));
+        }
+
+        renderCard(card, next);
+        syncSections();
+    }
+
+    const pending = (card, delta) => {
+        card.dataset.pendingGroups = String(Math.max(0, Number(card.dataset.pendingGroups ?? 0) + delta));
+    };
 
     function createCard(note) {
         const card = template.content.firstElementChild.cloneNode(true);
@@ -336,11 +483,11 @@ export function init() {
 
         try {
             const response = await request(note.urls.pin, { method: 'PATCH' });
-            renderCard(card, response.note);
+            settle(card, response.note);
 
             return response.note;
         } catch (error) {
-            renderCard(card, note);
+            renderCard(card, { ...readNote(card), is_pinned: note.is_pinned });
             restore();
             failed(error);
 
@@ -348,33 +495,86 @@ export function init() {
         }
     }
 
-    /** Optimistic move to a group (null = No group): the card recolours and the chip counts follow at once. */
-    async function regroup(card, group) {
+    /** Optimistically ticks / unticks one group on a note, then attaches / detaches it on the server. */
+    async function toggleNoteGroup(card, group, checked) {
         const note = readNote(card);
-        const fromId = note.group?.id ?? null;
-        const toId = group?.id ?? null;
 
-        if (fromId === toId) {
+        if (note.groups.some((item) => item.id === group.id) === checked) {
             return note;
         }
 
-        renderCard(card, { ...note, color: group?.color ?? 'default', group: group ? { id: group.id, name: group.name, color: group.color } : null });
-        store.adjustCount(fromId, -1);
-        store.adjustCount(toId, 1);
+        const apply = (on) => {
+            const current = readNote(card);
+            const others = current.groups.filter((item) => item.id !== group.id);
+            const next = normalize({ ...current, groups: on ? [...others, groupRef(group)] : others });
+            moveCounts(groupIds(current), groupIds(next));
+            renderCard(card, next);
+            syncSections();
+        };
+
+        apply(checked);
+        pending(card, 1);
 
         try {
-            const response = await request(note.urls.group, { method: 'PATCH', body: { note_group_id: toId } });
-            renderCard(card, response.note);
+            const url = (checked ? note.urls.attach_group : note.urls.detach_group).replace(GROUP_PLACEHOLDER, String(group.id));
+            const response = await request(url, { method: checked ? 'POST' : 'DELETE' });
+            pending(card, -1);
+            settle(card, response.note);
 
             return response.note;
         } catch (error) {
-            renderCard(card, note);
-            store.adjustCount(toId, -1);
-            store.adjustCount(fromId, 1);
+            pending(card, -1);
+            apply(!checked);
             failed(error);
 
             return null;
         }
+    }
+
+    /** Optimistically replaces a note's groups (Clear, the no-JS form), then syncs them on the server. */
+    async function syncNoteGroups(card, ids) {
+        const note = readNote(card);
+        const next = normalize({ ...note, groups: ids.map((id) => store.find(id)).filter(Boolean) });
+        moveCounts(groupIds(note), groupIds(next));
+        renderCard(card, next);
+        syncSections();
+        pending(card, 1);
+
+        try {
+            const response = await request(note.urls.groups, { method: 'PUT', body: { note_group_ids: groupIds(next) } });
+            pending(card, -1);
+            settle(card, response.note);
+
+            return response.note;
+        } catch (error) {
+            pending(card, -1);
+            moveCounts(groupIds(readNote(card)), groupIds(note));
+            renderCard(card, { ...readNote(card), groups: note.groups });
+            syncSections();
+            failed(error);
+
+            return null;
+        }
+    }
+
+    /** Opens the Group Picker for a card: ticks save at once and the card re-renders from the answer. */
+    function openCardPicker(card, anchor, after = () => {}) {
+        picker.open({
+            anchor,
+            selectedIds: groupIds(readNote(card)),
+            onToggle: async (group, checked) => {
+                const note = await toggleNoteGroup(card, group, checked);
+                after(note);
+
+                return Boolean(note);
+            },
+            onClear: async () => {
+                const note = await syncNoteGroups(card, []);
+                after(note);
+
+                return Boolean(note);
+            },
+        });
     }
 
     async function remove(card) {
@@ -384,7 +584,7 @@ export function init() {
         const hadFocus = card.contains(document.activeElement);
 
         card.remove();
-        store.adjustCount(note.group?.id, -1);
+        moveCounts(groupIds(note), null);
         setTotal(total - 1);
         syncSections();
 
@@ -406,7 +606,7 @@ export function init() {
                             const restored = await request(response.undo_url, { method: 'POST' });
                             renderCard(card, restored.note);
                             restore();
-                            store.adjustCount(restored.note.group?.id, 1);
+                            moveCounts(null, groupIds(readNote(card)));
                             setTotal(total + 1);
                             card.querySelector('[data-note-open]')?.focus();
                         } catch (error) {
@@ -417,7 +617,7 @@ export function init() {
             });
         } catch (error) {
             restore();
-            store.adjustCount(note.group?.id, 1);
+            moveCounts(null, groupIds(note));
             setTotal(total + 1);
             failed(error);
         }
@@ -437,12 +637,11 @@ export function init() {
 
         if (trigger) {
             event.preventDefault();
-            const card = trigger.closest('[data-note]');
-            picker.open({ anchor: trigger, selectedId: readNote(card).group?.id ?? null, onSelect: (group) => regroup(card, group) });
+            openCardPicker(trigger.closest('[data-note]'), trigger);
         }
     });
 
-    // List rows on phones: "⋯" opens Pin / Unpin · Move to group · Delete.
+    // List rows on phones: "⋯" opens Pin / Unpin · Groups… · Delete.
     const actionsMenu = root.querySelector('[data-note-actions-menu]');
     let actionsFor = null;
     const closeActions = (focusButton = true) => {
@@ -474,8 +673,11 @@ export function init() {
             return;
         }
 
+        const pinned = Boolean(readNote(card).is_pinned);
+        const pinItem = actionsMenu.querySelector('[data-action="pin"]');
         actionsFor = card;
-        actionsMenu.querySelector('[data-action-pin-label]').textContent = readNote(card).is_pinned ? t('unpin') : t('pin');
+        pinItem.toggleAttribute('data-pinned', pinned);
+        actionsMenu.querySelector('[data-action-pin-label]').textContent = pinned ? t('unpinShort') : t('pinShort');
         actionsMenu.hidden = false;
         placeNear(actionsMenu, more);
         more.setAttribute('aria-expanded', 'true');
@@ -489,12 +691,12 @@ export function init() {
             return;
         }
 
-        closeActions(item.dataset.action !== 'delete');
+        closeActions(item.dataset.action === 'pin');
 
         if (item.dataset.action === 'pin') {
             togglePin(card);
         } else if (item.dataset.action === 'group') {
-            picker.open({ anchor: card.querySelector('[data-note-more]'), selectedId: readNote(card).group?.id ?? null, onSelect: (group) => regroup(card, group) });
+            openCardPicker(card, card.querySelector('[data-note-more]'));
         } else {
             remove(card);
         }
@@ -532,40 +734,61 @@ export function init() {
         } else if (form.matches('[data-note-group-form]')) {
             event.preventDefault();
             form.closest('details').open = false;
-            const id = event.submitter?.value ? Number(event.submitter.value) : null;
-            regroup(card, id ? store.find(id) : null);
+            syncNoteGroups(card, [...form.querySelectorAll('input[name="note_group_ids[]"]:checked')].map((input) => Number(input.value)));
         } else if (form.matches('[data-note-delete-form]')) {
             event.preventDefault();
             remove(card);
         }
     });
 
-    /** Opens the picker for a composer / editor group field and writes the choice back into its select. */
-    function bindGroupField(field, onChange) {
+    /**
+     * Wires a composer / editor groups field: its trigger opens the picker; `handlers` decide what a tick does
+     * (onToggle(group, checked) / onClear() → bool). The ticks live in the field's hidden <select multiple>.
+     */
+    function bindGroupField(field, handlers) {
         const select = field?.querySelector('[data-note-group-select]');
         const trigger = field?.querySelector('[data-group-picker-trigger]');
 
         if (!select || !trigger) {
-            return { open: () => {} };
+            return { open: () => {}, select: null };
         }
 
         const open = (anchor = trigger) => picker.open({
             anchor,
-            selectedId: selectedGroup(select).id,
-            onSelect: (group) => {
-                setSelectedGroup(select, group?.id ?? null, store, t);
-                onChange(selectedGroup(select), group);
-            },
+            selectedIds: selectedGroupIds(select, store),
+            onToggle: (group, checked) => handlers.onToggle(group, checked),
+            onClear: () => handlers.onClear(),
         });
 
         trigger.addEventListener('click', () => open());
-        select.addEventListener('change', () => {
-            setSelectedGroup(select, selectedGroup(select).id, store, t);
-            onChange(selectedGroup(select), store.find(selectedGroup(select).id));
-        });
 
         return { open, select };
     }
+
+    /** Picker handlers that only tick the field's select (nothing is saved until the note is). */
+    const localTicks = (getSelect, onChange) => ({
+        onToggle(group, checked) {
+            const select = getSelect();
+            const ids = new Set(selectedGroupIds(select, store));
+
+            if (checked) {
+                ids.add(group.id);
+            } else {
+                ids.delete(group.id);
+            }
+
+            setSelectedGroups(select, [...ids], store, t);
+            onChange();
+
+            return true;
+        },
+        onClear() {
+            setSelectedGroups(getSelect(), [], store, t);
+            onChange();
+
+            return true;
+        },
+    });
 
     // ── Composer ────────────────────────────────────────────────────────────
     const composer = root.querySelector('[data-note-composer]');
@@ -578,10 +801,11 @@ export function init() {
         const pinShortcut = form.querySelector('[data-composer-shortcut="pin"]');
         const error = form.querySelector('[data-composer-error-text]');
         const close = form.querySelector('[data-composer-close]');
-        const groupField = bindGroupField(form.querySelector('[data-note-group-field]'), ({ color }) => {
-            form.dataset.noteTone = color;
-        });
-        const group = groupField.select;
+        let group = null;
+        const groupField = bindGroupField(form.querySelector('[data-note-group-field]'), localTicks(() => group, () => {
+            form.dataset.noteTone = selectedColor(group, store);
+        }));
+        group = groupField.select;
         let quiet = false;
 
         close.hidden = false;
@@ -614,7 +838,7 @@ export function init() {
         };
         const reset = () => {
             form.reset();
-            setSelectedGroup(group, null, store, t);
+            setSelectedGroups(group, [], store, t);
             form.dataset.noteTone = 'default';
             syncPin();
             clearError();
@@ -666,9 +890,7 @@ export function init() {
         });
         form.addEventListener('focusout', () => {
             requestAnimationFrame(() => {
-                const pickerOpen = root.querySelector('[data-group-picker]').open;
-
-                if (!pickerOpen && !form.contains(document.activeElement) && isEmpty() && form.dataset.error === undefined) {
+                if (!picker.isOpen() && !form.contains(document.activeElement) && isEmpty() && form.dataset.error === undefined) {
                     collapse();
                 }
             });
@@ -690,10 +912,10 @@ export function init() {
             try {
                 const response = await request(form.action, {
                     method: 'POST',
-                    body: { title: title.value, content: content.value, note_group_id: selectedGroup(group).id, is_pinned: pin.checked },
+                    body: { title: title.value, content: content.value, note_group_ids: selectedGroupIds(group, store), is_pinned: pin.checked },
                 });
                 gridFor(response.note.is_pinned).prepend(createCard(response.note));
-                store.adjustCount(response.note.group?.id, 1);
+                moveCounts(null, groupIds(response.note));
                 setTotal(total + 1);
                 syncSections();
                 reset();
@@ -739,35 +961,57 @@ export function init() {
         const setTime = (note) => dialog.querySelectorAll('[data-editor-time]').forEach((node) => {
             node.textContent = note?.updated_human ? t('edited', { time: note.updated_human }) : '';
         });
+        /** Takes the server's note (keeping group ticks still in flight) into the card and the dialog. */
         const adopt = (note) => {
-            state.note = note;
-            setTime(note);
-
             if (state.card) {
-                renderCard(state.card, note);
+                settle(state.card, note);
+                state.note = readNote(state.card);
+            } else {
+                state.note = note;
+            }
+
+            setTime(state.note);
+        };
+        const syncGroupsFromCard = () => {
+            if (state.card) {
+                state.note = readNote(state.card);
+                setSelectedGroups(group, groupIds(state.note), store, t);
+                dialog.dataset.noteTone = state.note.color;
+            } else {
+                dialog.dataset.noteTone = selectedColor(group, store);
             }
         };
 
-        const groupField = bindGroupField(dialog.querySelector('[data-note-group-field]'), async (picked, group) => {
-            dialog.dataset.noteTone = picked.color;
+        let group = null;
+        const local = localTicks(() => group, syncGroupsFromCard);
+        const groupField = bindGroupField(dialog.querySelector('[data-note-group-field]'), {
+            // A saved note ticks groups on the server at once; a note not created yet keeps them until its first save.
+            async onToggle(picked, checked) {
+                if (!state.card) {
+                    return local.onToggle(picked, checked);
+                }
 
-            if (!state.card) {
-                return;
-            }
+                setStatus('saving');
+                const note = await toggleNoteGroup(state.card, picked, checked);
+                syncGroupsFromCard();
+                setStatus(note ? 'saved' : 'error');
 
-            setStatus('saving');
-            const note = await regroup(state.card, group ?? null);
+                return Boolean(note);
+            },
+            async onClear() {
+                if (!state.card) {
+                    return local.onClear();
+                }
 
-            if (note) {
-                adopt(note);
-                setStatus('saved');
-            } else {
-                setSelectedGroup(groupField.select, state.note?.group?.id ?? null, store, t);
-                dialog.dataset.noteTone = state.note?.color ?? 'default';
-                setStatus('error');
-            }
+                setStatus('saving');
+                const note = await syncNoteGroups(state.card, []);
+                syncGroupsFromCard();
+                setStatus(note ? 'saved' : 'error');
+
+                return Boolean(note);
+            },
         });
-        const group = groupField.select;
+        group = groupField.select;
 
         async function save() {
             clearTimeout(state.timer);
@@ -789,16 +1033,26 @@ export function init() {
             state.saving = (async () => {
                 try {
                     if (!state.note) {
+                        const ticked = selectedGroupIds(group, store);
                         const response = await request(root.dataset.storeUrl, {
                             method: 'POST',
-                            body: { title: title.value, content: content.value, note_group_id: selectedGroup(group).id, is_pinned: state.pinned },
+                            body: { title: title.value, content: content.value, note_group_ids: ticked, is_pinned: state.pinned },
                         });
                         state.card = createCard(response.note);
                         gridFor(response.note.is_pinned).prepend(state.card);
-                        store.adjustCount(response.note.group?.id, 1);
+                        moveCounts(null, groupIds(readNote(state.card)));
                         setTotal(total + 1);
                         syncSections();
                         adopt(response.note);
+
+                        // Groups ticked while the note was being created.
+                        const now = selectedGroupIds(group, store);
+
+                        if (!sameIds(now, ticked) && !(await syncNoteGroups(state.card, now))) {
+                            throw new Error('Group sync failed');
+                        }
+
+                        syncGroupsFromCard();
                     } else {
                         const response = await request(state.note.urls.update, { method: 'PUT', body: { title: title.value, content: content.value } });
                         adopt(response.note);
@@ -830,15 +1084,15 @@ export function init() {
 
         /** Flushes a pending autosave, then closes; a failed save keeps the dialog open (closing again discards). */
         async function close() {
-            const pending = Boolean(state.timer);
+            const hadPending = Boolean(state.timer);
 
-            if (pending) {
+            if (hadPending) {
                 await save();
             } else if (state.saving) {
                 await state.saving;
             }
 
-            if (pending && status() === 'error') {
+            if (hadPending && status() === 'error') {
                 return;
             }
 
@@ -850,7 +1104,7 @@ export function init() {
                 moveToTop(state.card, readNote(state.card).is_pinned);
             }
 
-            const target = state.card?.isConnected ? state.card.querySelector('[data-note-open]') : state.returnFocus;
+            const target = state.card?.isConnected && !state.card.hidden ? state.card.querySelector('[data-note-open]') : state.returnFocus;
             Object.assign(state, { card: null, note: null, changed: false });
             target?.focus();
         });
@@ -895,7 +1149,8 @@ export function init() {
             const note = await togglePin(state.card);
 
             if (note) {
-                adopt(note);
+                state.note = readNote(state.card);
+                setTime(state.note);
                 setStatus('saved');
             } else {
                 setPinned(!state.pinned);
@@ -916,12 +1171,10 @@ export function init() {
         }));
 
         return {
-            current: () => (dialog.open ? (state.card ? readNote(state.card) : null) : null),
+            /** Re-reads the open note's groups and colour after a group changed elsewhere. */
             refresh() {
-                if (state.card) {
-                    state.note = readNote(state.card);
-                    dialog.dataset.noteTone = state.note.color ?? 'default';
-                    setSelectedGroup(group, state.note.group?.id ?? null, store, t);
+                if (dialog.open) {
+                    syncGroupsFromCard();
                 }
             },
             open(card) {
@@ -931,7 +1184,7 @@ export function init() {
                 title.value = note?.title ?? '';
                 content.value = note?.content ?? '';
                 dialog.dataset.noteTone = note?.color ?? 'default';
-                setSelectedGroup(group, note?.group?.id ?? null, store, t);
+                setSelectedGroups(group, groupIds(note), store, t);
                 setPinned(Boolean(note?.is_pinned));
                 setTime(note);
                 setStatus('idle');
@@ -949,8 +1202,106 @@ export function init() {
         };
     }
 
+    // ── Live search ─────────────────────────────────────────────────────────
+    // ~300ms after typing stops the results region is fetched from this page (same group / view) and swapped in.
+    const filterForm = root.querySelector('[data-note-filters]');
+    const searchInput = root.querySelector('#notes-search');
+    const searchClear = root.querySelector('[data-search-clear]');
+    const searchSpinner = root.querySelector('[data-search-spinner]');
+    let searchTimer = null;
+    let searchController = null;
+
+    async function runSearch(force = false) {
+        const term = searchInput.value.trim();
+
+        if (!force && term === (root.dataset.search ?? '')) {
+            return;
+        }
+
+        const url = new URL(window.location.href);
+
+        if (term) {
+            url.searchParams.set('q', term);
+        } else {
+            url.searchParams.delete('q');
+        }
+
+        url.searchParams.delete('page');
+        searchController?.abort();
+        const controller = new AbortController();
+        searchController = controller;
+        results().setAttribute('aria-busy', 'true');
+        searchSpinner?.classList.remove('hidden');
+
+        try {
+            const page = await fetchDocument(url, controller.signal);
+            const next = page.querySelector('[data-notes-results]');
+            const pageRoot = page.querySelector('[data-notes]');
+
+            if (!next || !pageRoot) {
+                throw new Error('Unexpected response');
+            }
+
+            closeActions(false);
+            results().replaceWith(document.importNode(next, true));
+            root.dataset.search = term;
+            total = Number(pageRoot.dataset.total ?? total);
+            ungrouped = Number(pageRoot.dataset.ungroupedCount ?? ungrouped);
+            window.history.replaceState(window.history.state, '', url);
+
+            if (searchClear) {
+                const cleared = new URL(url);
+                cleared.searchParams.delete('q');
+                searchClear.href = cleared.toString();
+                searchClear.hidden = term === '';
+            }
+
+            cards().forEach((card) => renderCard(card, readNote(card)));
+            syncSections();
+            setTotal(total);
+            live.textContent = choice(t('found'), Number(next.dataset.resultCount ?? 0));
+        } catch (error) {
+            if (error?.name !== 'AbortError') {
+                live.textContent = t('searchFailed');
+            }
+        } finally {
+            if (searchController === controller) {
+                searchController = null;
+                results().removeAttribute('aria-busy');
+                searchSpinner?.classList.add('hidden');
+            }
+        }
+    }
+
+    if (filterForm && searchInput) {
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => runSearch(), SEARCH_DELAY);
+        });
+        // Enter searches at once (the no-JS form submits the same query).
+        filterForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            clearTimeout(searchTimer);
+            runSearch(true);
+        });
+        searchClear?.addEventListener('click', (event) => {
+            event.preventDefault();
+            searchInput.value = '';
+            clearTimeout(searchTimer);
+            runSearch();
+            searchInput.focus();
+        });
+    }
+
     // ── "New note" buttons, FAB and empty-state CTA ─────────────────────────
-    root.querySelectorAll('[data-note-new]').forEach((link) => link.addEventListener('click', (event) => {
+    // Delegated: the empty-state CTA is re-rendered by live search.
+    root.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-note-new]');
+
+        if (!link) {
+            return;
+        }
+
         event.preventDefault();
 
         if (isDesktop() && composerApi) {
@@ -958,7 +1309,7 @@ export function init() {
         } else {
             editor.open(null);
         }
-    }));
+    });
 
     root.querySelectorAll('textarea[data-autogrow]').forEach((textarea) => {
         if (!isBlank(textarea.value)) {

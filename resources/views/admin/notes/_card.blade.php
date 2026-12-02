@@ -1,12 +1,15 @@
 {{--
-    Figma "Note Card" (139:1470). One note in the masonry grid; $note = null renders the empty <template> copy the notes
-    script fills for notes created or restored in the page. data-note-json carries the same shape the write endpoints
-    return. Without JavaScript the stretched link opens the edit page and every action is a plain form.
+    Figma "Note Card" (139:1470) / "Note Row" (164:7958) / "Note Row Mobile" (166:7472). One note in the masonry grid or
+    the list; $note = null renders the empty <template> copy the notes script fills for notes created or restored in the
+    page. data-note-json carries the same shape the write endpoints return. The card colour is its first group's colour;
+    the "group-tags" row lists every group in the owner's order (the list view keeps 2 and shows the "+N" More Tag, whose
+    title names the rest). Without JavaScript the stretched link opens the edit page and every action is a plain form.
 --}}
 @php
     $data = $note
         ? \App\Http\Resources\Admin\NoteResource::make($note)->resolve(request())
-        : ['id' => null, 'title' => null, 'content' => null, 'color' => \App\Enums\NoteColor::Default->value, 'is_pinned' => false, 'updated_at' => null, 'updated_human' => null, 'group' => null, 'urls' => ['edit' => '#', 'pin' => '#', 'group' => '#', 'destroy' => '#']];
+        : ['id' => null, 'title' => null, 'content' => null, 'color' => \App\Enums\NoteColor::Default->value, 'is_pinned' => false, 'updated_at' => null, 'updated_human' => null, 'groups' => [], 'urls' => ['edit' => '#', 'pin' => '#', 'groups' => '#', 'attach_group' => '#', 'detach_group' => '#', 'destroy' => '#']];
+    $hiddenGroupNames = array_column(array_slice($data['groups'], 2), 'name');
     $titled = filled($data['title']);
     $pinned = (bool) $data['is_pinned'];
     $openLabel = $titled ? __('Open note: :title', ['title' => $data['title']]) : __('Open note: :title', ['title' => \Illuminate\Support\Str::limit((string) $data['content'], 40)]);
@@ -24,13 +27,20 @@
 
     <p data-note-body dir="auto" class="line-clamp-8 text-sm/[22px] break-words whitespace-pre-line" @if (blank($data['content'])) hidden @endif>{{ $data['content'] }}</p>
 
-    <div class="flex h-8 items-center gap-1">
-        <span data-note-group-tag @if (! $data['group']) hidden @endif
-              class="inline-flex h-5 max-w-[45%] shrink-0 items-center gap-1 rounded-[10px] bg-surface/70 px-2 text-[11px]/4 font-semibold text-note-text">
-            <span class="size-2 shrink-0 rounded-full bg-(--note-dot) data-[note-tone=default]:border data-[note-tone=default]:border-note-swatch-ring" data-note-tone="{{ $data['group']['color'] ?? 'default' }}" data-note-group-dot aria-hidden="true"></span>
-            <span data-note-group-name dir="auto" class="truncate">{{ $data['group']['name'] ?? '' }}</span>
+    <div data-note-tags class="flex flex-wrap items-center gap-1" @if ($data['groups'] === []) hidden @endif>
+        @foreach ($data['groups'] as $tagGroup)
+            @include('admin.notes._note-tag', ['group' => $tagGroup])
+        @endforeach
+        {{-- Figma "More Tag" (183:8525): list rows only. --}}
+        <span data-note-more-tag title="{{ implode(', ', $hiddenGroupNames) }}" @if ($hiddenGroupNames === []) hidden @endif
+              class="relative z-10 hidden h-5 shrink-0 items-center rounded-[10px] bg-surface/70 px-[7px] text-[11px]/4 font-semibold text-note-text in-data-[notes-view=list]:inline-flex">
+            <span data-note-more-count aria-hidden="true">+{{ count($hiddenGroupNames) }}</span>
+            <span data-note-more-names class="sr-only">{{ implode(', ', $hiddenGroupNames) }}</span>
         </span>
-        <time data-note-time datetime="{{ $data['updated_at'] }}" class="min-w-0 flex-1 truncate ps-1 text-xs/[18px] text-note-text-muted">{{ $data['updated_human'] ? __('Edited :time', ['time' => $data['updated_human']]) : '' }}</time>
+    </div>
+
+    <div class="flex h-8 items-center gap-1">
+        <time data-note-time datetime="{{ $data['updated_at'] }}" class="min-w-0 flex-1 truncate text-xs/[18px] text-note-text-muted">{{ $data['updated_human'] ? __('Edited :time', ['time' => $data['updated_human']]) : '' }}</time>
         {{-- List view on phones: one "⋯" button replaces the inline actions (Figma "Note Row / Mobile"). --}}
         <button type="button" data-note-more aria-haspopup="menu" aria-expanded="false" aria-label="{{ __('Note actions') }}" title="{{ __('Note actions') }}"
                 class="relative z-10 hidden size-9 shrink-0 items-center justify-center rounded-full text-note-icon hover:bg-black/5 dark:hover:bg-white/10">
