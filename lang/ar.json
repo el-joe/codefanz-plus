@@ -3614,6 +3614,9 @@
     "Groups reordered.": "تمت إعادة ترتيب المجموعات.",
     "Groups": "المجموعات",
     "Note moved.": "تم نقل الملاحظة.",
+    "Note groups updated.": "تم تحديث مجموعات الملاحظة.",
+    "Added to :group.": "أُضيفت إلى :group.",
+    "Removed from :group.": "أُزيلت من :group.",
     "You already have a group with this name.": "لديك مجموعة بهذا الاسم بالفعل.",
     "You can keep up to :count groups. Delete one to add another.": "يمكنك الاحتفاظ بما يصل إلى :count مجموعة. احذف واحدة لإضافة أخرى.",
     "Open note: :title": "فتح الملاحظة: :title",
@@ -3873,5 +3876,10 @@
     "Mostaql projects digest": "ملخص مشاريع مستقل",
     "Platform and watcher health": "صحة المنصة والمراقب",
     "AI usage and limits": "استخدام الذكاء الاصطناعي وحدوده",
-    "Leads waiting for a follow-up": "عملاء محتملون بانتظار المتابعة"
+    "Leads waiting for a follow-up": "عملاء محتملون بانتظار المتابعة",
+    "Groups…": "المجموعات…",
+    "Card color follows the first group": "لون البطاقة يتبع أول مجموعة",
+    "It will be removed from :count note. The notes stay.|It will be removed from :count notes. The notes stay.": "لا توجد ملاحظات في هذه المجموعة.|ستُزال من ملاحظة واحدة، وتبقى الملاحظة كما هي.|ستُزال من ملاحظتين، وتبقى الملاحظات كما هي.|ستُزال من :count ملاحظات، وتبقى الملاحظات كما هي.|ستُزال من :count ملاحظة، وتبقى الملاحظات كما هي.|ستُزال من :count ملاحظة، وتبقى الملاحظات كما هي.",
+    ":count note found|:count notes found": "لم يُعثر على ملاحظات|عُثر على ملاحظة واحدة|عُثر على ملاحظتين|عُثر على :count ملاحظات|عُثر على :count ملاحظة|عُثر على :count ملاحظة",
+    "Search failed. Press Enter to try again.": "تعذّر البحث. اضغط Enter للمحاولة مرة أخرى."
 }

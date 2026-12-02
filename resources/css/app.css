@@ -450,8 +450,9 @@
 
 /*
  * Notes list view ([data-notes-view="list"] on the page root): the same card markup laid out as full-width rows
- * (min 64px, radius 12, 4px inline-start bar in the group dot colour, 1-line title + 1-line preview, group tag,
- * time and actions at the end). Phones: title, 2-line preview, then tag + time + actions below.
+ * (Figma "Note Row" 164:7958: min 64px, radius 12, 4px inline-start bar in the first group's dot colour, 1-line title
+ * + 1-line preview, then at most 2 group tags + the "+N" More Tag, time and actions at the end).
+ * Phones ("Note Row Mobile" 166:7472): title, 2-line preview, then tags + time + "⋯" on one line below.
  * Unlayered on purpose so it outranks the grid utilities on the same elements.
  */
 [data-notes-view='list'] [data-notes-grid] {
@@ -463,13 +464,13 @@
 
 [data-notes-view='list'] [data-note] {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    column-gap: 1rem;
+    column-gap: 0.75rem;
     row-gap: 0.125rem;
     min-height: 4rem;
     margin: 0;
-    padding: 0.625rem 0.75rem 0.625rem 1rem;
+    padding-block: 0.625rem;
     padding-inline: 1rem 0.75rem;
     border-radius: 0.75rem;
     border-inline-start: 4px solid var(--note-dot);
@@ -483,7 +484,8 @@
     border-radius: 0.75rem;
 }
 
-[data-notes-view='list'] [data-note] > :nth-child(2) {
+[data-notes-view='list'] [data-note] > :nth-child(2),
+[data-notes-view='list'] [data-note-body] {
     grid-column: 1;
 }
 
@@ -494,16 +496,34 @@
 }
 
 [data-notes-view='list'] [data-note-body] {
-    grid-column: 1;
     font-size: 0.875rem;
     line-height: 1.375rem;
     color: var(--cf-note-text-muted);
     -webkit-line-clamp: 1;
 }
 
-[data-notes-view='list'] [data-note] > :last-child {
+[data-notes-view='list'] [data-note-tags] {
     grid-column: 2;
     grid-row: 1 / span 2;
+    flex-wrap: nowrap;
+    max-width: 16rem;
+}
+
+[data-notes-view='list'] [data-note-tag]:nth-child(n + 3) {
+    display: none;
+}
+
+[data-notes-view='list'] [data-note] > :last-child {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+}
+
+[data-notes-view='list'] [data-note-tags][hidden] + * {
+    grid-column: 2 / span 2;
+}
+
+[data-notes-view='list'] [data-note-time] {
+    flex: none;
 }
 
 [data-notes-view='list'] [data-note-pin-form][data-placement='header'] {
@@ -516,18 +536,40 @@
 
 @media (width < 40rem) {
     [data-notes-view='list'] [data-note] {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 0.5rem;
         padding-block: 0.75rem 0.5rem;
+    }
+
+    [data-notes-view='list'] [data-note] > :nth-child(2),
+    [data-notes-view='list'] [data-note-body] {
+        grid-column: 1 / -1;
     }
 
     [data-notes-view='list'] [data-note-body] {
         -webkit-line-clamp: 2;
     }
 
-    [data-notes-view='list'] [data-note] > :last-child {
+    [data-notes-view='list'] [data-note-tags] {
         grid-column: 1;
         grid-row: auto;
+        max-width: none;
+        margin-top: 0.25rem;
+    }
+
+    [data-notes-view='list'] [data-note] > :last-child {
+        grid-column: 2;
+        grid-row: auto;
         height: auto;
+        margin-top: 0.25rem;
+    }
+
+    [data-notes-view='list'] [data-note-tags][hidden] + * {
+        grid-column: 1 / -1;
+    }
+
+    [data-notes-view='list'] [data-note-time] {
+        flex: 1 1 0%;
     }
 
     [data-notes-view='list'] [data-note-actions] {

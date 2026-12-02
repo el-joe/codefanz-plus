@@ -21,7 +21,6 @@ class NoteFactory extends Factory
             'user_id' => User::factory(),
             'title' => fake()->sentence(4),
             'content' => fake()->paragraph(),
-            'note_group_id' => null,
             'is_pinned' => false,
             'pinned_at' => null,
         ];
@@ -33,10 +32,11 @@ class NoteFactory extends Factory
     }
 
     /**
-     * Files the note in the given group (which should belong to the note's owner).
+     * Files the note in the given groups, in the order given (they should all belong to the first group's owner).
      */
-    public function inGroup(NoteGroup $group): static
+    public function inGroup(NoteGroup $group, NoteGroup ...$moreGroups): static
     {
-        return $this->state(['user_id' => $group->user_id, 'note_group_id' => $group->id]);
+        return $this->state(['user_id' => $group->user_id])
+            ->afterCreating(fn (Note $note) => $note->groups()->attach([$group->id, ...array_map(fn (NoteGroup $other): int => $other->id, $moreGroups)]));
     }
 }

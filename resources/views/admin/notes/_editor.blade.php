@@ -52,7 +52,7 @@
         </p>
 
         <div class="flex shrink-0 items-center gap-2 px-6 pt-4 pb-4 max-sm:border-t max-sm:border-(--note-border) max-sm:px-4 max-sm:pt-3 max-sm:pb-2">
-            @include('admin.notes._group-select', ['id' => 'editor-group', 'groups' => $groups, 'selected' => null])
+            @include('admin.notes._group-select', ['id' => 'editor-group', 'groups' => $groups, 'selected' => []])
             <span class="flex-1 max-sm:hidden"></span>
             <button type="button" data-editor-delete aria-label="{{ __('Delete note') }}" title="{{ __('Delete note') }}" class="{{ $iconButton }} size-9 max-sm:hidden">
                 <x-ui.icon name="trash" size="20" />

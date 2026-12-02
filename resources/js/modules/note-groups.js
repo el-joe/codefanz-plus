@@ -1,13 +1,12 @@
 /**
  * Note groups on the Notes page: a small store over the admin.note-groups endpoints plus the UI that edits it —
- * the Group Picker (admin/notes/_group-picker), the chip "⋯" Group Menu, inline chip rename, the Manage groups
- * dialog (rename, recolour, delete, add, reorder by drag or keyboard) and the delete confirmation.
- * notes.js owns the cards and reacts to store events (recolouring cards, rebuilding chips and selects).
+ * the multi-select Group Picker (admin/notes/_group-picker), the chip "⋯" Group Menu, inline chip rename, the Manage
+ * groups dialog (rename, recolour, delete, add, reorder by drag or keyboard) and the delete confirmation.
+ * A note may sit in many groups; its card colour is its first group's colour in the store order.
+ * notes.js owns the cards and reacts to store events (recolouring cards, updating chips and selects).
  * User text is only ever written with textContent / value.
  */
 import { request } from '../services/http';
-
-const CHECK_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-icon-brand"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 
 export const isDesktop = () => window.matchMedia('(min-width: 640px)').matches;
 
@@ -101,11 +100,22 @@ export function createGroupStore(root) {
             }
         },
 
+        /** Resolves the ids of the notes that were in the group (affected_note_ids). */
         async destroy(id) {
             const group = find(id);
-            await request(group.urls.destroy, { method: 'DELETE' });
+            const response = await request(group.urls.destroy, { method: 'DELETE' });
+            const affectedNoteIds = response?.affected_note_ids ?? [];
             groups = groups.filter((item) => item.id !== id);
-            emit({ type: 'delete', group });
+            emit({ type: 'delete', group, affectedNoteIds });
+
+            return affectedNoteIds;
+        },
+
+        /** Position of a group in the user's order (unknown ids sort last). */
+        indexOf(id) {
+            const index = groups.findIndex((group) => group.id === id);
+
+            return index === -1 ? Number.MAX_SAFE_INTEGER : index;
         },
 
         /** Optimistic reorder; the server answers the stored order. */
@@ -125,21 +135,40 @@ export function createGroupStore(root) {
             }
         },
 
-        adjustCount(id, delta) {
-            if (!id || !find(id)) {
-                return;
-            }
+        /** Applies note count changes ({ groupId: delta }) and emits one 'count' event. */
+        adjustCounts(deltas) {
+            let changed = false;
 
-            replace({ ...find(id), notes_count: Math.max(0, (find(id).notes_count ?? 0) + delta) });
-            emit({ type: 'count' });
+            Object.entries(deltas).forEach(([id, delta]) => {
+                const group = find(Number(id));
+
+                if (group && delta) {
+                    replace({ ...group, notes_count: Math.max(0, (group.notes_count ?? 0) + delta) });
+                    changed = true;
+                }
+            });
+
+            if (changed) {
+                emit({ type: 'count' });
+            }
         },
     };
 }
 
 // ── Group Picker ─────────────────────────────────────────────────────────────
-export function createGroupPicker(dialog, store, { t, ungroupedCount }) {
+const CHECKBOX_CHECKED = 'flex size-4 shrink-0 items-center justify-center rounded-[4px] bg-brand text-fg-on-brand';
+const CHECKBOX_UNCHECKED = 'size-4 shrink-0 rounded-[4px] border-[1.5px] border-line-strong bg-surface';
+const SMALL_CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+
+/**
+ * Multi-select checklist. open({ anchor, selectedIds, onToggle(group, checked), onClear(), createOnly }):
+ * ticking a row updates it at once and calls onToggle; a falsy answer (or a rejection) un-does the tick.
+ * Clear unticks everything through onClear (same contract). The picker stays open until dismissed.
+ */
+export function createGroupPicker(dialog, store, { t }) {
     const search = dialog.querySelector('[data-picker-search]');
     const list = dialog.querySelector('[data-picker-list]');
+    const clear = dialog.querySelector('[data-picker-clear]');
     const createRow = dialog.querySelector('[data-picker-create-row]');
     const createLabel = dialog.querySelector('[data-picker-create-label]');
     const limitHint = dialog.querySelector('[data-picker-limit]');
@@ -148,50 +177,94 @@ export function createGroupPicker(dialog, store, { t, ungroupedCount }) {
     const error = dialog.querySelector('[data-picker-error]');
     const quota = dialog.querySelector('[data-picker-quota]');
     const title = dialog.querySelector('[data-picker-title]');
-    const browse = [search.parentElement, list];
-    let state = { anchor: null, selectedId: null, onSelect: null, createOnly: false };
+    const hint = dialog.querySelector('[data-picker-hint]');
+    const live = dialog.querySelector('[data-picker-live]');
+    const browse = [dialog.querySelector('[data-picker-browse]'), list, dialog.querySelector('[data-picker-divider]'), hint];
+    let state = { anchor: null, selected: new Set(), onToggle: null, onClear: null, createOnly: false };
 
     const options = () => [...list.querySelectorAll('[role="option"]')];
 
     function renderRows() {
         const query = search.value.trim().toLocaleLowerCase();
-        const entries = [
-            { id: null, name: t('noGroup'), color: 'default', count: ungroupedCount() },
-            ...store.all().map((group) => ({ id: group.id, name: group.name, color: group.color, count: group.notes_count ?? 0 })),
-        ].filter((entry) => !query || entry.name.toLocaleLowerCase().includes(query));
+        const focusedId = document.activeElement?.closest?.('[role="option"]')?.dataset.groupId;
+        const entries = store.all().filter((group) => !query || group.name.toLocaleLowerCase().includes(query));
 
-        list.replaceChildren(...entries.map((entry) => {
+        list.replaceChildren(...entries.map((group) => {
+            const checked = state.selected.has(group.id);
             const option = document.createElement('button');
             option.type = 'button';
             option.setAttribute('role', 'option');
-            option.setAttribute('aria-selected', String(entry.id === state.selectedId && !state.createOnly));
-            option.dataset.groupId = entry.id ?? '';
-            option.className = 'flex h-9 w-full shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-start text-[13px] font-medium text-fg hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none aria-selected:bg-brand-subtle aria-selected:font-semibold max-sm:h-11 max-sm:text-sm';
+            option.setAttribute('aria-selected', String(checked));
+            option.dataset.groupId = group.id;
+            option.className = 'flex h-9 w-full shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-start text-[13px] font-medium text-fg hover:bg-subtle focus-visible:bg-subtle focus-visible:outline-none aria-selected:font-semibold max-sm:h-11 max-sm:px-1.5 max-sm:text-sm';
+
+            const box = document.createElement('span');
+            box.className = checked ? CHECKBOX_CHECKED : CHECKBOX_UNCHECKED;
+            box.setAttribute('aria-hidden', 'true');
+
+            if (checked) {
+                box.innerHTML = SMALL_CHECK;
+            }
 
             const dot = document.createElement('span');
-            dot.dataset.noteTone = entry.color;
+            dot.dataset.noteTone = group.color;
             dot.className = 'size-3 shrink-0 rounded-full bg-(--note-dot) data-[note-tone=default]:border data-[note-tone=default]:border-note-swatch-ring';
             const name = document.createElement('span');
             name.className = 'min-w-0 flex-1 truncate';
             name.dir = 'auto';
-            name.textContent = entry.name;
+            name.textContent = group.name;
             const count = document.createElement('span');
             count.className = 'shrink-0 text-xs font-normal text-fg-tertiary';
-            count.textContent = String(entry.count);
-            option.append(dot, name, count);
-
-            if (option.getAttribute('aria-selected') === 'true') {
-                option.insertAdjacentHTML('beforeend', CHECK_ICON);
-            }
+            count.textContent = String(group.notes_count ?? 0);
+            option.append(box, dot, name, count);
 
             return option;
         }));
+
+        if (focusedId) {
+            list.querySelector(`[data-group-id="${focusedId}"]`)?.focus();
+        }
 
         const typed = search.value.trim();
         const exact = store.all().some((group) => group.name.toLocaleLowerCase() === typed.toLocaleLowerCase());
         createLabel.textContent = typed && !exact ? t('createNamed', { name: typed }) : t('createGroup');
         createRow.disabled = store.atLimit();
-        limitHint.hidden = !store.atLimit();
+        limitHint.hidden = !store.atLimit() || state.createOnly;
+        clear.hidden = state.createOnly || ![...state.selected].some((id) => store.find(id));
+    }
+
+    async function toggle(id, checked = !state.selected.has(id)) {
+        const group = store.find(id);
+
+        if (!group || state.selected.has(id) === checked) {
+            return;
+        }
+
+        const apply = (on) => {
+            if (on) {
+                state.selected.add(id);
+            } else {
+                state.selected.delete(id);
+            }
+
+            if (dialog.open) {
+                renderRows();
+            }
+        };
+
+        apply(checked);
+        live.textContent = `${group.name}: ${checked ? '✓' : '✗'}`;
+        let ok = false;
+
+        try {
+            ok = await state.onToggle?.(group, checked);
+        } catch {
+            ok = false;
+        }
+
+        if (!ok) {
+            apply(!checked);
+        }
     }
 
     function openCreate(prefill = '') {
@@ -210,18 +283,14 @@ export function createGroupPicker(dialog, store, { t, ungroupedCount }) {
         nameInput.focus();
     }
 
-    function closeCreate() {
+    function closeCreate(focusRow = true) {
         panel.hidden = true;
         createRow.hidden = false;
         renderRows();
-        createRow.focus();
-    }
 
-    function choose(id) {
-        const group = id === null ? null : store.find(id);
-        const { onSelect } = state;
-        dialog.close();
-        onSelect?.(group);
+        if (focusRow) {
+            createRow.focus();
+        }
     }
 
     search.addEventListener('input', renderRows);
@@ -236,7 +305,7 @@ export function createGroupPicker(dialog, store, { t, ungroupedCount }) {
             if (search.value.trim() && !first) {
                 openCreate(search.value.trim());
             } else if (first) {
-                first.click();
+                toggle(Number(first.dataset.groupId));
             }
         }
     });
@@ -244,7 +313,7 @@ export function createGroupPicker(dialog, store, { t, ungroupedCount }) {
         const option = event.target.closest('[role="option"]');
 
         if (option) {
-            choose(option.dataset.groupId ? Number(option.dataset.groupId) : null);
+            toggle(Number(option.dataset.groupId));
         }
     });
     list.addEventListener('keydown', (event) => {
@@ -255,6 +324,27 @@ export function createGroupPicker(dialog, store, { t, ungroupedCount }) {
             event.preventDefault();
             const next = index + (event.key === 'ArrowDown' ? 1 : -1);
             (next < 0 ? search : items[Math.min(next, items.length - 1)])?.focus();
+        }
+    });
+    clear.addEventListener('click', async () => {
+        const previous = new Set(state.selected);
+        state.selected.clear();
+        renderRows();
+        search.focus();
+        let ok = false;
+
+        try {
+            ok = await state.onClear?.();
+        } catch {
+            ok = false;
+        }
+
+        if (!ok) {
+            state.selected = previous;
+
+            if (dialog.open) {
+                renderRows();
+            }
         }
     });
     createRow.addEventListener('click', () => openCreate(search.value.trim()));
@@ -285,7 +375,10 @@ export function createGroupPicker(dialog, store, { t, ungroupedCount }) {
             if (state.createOnly) {
                 dialog.close();
             } else {
-                choose(group.id);
+                search.value = '';
+                closeCreate(false);
+                await toggle(group.id, true);
+                list.querySelector(`[data-group-id="${group.id}"]`)?.focus();
             }
         } catch (failure) {
             nameInput.setAttribute('aria-invalid', 'true');
@@ -308,7 +401,7 @@ export function createGroupPicker(dialog, store, { t, ungroupedCount }) {
         }
     });
     dialog.addEventListener('close', () => {
-        if (state.anchor?.isConnected) {
+        if (state.anchor?.isConnected && state.anchor.offsetParent !== null) {
             state.anchor.focus();
         }
     });
@@ -319,10 +412,12 @@ export function createGroupPicker(dialog, store, { t, ungroupedCount }) {
     });
 
     return {
-        /** open({ anchor, selectedId, onSelect(group|null), createOnly }) */
+        isOpen: () => dialog.open,
+        /** open({ anchor, selectedIds, onToggle(group, checked) → bool, onClear() → bool, createOnly }) */
         open(options) {
-            state = { anchor: null, selectedId: null, onSelect: null, createOnly: false, ...options };
-            title.textContent = state.createOnly ? t('newGroup') : t('moveToGroup');
+            const { selectedIds = [], ...rest } = options;
+            state = { anchor: null, onToggle: null, onClear: null, createOnly: false, ...rest, selected: new Set(selectedIds) };
+            title.textContent = state.createOnly ? t('newGroup') : t('groups');
             search.value = '';
             panel.hidden = true;
             createRow.hidden = state.createOnly;
@@ -330,6 +425,11 @@ export function createGroupPicker(dialog, store, { t, ungroupedCount }) {
                 element.hidden = state.createOnly;
             });
             renderRows();
+
+            if (dialog.open) {
+                dialog.close();
+            }
+
             dialog.showModal();
 
             if (isDesktop() && state.anchor) {
@@ -343,7 +443,7 @@ export function createGroupPicker(dialog, store, { t, ungroupedCount }) {
             } else if (isDesktop()) {
                 search.focus();
             } else {
-                (list.querySelector('[aria-selected="true"]') ?? search).focus();
+                (options()[0] ?? search).focus();
             }
         },
     };
@@ -816,8 +916,11 @@ export function createGroupManager(dialog, store, { t, choice, confirmDelete, on
 }
 
 // ── Chips ───────────────────────────────────────────────────────────────────
-/** Rebuilds the group chips (and the All / No group counts) from the store. */
-export function renderGroupChips(root, store, { total, activeGroup, chipUrl, t }) {
+/**
+ * Brings the group chips (and the All / No group counts) in line with the store. Chips are updated in place and only
+ * moved when the order changed, so a chip being renamed inline keeps its field, focus and caret.
+ */
+export function renderGroupChips(root, store, { total, ungrouped, activeGroup, chipUrl, t }) {
     const nav = root.querySelector('[data-note-filters] nav');
     const container = root.querySelector('[data-group-chips]');
     const template = root.querySelector('template[data-group-chip-template]');
@@ -827,35 +930,56 @@ export function renderGroupChips(root, store, { total, activeGroup, chipUrl, t }
     }
 
     const groups = store.all();
-    const grouped = groups.reduce((sum, group) => sum + (group.notes_count ?? 0), 0);
+    const existing = new Map([...container.querySelectorAll(':scope > [data-group-chip]')].map((chip) => [Number(chip.dataset.groupId), chip]));
+    const keep = new Set(groups.map((group) => group.id));
 
-    container.replaceChildren(...groups.map((group) => {
-        const chip = template.content.firstElementChild.cloneNode(true);
+    existing.forEach((chip, id) => {
+        if (!keep.has(id)) {
+            chip.remove();
+        }
+    });
+
+    groups.forEach((group, index) => {
+        let chip = existing.get(group.id);
+
+        // Server-rendered chips have no "⋯" button (it needs JavaScript): swap them for the template copy once.
+        if (!chip || !chip.querySelector('[data-chip-menu]')) {
+            const fresh = template.content.firstElementChild.cloneNode(true);
+            fresh.dataset.groupId = group.id;
+            chip?.replaceWith(fresh);
+            chip = fresh;
+        }
+
         const link = chip.querySelector('[data-chip-link]');
-        chip.dataset.groupId = group.id;
         link.href = chipUrl(group.id);
 
         if (activeGroup === String(group.id)) {
             link.setAttribute('aria-current', 'true');
+        } else {
+            link.removeAttribute('aria-current');
         }
 
         chip.querySelector('[data-chip-dot]').dataset.noteTone = group.color;
         chip.querySelector('[data-chip-label]').textContent = group.name;
         chip.querySelector('[data-chip-count]').textContent = String(group.notes_count ?? 0);
-        chip.querySelector('[data-chip-menu]').setAttribute('aria-label', t('groupOptions', { name: group.name }));
+        chip.querySelector('[data-chip-menu]')?.setAttribute('aria-label', t('groupOptions', { name: group.name }));
 
-        return chip;
-    }));
+        if (container.children[index] !== chip) {
+            container.insertBefore(chip, container.children[index] ?? null);
+        }
+    });
 
-    const allCount = nav.querySelector('[data-group-chip]:not([data-group-id]) [data-chip-count]');
+    const allChip = nav.querySelector('[data-group-chip]:not([data-group-id])');
 
-    if (allCount) {
-        allCount.textContent = String(total);
+    if (allChip) {
+        allChip.querySelector('[data-chip-count]').textContent = String(total);
+        allChip.querySelector('[data-chip-link]').href = chipUrl(null);
     }
 
-    const ungrouped = root.querySelector('[data-ungrouped-chip]');
-    ungrouped.hidden = groups.length === 0;
-    ungrouped.querySelector('[data-chip-count]').textContent = String(Math.max(0, total - grouped));
+    const ungroupedChip = root.querySelector('[data-ungrouped-chip]');
+    ungroupedChip.hidden = groups.length === 0;
+    ungroupedChip.querySelector('[data-chip-count]').textContent = String(Math.max(0, ungrouped));
+    ungroupedChip.querySelector('[data-chip-link]').href = chipUrl('none');
     root.querySelector('[data-new-group-label]').textContent = groups.length ? t('newGroup') : t('firstGroup');
     root.querySelector('[data-no-groups-hint]').hidden = groups.length > 0;
 }
@@ -873,6 +997,7 @@ export function renameChipInline(chip, group, store, { t, onError }) {
     input.setAttribute('aria-label', t('groupName'));
     input.className = 'h-full w-40 rounded-full bg-transparent px-3 text-xs font-semibold text-fg focus:outline-none';
     chip.classList.add('outline-2', 'outline-line-focus');
+    chip.dataset.renaming = '';
     link.hidden = true;
 
     if (menuButton) {
@@ -891,6 +1016,7 @@ export function renameChipInline(chip, group, store, { t, onError }) {
         done = true;
         const name = input.value.trim();
         input.remove();
+        delete chip.dataset.renaming;
         link.hidden = false;
         chip.classList.remove('outline-2', 'outline-line-focus');
 
@@ -922,64 +1048,85 @@ export function renameChipInline(chip, group, store, { t, onError }) {
 }
 
 // ── Group selects (composer / editor) ───────────────────────────────────────
-/** Rebuilds the options of a group <select> from the store, keeping its value, and syncs its picker trigger. */
+const TRIGGER_DOT = 'size-2.5 shrink-0 rounded-full bg-(--note-dot) data-[note-tone=default]:border data-[note-tone=default]:border-note-swatch-ring';
+
+/** Ids ticked in a group <select multiple>, in the store order. */
+export function selectedGroupIds(select, store) {
+    return [...(select?.selectedOptions ?? [])].map((option) => Number(option.value)).filter((id) => store.find(id)).sort((a, b) => store.indexOf(a) - store.indexOf(b));
+}
+
+/** Colour of the first ticked group (the card colour a note with these groups gets). */
+export function selectedColor(select, store) {
+    return store.find(selectedGroupIds(select, store)[0])?.color ?? 'default';
+}
+
+/** Rebuilds the options of a group select from the store, keeping the ticks, and syncs its picker trigger. */
 export function syncGroupSelect(select, store, t) {
     if (!select) {
         return;
     }
 
-    const value = select.value;
-    const none = select.querySelector('option[value=""]') ?? new Option(t('noGroup'), '');
-    none.dataset.color = 'default';
-    select.replaceChildren(none, ...store.all().map((group) => {
-        const option = new Option(group.name, String(group.id));
+    const ticked = new Set([...select.selectedOptions].map((option) => Number(option.value)));
+    select.replaceChildren(...store.all().map((group) => {
+        const option = new Option(group.name, String(group.id), false, ticked.has(group.id));
         option.dataset.color = group.color;
 
         return option;
     }));
-    select.value = store.find(Number(value)) ? value : '';
     syncTrigger(select, store, t);
 }
 
-/** Group currently chosen in a group select: { id: number|null, color }. */
-export function selectedGroup(select) {
-    const option = select?.selectedOptions[0];
-
-    return {
-        id: select?.value ? Number(select.value) : null,
-        color: option?.dataset.color ?? 'default',
-    };
-}
-
-/** Sets a group select (and its trigger) to a group id. */
-export function setSelectedGroup(select, id, store, t) {
+/** Ticks exactly the given group ids in a group select (and syncs its trigger). */
+export function setSelectedGroups(select, ids, store, t) {
     if (!select) {
         return;
     }
 
-    select.value = id ? String(id) : '';
-
-    if (select.value !== (id ? String(id) : '')) {
-        select.value = '';
-    }
-
+    const wanted = new Set(ids.map(Number));
+    [...select.options].forEach((option) => {
+        option.selected = wanted.has(Number(option.value));
+    });
     syncTrigger(select, store, t);
 }
 
+/** Figma "Group Picker Trigger": up to two dots + names, then "+N"; "No group" when nothing is ticked. */
 function syncTrigger(select, store, t) {
     const field = select.closest('[data-note-group-field]');
-    const group = store.find(Number(select.value));
-    const color = group?.color ?? 'default';
-    const label = group?.name ?? t('noGroup');
+    const trigger = field?.querySelector('[data-group-picker-trigger]');
 
-    field.querySelectorAll('[data-note-group-dot], [data-trigger-dot]').forEach((dot) => {
-        dot.dataset.noteTone = color;
-    });
-
-    const trigger = field.querySelector('[data-group-picker-trigger]');
-
-    if (trigger) {
-        trigger.querySelector('[data-trigger-label]').textContent = label;
-        trigger.setAttribute('aria-label', `${t('group')}: ${label}`);
+    if (!trigger) {
+        return;
     }
+
+    const groups = selectedGroupIds(select, store).map((id) => store.find(id));
+    const item = (color, label, extra = '') => {
+        const wrapper = document.createElement('span');
+        wrapper.dataset.triggerItem = '';
+        wrapper.className = `flex min-w-0 items-center gap-1.5 ${extra}`.trim();
+        const dot = document.createElement('span');
+        dot.dataset.noteTone = color;
+        dot.className = TRIGGER_DOT;
+        dot.setAttribute('aria-hidden', 'true');
+        const name = document.createElement('span');
+        name.dir = 'auto';
+        name.className = groups.length ? 'max-w-28 truncate' : 'truncate';
+        name.textContent = label;
+        wrapper.append(dot, name);
+
+        return wrapper;
+    };
+    const items = groups.length
+        ? groups.slice(0, 2).map((group, index) => item(group.color, group.name, index > 0 ? 'ms-0.5' : ''))
+        : [item('default', t('noGroup'), 'text-fg-secondary')];
+
+    if (groups.length > 2) {
+        const more = document.createElement('span');
+        more.dataset.triggerMore = '';
+        more.className = 'flex h-5 shrink-0 items-center rounded-[10px] bg-subtle px-[7px] text-[11px]/4 text-fg';
+        more.textContent = `+${groups.length - 2}`;
+        items.push(more);
+    }
+
+    trigger.querySelector('[data-trigger-items]').replaceChildren(...items);
+    trigger.setAttribute('aria-label', `${t('groups')}: ${groups.length ? groups.map((group) => group.name).join(', ') : t('noGroup')}`);
 }
