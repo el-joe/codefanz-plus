@@ -1,0 +1,308 @@
+{
+  "id": "cfzNotifyOwner90",
+  "name": "90 - Notify owner (sub-workflow)",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 90 · Notify owner (sub-workflow)\nEvery notification is **always** visible here (Executions → this workflow → *Format message* output).\nOptional channels, switched on in `n8n/.env` (restart n8n after editing):\n- `NOTIFY_WEBHOOK_URL` → JSON POST `{title,text,level,source,link,message,sent_at}`\n- `NOTIFY_EMAIL_ENABLED=true` → fill credential **CodeFanz SMTP**, then enable *Send email (SMTP)*\n- `NOTIFY_TELEGRAM_ENABLED=true` + `NOTIFY_TELEGRAM_CHAT_ID` → fill **CodeFanz Telegram bot**, enable *Send Telegram message*\n\nNo error workflow on purpose (a failing notifier must not loop through 00).",
+        "height": 300,
+        "width": 700,
+        "color": 7
+      },
+      "id": "734aab1b-af82-5b5d-9ef9-e9cfe1b375bf",
+      "name": "About 90",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "3b4dda92-0b5f-5c7f-a64c-84cad8de1b67",
+      "name": "When called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Owner notification. Input items: { title, text, level: info|urgent|warning|error, source, link? }.\n// Always: the formatted message is this execution's output (n8n → Executions).\n// Optional (n8n/.env): NOTIFY_WEBHOOK_URL (POST JSON), NOTIFY_EMAIL_ENABLED (+ SMTP node), NOTIFY_TELEGRAM_ENABLED (+ Telegram node).\nconst prefix = { info: '[CodeFanz]', urgent: '[CodeFanz][عاجل]', warning: '[CodeFanz][تنبيه]', error: '[CodeFanz][خطأ]' };\nreturn $input.all().map((item) => {\n  const j = item.json || {};\n  const level = ['info', 'urgent', 'warning', 'error'].includes(j.level) ? j.level : 'info';\n  const title = String(j.title || 'إشعار');\n  const text = String(j.text || '');\n  const message = `${prefix[level]} ${title}\\n\\n${text}` + (j.link ? `\\n\\n${j.link}` : '');\n  return { json: {\n    title, text, level, source: j.source || 'unknown', link: j.link || null, message: message.slice(0, 3900), sent_at: new Date().toISOString(),\n    channels: {\n      execution_output: true,\n      webhook: !!$env.NOTIFY_WEBHOOK_URL,\n      email: String($env.NOTIFY_EMAIL_ENABLED || '') === 'true',\n      telegram: String($env.NOTIFY_TELEGRAM_ENABLED || '') === 'true' && !!$env.NOTIFY_TELEGRAM_CHAT_ID,\n    },\n    webhook_url: String($env.NOTIFY_WEBHOOK_URL || ''),\n    email_to: String($env.NOTIFY_EMAIL_TO || ''), email_from: String($env.NOTIFY_EMAIL_FROM || ''),\n    telegram_chat_id: String($env.NOTIFY_TELEGRAM_CHAT_ID || ''),\n  } };\n});\n"
+      },
+      "id": "f9da41da-4bdd-59d0-a749-7f9f60e9822e",
+      "name": "Format message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "17980d0c-2157-5cc1-8dc5-5318667d4116",
+              "leftValue": "={{ $json.channels.webhook }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "77c2bd1a-c5cf-5520-8dd9-c5bc27d9718d",
+      "name": "Webhook configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.webhook_url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: $json.title, text: $json.text, level: $json.level, source: $json.source, link: $json.link, message: $json.message, sent_at: $json.sent_at }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "b4bc985f-9cb9-5c21-afa7-3447f9d41e2c",
+      "name": "POST webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        -220
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "80ec81df-8f48-5eb3-a556-11e959b0dda5",
+              "leftValue": "={{ $json.channels.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "01dde91f-5205-5470-b512-893e94b53d4c",
+      "name": "E-mail enabled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.email_from }}",
+        "toEmail": "={{ $json.email_to }}",
+        "subject": "={{ $json.title }}",
+        "emailFormat": "text",
+        "text": "={{ $json.message }}",
+        "options": {}
+      },
+      "id": "499fd38a-1ed7-5d2f-9284-eded0429aa9f",
+      "name": "Send email (SMTP)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        680,
+        -20
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "cfzSmtpCredentl1",
+          "name": "CodeFanz SMTP"
+        }
+      },
+      "disabled": true,
+      "onError": "continueRegularOutput",
+      "notes": "Fill the \"CodeFanz SMTP\" credential, enable this node and set NOTIFY_EMAIL_ENABLED=true in n8n/.env."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d1f9e466-ba71-59fb-b56d-ed84b6e87849",
+              "leftValue": "={{ $json.channels.telegram }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7ddff59b-e0f5-588b-be6c-3fe578c37760",
+      "name": "Telegram enabled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.telegram_chat_id }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "13148c4a-ce27-502c-b43c-4f10d8b49e45",
+      "name": "Send Telegram message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        180
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "cfzTelegramBot01",
+          "name": "CodeFanz Telegram bot"
+        }
+      },
+      "disabled": true,
+      "onError": "continueRegularOutput",
+      "notes": "Fill the \"CodeFanz Telegram bot\" credential (BotFather token), enable this node, set NOTIFY_TELEGRAM_ENABLED=true and NOTIFY_TELEGRAM_CHAT_ID."
+    }
+  ],
+  "connections": {
+    "When called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Format message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format message": {
+      "main": [
+        [
+          {
+            "node": "Webhook configured?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "E-mail enabled?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram enabled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook configured?": {
+      "main": [
+        [
+          {
+            "node": "POST webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "E-mail enabled?": {
+      "main": [
+        [
+          {
+            "node": "Send email (SMTP)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram enabled?": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "versionId": "7ff05fb1-86ac-56aa-ac9c-75404587f956"
+}

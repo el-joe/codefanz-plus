@@ -1,0 +1,573 @@
+{
+  "id": "cfzMostaqlNewP10",
+  "name": "10 - Mostaql new project (signed webhook)",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "647be764-9269-5d7f-9208-9466ccedc47e",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 10 · New Mostaql project (webhook from CodeFanz)\nLaravel → `POST /webhook/codefanz-mostaql-project` (outbound workflow **n8n: Mostaql new project**, event `project_watch.new_project`).\n1. **Verify** `X-CodeFanz-Signature` over the raw body with `CODEFANZ_WEBHOOK_SECRET_MOSTAQL`, reject stale (> 5 min) → 401\n2. **Dedupe** by `X-CodeFanz-Delivery` (Laravel retries reuse it) → 200 *duplicate*\n3. Answer 200 right away, then route by the Laravel AI verdict (keyword score when there is none):\n   - **apply** → urgent notification (budget, bids, AI summary, suggested bid, proposal draft, admin link)\n   - **maybe** → no alert, listed in the 09:00 / 18:00 digest (11)\n   - **skip** → ignored · `test.ping` (admin \"Send test\") → confirmation message",
+        "height": 330,
+        "width": 760,
+        "color": 7
+      },
+      "id": "4da4590e-c55f-5b46-8f29-079ec129ee44",
+      "name": "About 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -520
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "codefanz-mostaql-project",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "b696514d-c0a1-56f7-9b31-30f72caf3f50",
+      "name": "CodeFanz webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "52327387-a9b3-5069-ab11-2d993a469414"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Manual run: a signed sample delivery shaped exactly like the Webhook node output (headers + raw body as binary).\nconst crypto = require('crypto');\nconst secret = String($env.CODEFANZ_WEBHOOK_SECRET_MOSTAQL || '');\nconst payload = {\n  id: 'manual-' + Date.now(), event: 'project_watch.new_project', occurred_at: new Date().toISOString(),\n  data: { project: {\n    id: 0, source: 'mostaql', external_id: 0, url: 'https://mostaql.com/project/0-sample',\n    title: 'تطوير لوحة تحكم Laravel لمتجر إلكتروني (عينة تجريبية)', bids_count: 4,\n    budget: { min: 500, max: 1000, currency: 'USD', label: '$500 – $1,000' }, duration: '20 يوم',\n    skills: ['Laravel', 'PHP', 'Vue.js'], status: 'new',\n    keywords: { score: 85, matched: ['laravel', 'php', 'vue'], excluded_by: [], below_budget: false, matches: true },\n    ai: { score: 88, verdict: 'apply', summary_ar: 'مشروع مناسب جدًا لخبراتنا في Laravel وVue، العميل واضح والميزانية جيدة.',\n      reasons: ['خبرة مباشرة في Laravel', 'ميزانية مناسبة'], risks: ['المدة قصيرة'], suggested_bid: 850, estimated_days: 18,\n      model: 'sample', analyzed_at: new Date().toISOString() },\n    proposal: { locale: 'ar', text: 'مرحبًا، اطلعت على تفاصيل مشروعك… (مسودة تجريبية)' },\n    notify: true, admin_url: (String($env.CODEFANZ_SITE_URL || '') + '/admin/project-watch'),\n  } },\n};\nconst raw = JSON.stringify(payload);\nconst ts = String(Math.floor(Date.now() / 1000));\nreturn [{ json: { headers: {\n    'x-codefanz-timestamp': ts,\n    'x-codefanz-signature': 'sha256=' + crypto.createHmac('sha256', secret).update(ts + '.' + raw).digest('hex'),\n    'x-codefanz-delivery': payload.id, 'x-codefanz-event': payload.event,\n  }, body: payload, sample: true },\n  binary: { data: { data: Buffer.from(raw, 'utf8').toString('base64'), mimeType: 'application/json' } } }];\n"
+      },
+      "id": "fa904678-ad83-5576-a942-5af7ba56c42d",
+      "name": "Signed sample delivery",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// CodeFanz signs every delivery: X-CodeFanz-Signature = \"sha256=\" + hex HMAC-SHA256(secret, \"{X-CodeFanz-Timestamp}.{raw body}\").\n// Checks (cheapest first): secret configured, raw body present, timestamp fresh, signature (constant time), then the\n// delivery id must be new (Laravel retries reuse it) — remembered in workflow static data (production runs only).\nconst crypto = require('crypto');\nconst secret = String($env.CODEFANZ_WEBHOOK_SECRET_MOSTAQL || '');\nconst tolerance = Number($env.CODEFANZ_SIGNATURE_TOLERANCE_SECONDS || 300);\nconst item = $input.first();\nconst h = item.json.headers || {};\nconst ts = String(h['x-codefanz-timestamp'] || '');\nconst sig = String(h['x-codefanz-signature'] || '').trim();\nconst delivery = String(h['x-codefanz-delivery'] || '');\nconst reject = (reason, status) => [{ json: { valid: false, duplicate: false, reason, status, delivery } }];\nif (!secret) return reject('n8n secret CODEFANZ_WEBHOOK_SECRET_MOSTAQL is not configured (run n8n/provision.sh)', 503);\nconst b = item.binary && item.binary.data;\nconst raw = b && b.data ? Buffer.from(b.data, 'base64').toString('utf8') : '';\nif (!raw) return reject('empty or missing raw body', 400);\nif (!/^\\d+$/.test(ts) || Math.abs(Math.floor(Date.now() / 1000) - Number(ts)) > tolerance) return reject('stale or missing timestamp', 401);\nconst expected = 'sha256=' + crypto.createHmac('sha256', secret).update(ts + '.' + raw).digest('hex');\nconst a = Buffer.from(expected), g = Buffer.from(sig);\nif (a.length !== g.length || !crypto.timingSafeEqual(a, g)) return reject('invalid signature', 401);\nif (!/^[A-Za-z0-9._:-]{1,100}$/.test(delivery)) return reject('missing delivery id', 400);\nlet payload;\ntry { payload = JSON.parse(raw); } catch (e) { return reject('invalid json', 400); }\nconst state = $getWorkflowStaticData('global');\nconst seen = state.deliveries || {};\nconst now = Date.now();\nfor (const [k, t] of Object.entries(seen)) if (now - t > 48 * 3600 * 1000) delete seen[k];\nconst duplicate = !!seen[delivery];\nseen[delivery] = seen[delivery] || now;\nconst keys = Object.keys(seen);\nif (keys.length > 500) keys.sort((x, y) => seen[x] - seen[y]).slice(0, keys.length - 500).forEach((k) => delete seen[k]);\nstate.deliveries = seen;\nreturn [{ json: { valid: true, duplicate, reason: duplicate ? 'duplicate delivery' : null, status: 200, delivery,\n  event: String(payload.event || h['x-codefanz-event'] || ''), payload } }];\n"
+      },
+      "id": "d6de8587-b440-5b16-99dc-07bf8e99e872",
+      "name": "Verify signature + dedupe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1575d4c7-2710-548c-a441-4ede80f4a87f",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "22b27cb9-13c2-533a-9e4e-35db6cedca4e",
+      "name": "Signature valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.reason }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "771650a5-a15d-5c73-92f9-584d616b5a6e",
+      "name": "Reject (401)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "168a51af-1913-5c41-b9f4-f9e7b9c99f46",
+              "leftValue": "={{ $json.duplicate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "52b1cf89-e77c-5657-9b4b-6567ac2e5b90",
+      "name": "Already processed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"duplicate\", delivery: $json.delivery }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "ceda632d-80be-5c0a-a8c6-b17069704bc6",
+      "name": "Duplicate (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"accepted\", delivery: $json.delivery }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "49edaeab-77b9-549b-b366-0f121111051d",
+      "name": "Accept (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const SITE = String($env.CODEFANZ_SITE_URL || '').replace(/\\/+$/, '');\nconst num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });\nconst pct = (v) => (v === null || v === undefined) ? '—' : num(v) + '%';\nconst usd = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });\nconst clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst cairo = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '—';\nconst VERDICT_AR = { apply: 'يستحق التقدم', maybe: 'ربما', skip: 'غير مناسب', not_analyzed: 'بدون تحليل' };\nconst requireOk = (results) => {\n  const bad = results.filter((r) => !r.ok);\n  if (bad.length) throw new Error('CodeFanz API failed: ' + bad.map((r) => `${r.label} -> ${r.status} ${r.error}`).join('; '));\n};\n\n// Routes a project: AI verdict when the Laravel analysis exists; otherwise keyword rules\n// (excluded → skip, keyword score ≥ MOSTAQL_URGENT_KEYWORD_SCORE → apply, matching keywords → maybe, else skip).\nconst v = $('Verify signature + dedupe').first().json;\nconst event = v.event;\nif (event === 'test.ping') {\n  return [{ json: { route: 'test', title: 'اختبار الربط: مشروعات مستقل → n8n', level: 'info', source: '10-mostaql-new-project',\n    text: `وصل حدث الاختبار من CodeFanz والتوقيع صحيح.\\nDelivery: ${v.delivery}\\n${JSON.stringify(v.payload.data || {}).slice(0, 400)}` } }];\n}\nconst p = ((v.payload || {}).data || {}).project;\nif (event !== 'project_watch.new_project' || !p) return [{ json: { route: 'ignore', reason: 'unexpected event ' + event } }];\nconst ai = p.ai || null;\nconst kw = p.keywords || {};\nconst urgentScore = Number($env.MOSTAQL_URGENT_KEYWORD_SCORE || 60);\nlet route, basis;\nif (ai && ai.verdict) { route = ai.verdict; basis = `تحليل الذكاء الاصطناعي ${ai.score}/100`; }\nelse if ((kw.excluded_by || []).length) { route = 'skip'; basis = 'كلمات مستبعدة: ' + kw.excluded_by.join('، '); }\nelse if ((kw.score || 0) >= urgentScore) { route = 'apply'; basis = `درجة الكلمات المفتاحية ${kw.score} (≥ ${urgentScore}، بدون تحليل AI)`; }\nelse if (kw.matches) { route = 'maybe'; basis = `درجة الكلمات المفتاحية ${kw.score}`; }\nelse { route = 'skip'; basis = `درجة الكلمات المفتاحية ${kw.score || 0}`; }\nif (!['apply', 'maybe', 'skip'].includes(route)) route = 'maybe';\nreturn [{ json: { route, basis, project: p, delivery: v.delivery } }];\n"
+      },
+      "id": "bad9e850-6729-5a51-9db8-0f9d7fee1d1e",
+      "name": "Classify project",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ac473098-0bfc-5226-9f9f-c8bc16a88410",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "apply",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "apply"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a68f7399-026c-5531-a257-3f6d996d0816",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "maybe",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "maybe"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "46efca23-b40b-573d-a1cc-bbd8e3450b6e",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "skip",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "skip"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8fa341db-62c3-5b8a-8182-f9255a05d11b",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "test",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "test"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "a6685f2a-47ac-555e-b51d-b7cefdceef71",
+      "name": "Route by verdict",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const SITE = String($env.CODEFANZ_SITE_URL || '').replace(/\\/+$/, '');\nconst num = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });\nconst pct = (v) => (v === null || v === undefined) ? '—' : num(v) + '%';\nconst usd = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 4 });\nconst clip = (s, n) => { s = String(s || '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst cairo = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'short', timeStyle: 'short' }) : '—';\nconst VERDICT_AR = { apply: 'يستحق التقدم', maybe: 'ربما', skip: 'غير مناسب', not_analyzed: 'بدون تحليل' };\nconst requireOk = (results) => {\n  const bad = results.filter((r) => !r.ok);\n  if (bad.length) throw new Error('CodeFanz API failed: ' + bad.map((r) => `${r.label} -> ${r.status} ${r.error}`).join('; '));\n};\n\nconst { project: p, basis } = $input.first().json;\nconst ai = p.ai || {};\nconst b = p.budget || {};\nconst lines = [\n  `📌 ${p.title}`,\n  `الميزانية / Budget: ${b.label || 'غير محددة'}${p.duration ? ' — المدة: ' + p.duration : ''}`,\n  `العروض / Bids: ${p.bids_count ?? '—'}${p.published_at ? ' — نُشر: ' + cairo(p.published_at) : ''}`,\n  `المهارات: ${(p.skills || []).slice(0, 8).join('، ') || '—'}`,\n  `الأساس: ${basis}`,\n];\nif (ai.verdict) {\n  lines.push('', `🤖 التقييم: ${ai.score}/100 — ${VERDICT_AR[ai.verdict] || ai.verdict}`);\n  if (ai.summary_ar) lines.push(`الملخص: ${clip(ai.summary_ar, 600)}`);\n  if ((ai.reasons || []).length) lines.push('لماذا: ' + ai.reasons.slice(0, 4).join('؛ '));\n  if ((ai.risks || []).length) lines.push('مخاطر: ' + ai.risks.slice(0, 3).join('؛ '));\n  if (ai.suggested_bid) lines.push(`💰 العرض المقترح: $${num(ai.suggested_bid)}${ai.estimated_days ? ' خلال ' + ai.estimated_days + ' يومًا' : ''}`);\n}\nif (p.proposal && p.proposal.text) lines.push('', '✍️ مسودة العرض:', clip(p.proposal.text, 1500));\nlines.push('', `مستقل: ${p.url}`, `لوحة التحكم: ${p.admin_url}`);\nreturn [{ json: { title: `مشروع مستقل يستحق التقدم الآن: ${clip(p.title, 80)}`, text: lines.join('\\n'), level: 'urgent',\n  source: '10-mostaql-new-project', link: p.admin_url, project_id: p.id } }];\n"
+      },
+      "id": "d97f9017-5bcd-5167-8eb4-b60c98d471aa",
+      "name": "Build urgent alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// \"maybe\": no instant alert. Laravel already stores the project; the 09:00 / 18:00 digest (11) lists the maybe queue\n// from the report endpoint. This counter only documents what was deferred (production runs keep static data).\nconst { project: p, basis } = $input.first().json;\nconst state = $getWorkflowStaticData('global');\nstate.maybe_since_last_digest = (state.maybe_since_last_digest || 0) + 1;\nreturn [{ json: { queued_for_digest: true, project_id: p.id, title: p.title, basis, queued_total: state.maybe_since_last_digest } }];\n"
+      },
+      "id": "f9f392cb-c326-5ff8-8546-9659e3597866",
+      "name": "Queue for digest (maybe)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        -60
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "da966005-ec9a-5d2a-82be-5b55b9a1d7ef",
+      "name": "Ignore (skip)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "5823ba7b-ed71-5ebf-9b7d-8acd63d003cf",
+      "name": "Unexpected event",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cfzNotifyOwner90"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "d4a8f674-ba36-5b86-bb01-6cace2c3a82c",
+      "name": "Notify owner",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2020,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "CodeFanz webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify signature + dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Signed sample delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signed sample delivery": {
+      "main": [
+        [
+          {
+            "node": "Verify signature + dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify signature + dedupe": {
+      "main": [
+        [
+          {
+            "node": "Signature valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature valid?": {
+      "main": [
+        [
+          {
+            "node": "Already processed?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject (401)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already processed?": {
+      "main": [
+        [
+          {
+            "node": "Duplicate (200)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Accept (200)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accept (200)": {
+      "main": [
+        [
+          {
+            "node": "Classify project",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify project": {
+      "main": [
+        [
+          {
+            "node": "Route by verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by verdict": {
+      "main": [
+        [
+          {
+            "node": "Build urgent alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Queue for digest (maybe)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignore (skip)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unexpected event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build urgent alert": {
+      "main": [
+        [
+          {
+            "node": "Notify owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "cfzErrorHandle00"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "versionId": "d23bc61d-8d5b-5276-8a0e-9f075270468e"
+}

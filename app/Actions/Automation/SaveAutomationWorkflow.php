@@ -5,7 +5,6 @@ namespace App\Actions\Automation;
 use App\Models\AutomationWorkflow;
 use App\Models\User;
 use App\Services\AuditLogger;
-use App\Services\Radar\RadarPlatforms;
 use Illuminate\Support\Str;
 
 /**
@@ -14,7 +13,7 @@ use Illuminate\Support\Str;
  */
 class SaveAutomationWorkflow
 {
-    public function __construct(private AuditLogger $audit, private RadarPlatforms $radar) {}
+    public function __construct(private AuditLogger $audit) {}
 
     /**
      * @param  array<string, mixed>  $data
@@ -35,7 +34,6 @@ class SaveAutomationWorkflow
         }
 
         $workflow->save();
-        $this->radar->refreshStatuses();
 
         $this->audit->record(operation: $isNew ? 'automation.workflow_created' : 'automation.workflow_updated', auditable: $workflow, user: $user, before: $before, after: $this->snapshot($workflow));
 
@@ -54,7 +52,6 @@ class SaveAutomationWorkflow
     public function toggle(AutomationWorkflow $workflow, bool $enabled, User $user): void
     {
         $workflow->forceFill(['is_enabled' => $enabled, 'updated_by' => $user->getKey()])->save();
-        $this->radar->refreshStatuses();
 
         $this->audit->record(operation: $enabled ? 'automation.workflow_enabled' : 'automation.workflow_disabled', auditable: $workflow, user: $user);
     }
@@ -62,7 +59,6 @@ class SaveAutomationWorkflow
     public function delete(AutomationWorkflow $workflow, User $user): void
     {
         $workflow->delete();
-        $this->radar->refreshStatuses();
 
         $this->audit->record(operation: 'automation.workflow_deleted', auditable: $workflow, user: $user, before: $this->snapshot($workflow));
     }

@@ -1,0 +1,343 @@
+{
+  "id": "cfzAiComplete092",
+  "name": "92 - AI completion, FreeLLMAPI then Ollama (sub-workflow)",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 92 · AI completion with provider fallback (sub-workflow)\n1. **FreeLLMAPI** (`AI_PRIMARY_URL`, model `auto`, key from credential **FreeLLMAPI (bearer)** — fill it in Credentials)\n2. on any error / 401 / 429 / empty answer → **Ollama** (`AI_FALLBACK_URL`, model `AI_FALLBACK_MODEL`)\n3. both failed → `{ ok: false }` — callers send their message **without** the AI part (never fails the run)\n\nReturns `{ ok, provider, model, text, attempts[] }`. `AI_ENABLED=false` skips the calls.",
+        "height": 260,
+        "width": 700,
+        "color": 7
+      },
+      "id": "8ba902ec-7f66-5fbe-85a8-50e07b493fef",
+      "name": "About 92",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "c551f79d-2f63-5527-acb5-e679f742ca17",
+      "name": "When called by another workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input: { system, prompt, max_tokens?, temperature?, purpose? }. Builds one OpenAI-compatible request per provider.\nconst j = $input.first().json || {};\nconst enabled = String($env.AI_ENABLED || 'true') === 'true';\nconst messages = [{ role: 'system', content: String(j.system || '') }, { role: 'user', content: String(j.prompt || '') }];\nconst opts = { max_tokens: Number(j.max_tokens || 600), temperature: j.temperature !== undefined ? Number(j.temperature) : 0.4 };\nreturn [{ json: {\n  enabled, purpose: j.purpose || 'n8n',\n  primary: { url: String($env.AI_PRIMARY_URL || ''), body: { model: String($env.AI_PRIMARY_MODEL || 'auto'), messages, ...opts } },\n  fallback: { url: String($env.AI_FALLBACK_URL || ''), body: { model: String($env.AI_FALLBACK_MODEL || ''), messages, ...opts } },\n} }];\n"
+      },
+      "id": "7abab1ab-e2bf-571d-ab1d-86e360407e87",
+      "name": "Prepare AI request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e6e3a9d3-9795-5a2d-997a-87f2dcd9467e",
+              "leftValue": "={{ $json.enabled }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7efa0889-b73d-56df-b5f5-6f136e57e47c",
+      "name": "AI enabled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, provider: null, model: null, text: '', error: 'AI disabled (AI_ENABLED=false)', attempts: [] } }];\n"
+      },
+      "id": "2b1cfc87-cbf0-5e3c-891a-5b61b5fce8f5",
+      "name": "AI disabled",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.primary.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.primary.body) }}",
+        "options": {
+          "timeout": "={{ Number($env.AI_TIMEOUT_MS || 60000) }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "2a2bb3c9-5f9c-5aba-a8bb-f4052cee0116",
+      "name": "FreeLLMAPI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        -100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cfzFreeLlmApiKey",
+          "name": "FreeLLMAPI (bearer)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads an OpenAI-compatible chat response. ok only for HTTP 200 with non-empty text; <think> blocks are removed.\nconst parse = (r) => {\n  if (r.error && r.statusCode === undefined) return { ok: false, status: 0, error: typeof r.error === 'string' ? r.error : (r.error.message || 'request failed') };\n  let body = r.body !== undefined ? r.body : r.data;\n  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }\n  const msg = body && body.choices && body.choices[0] && body.choices[0].message;\n  const text = msg && typeof msg.content === 'string' ? msg.content.replace(/<think>[\\s\\S]*?<\\/think>/g, '').trim() : '';\n  if (r.statusCode === 200 && text) return { ok: true, status: 200, text, model: body.model || null, usage: body.usage || null };\n  const err = body && body.error ? (body.error.message || body.error) : ('HTTP ' + r.statusCode);\n  return { ok: false, status: r.statusCode, error: String(err).slice(0, 300) };\n};\n\nconst prep = $('Prepare AI request').first().json;\nconst res = parse($input.first().json || {});\nreturn [{ json: { ...res, provider: 'freellmapi', fallback: prep.fallback, attempts: [{ provider: 'freellmapi', ok: res.ok, status: res.status, error: res.error || null }] } }];\n"
+      },
+      "id": "83f8a8a5-cc49-5ee1-a866-06577af3abd3",
+      "name": "Check FreeLLMAPI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2e7b0041-bedd-53f5-b72e-7b66d81024ac",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "20ffb38b-ba17-5537-922a-7f0de0af669e",
+      "name": "FreeLLMAPI answered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nreturn [{ json: { ok: true, provider: 'freellmapi', model: j.model, text: j.text, attempts: j.attempts } }];\n"
+      },
+      "id": "5a27b481-10e4-57ff-a65f-b54771017da0",
+      "name": "Result (FreeLLMAPI)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.fallback.url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.fallback.body) }}",
+        "options": {
+          "timeout": "={{ Number($env.AI_TIMEOUT_MS || 60000) }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "444944e7-7a6d-52df-89ed-0fba9ca22cc3",
+      "name": "Ollama (fallback)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads an OpenAI-compatible chat response. ok only for HTTP 200 with non-empty text; <think> blocks are removed.\nconst parse = (r) => {\n  if (r.error && r.statusCode === undefined) return { ok: false, status: 0, error: typeof r.error === 'string' ? r.error : (r.error.message || 'request failed') };\n  let body = r.body !== undefined ? r.body : r.data;\n  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }\n  const msg = body && body.choices && body.choices[0] && body.choices[0].message;\n  const text = msg && typeof msg.content === 'string' ? msg.content.replace(/<think>[\\s\\S]*?<\\/think>/g, '').trim() : '';\n  if (r.statusCode === 200 && text) return { ok: true, status: 200, text, model: body.model || null, usage: body.usage || null };\n  const err = body && body.error ? (body.error.message || body.error) : ('HTTP ' + r.statusCode);\n  return { ok: false, status: r.statusCode, error: String(err).slice(0, 300) };\n};\n\nconst prev = $('Check FreeLLMAPI').first().json;\nconst res = parse($input.first().json || {});\nconst attempts = [...prev.attempts, { provider: 'ollama', ok: res.ok, status: res.status, error: res.error || null }];\nif (res.ok) return [{ json: { ok: true, provider: 'ollama', model: res.model, text: res.text, attempts } }];\nreturn [{ json: { ok: false, provider: null, model: null, text: '', error: 'all AI providers failed', attempts } }];\n"
+      },
+      "id": "09cfbcad-10dc-5006-9b4e-c2f6a8f6811e",
+      "name": "Result (Ollama or none)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "When called by another workflow": {
+      "main": [
+        [
+          {
+            "node": "Prepare AI request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare AI request": {
+      "main": [
+        [
+          {
+            "node": "AI enabled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI enabled?": {
+      "main": [
+        [
+          {
+            "node": "FreeLLMAPI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI disabled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FreeLLMAPI": {
+      "main": [
+        [
+          {
+            "node": "Check FreeLLMAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check FreeLLMAPI": {
+      "main": [
+        [
+          {
+            "node": "FreeLLMAPI answered?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FreeLLMAPI answered?": {
+      "main": [
+        [
+          {
+            "node": "Result (FreeLLMAPI)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ollama (fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama (fallback)": {
+      "main": [
+        [
+          {
+            "node": "Result (Ollama or none)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "cfzErrorHandle00"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "versionId": "d4138337-fe50-5858-b063-93095d31a62a"
+}
