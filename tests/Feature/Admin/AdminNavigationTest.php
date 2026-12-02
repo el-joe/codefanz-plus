@@ -20,7 +20,7 @@ test('the sidebar renders every admin section, each with an icon, in collapsible
     $links = $xpath->query('//nav[@aria-label="Admin navigation"]//a[@data-nav-link]');
     $groups = collect(iterator_to_array($xpath->query('//*[@data-nav-group]')))->map(fn (DOMElement $group): string => $group->getAttribute('data-nav-group'))->all();
 
-    expect($links->length)->toBe(35)
+    expect($links->length)->toBe(36)
         ->and($xpath->query('//nav[@aria-label="Admin navigation"]//a[@data-nav-link][not(.//svg)]')->length)->toBe(0, 'every nav item has an icon')
         ->and($groups)->toBe(['sales', 'website', 'content', 'growth', 'automation', 'system']);
 

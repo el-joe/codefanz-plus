@@ -33,6 +33,8 @@ use App\Models\MenuItem;
 use App\Models\MenuItemTranslation;
 use App\Models\Milestone;
 use App\Models\Page;
+use App\Models\Note;
+use App\Models\NoteGroup;
 use App\Models\PageSection;
 use App\Models\PageTranslation;
 use App\Models\Payment;
@@ -267,6 +269,11 @@ class AppServiceProvider extends ServiceProvider
 
         // A technology used in a published, publicly listed portfolio project shows as "Verified in projects".
         Technology::verifiedThrough('publishedPortfolioProjects');
+        // Personal notes resolve only among the signed-in user's own notes: anyone else's note answers 404.
+        Route::bind('note', fn (string $value): Note => request()->user()?->notes()->whereKey($value)->firstOrFail() ?? abort(404));
+        Route::bind('trashedNote', fn (string $value): Note => request()->user()?->notes()->onlyTrashed()->whereKey($value)->firstOrFail() ?? abort(404));
+        Route::bind('noteGroup', fn (string $value): NoteGroup => request()->user()?->noteGroups()->whereKey($value)->firstOrFail() ?? abort(404));
+
 
         // Admin menu URLs use the location key; the row is created on first use.
         Route::bind('menu', fn (string $value): Menu => Menu::for(MenuLocation::tryFrom($value) ?? abort(404)));

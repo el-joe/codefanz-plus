@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -101,6 +102,26 @@ class User extends Authenticatable implements HasLocalePreference
     public function projects(): BelongsToMany
     {
         return $this->belongsToMany(Project::class, 'project_members')->withPivot('role')->withTimestamps();
+    }
+
+    /**
+     * Private admin notes kept by this user.
+     *
+     * @return HasMany<Note, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(Note::class);
+    }
+
+    /**
+     * Groups this user files their admin notes in.
+     *
+     * @return HasMany<NoteGroup, $this>
+     */
+    public function noteGroups(): HasMany
+    {
+        return $this->hasMany(NoteGroup::class);
     }
 
     /**
