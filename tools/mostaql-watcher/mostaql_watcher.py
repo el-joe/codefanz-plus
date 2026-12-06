@@ -505,6 +505,8 @@ class Watcher:
     def ingest_item(self, project: dict) -> dict:
         allowed = ("id", "url", "title", "brief", "description", "client_name", "category", "published_at", "bids_count", "budget_min", "budget_max", "currency", "duration", "skills")
         item = {key: project[key] for key in allowed if project.get(key) not in (None, "", [])}
+        # Percent-encoded Arabic slugs can pass Laravel's 500-char limit and fail the whole batch; Mostaql redirects /project/{id}.
+        item["url"] = f"{parser.BASE_URL}/project/{project['id']}"
         item["raw"] = {key: project[key] for key in ("project_status", "project_type", "client_hire_rate") if project.get(key)}
         return item
 
