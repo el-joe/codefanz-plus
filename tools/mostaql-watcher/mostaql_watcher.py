@@ -203,7 +203,8 @@ class BrowserFetcher:
     """One headless Chromium and one persistent context, reused across cycles; relaunched after a crash."""
 
     BLOCKED_TYPES = {"image", "media", "font", "stylesheet"}
-    ALLOWED_HOSTS = ("mostaql.com", "hsoubcdn.com", "hsoub.com")
+    # token.awswaf.com serves Mostaql's AWS WAF JavaScript challenge; without it a fresh browser never gets the page.
+    ALLOWED_HOSTS = ("mostaql.com", "hsoubcdn.com", "hsoub.com", "token.awswaf.com")
 
     def __init__(self, config: Config) -> None:
         self.config = config

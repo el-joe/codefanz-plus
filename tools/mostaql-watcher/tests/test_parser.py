@@ -8,6 +8,7 @@ import hmac
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -16,6 +17,26 @@ import mostaql_parser as parser  # noqa: E402
 import mostaql_watcher as watcher  # noqa: E402
 
 FIXTURES = HERE / "fixtures"
+
+
+class BrowserFilterTest(unittest.TestCase):
+    def allowed(self, url: str, resource_type: str = "script") -> bool:
+        route = mock.Mock()
+        route.request.url, route.request.resource_type = url, resource_type
+        watcher.BrowserFetcher(None)._route(route)
+        return route.continue_.called
+
+    def test_the_waf_challenge_can_load(self) -> None:
+        self.assertTrue(self.allowed("https://abc.def.eu-west-1.token.awswaf.com/abc/challenge.js"))
+        self.assertTrue(self.allowed("https://abc.def.eu-west-1.token.awswaf.com/abc/mp_verify", "fetch"))
+
+    def test_other_third_parties_stay_blocked(self) -> None:
+        self.assertFalse(self.allowed("https://www.googletagmanager.com/gtm.js"))
+        self.assertFalse(self.allowed("https://token.awswaf.com.example.net/challenge.js"))
+
+    def test_an_unsolved_waf_challenge_is_reported_as_blocked(self) -> None:
+        self.assertTrue(parser.looks_blocked('<html><head><script>window.gokuProps = {};</script></head></html>'))
+        self.assertFalse(parser.looks_blocked((FIXTURES / "listing.html").read_text(encoding="utf-8")))
 
 
 class ListingTest(unittest.TestCase):
