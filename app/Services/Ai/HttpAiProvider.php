@@ -85,6 +85,11 @@ abstract class HttpAiProvider implements AiProvider
         }
     }
 
+    protected function timeoutSeconds(): int
+    {
+        return $this->config->timeoutSeconds;
+    }
+
     /**
      * @param  array<string, string>  $headers
      */
@@ -95,7 +100,7 @@ abstract class HttpAiProvider implements AiProvider
         return Http::acceptJson()
             ->asJson()
             ->withHeaders($headers)
-            ->timeout($this->config->timeoutSeconds)
+            ->timeout($this->timeoutSeconds())
             ->connectTimeout((int) config('codefanz.ai.connect_timeout_seconds'))
             ->retry(
                 (int) config('codefanz.ai.retries') + 1,

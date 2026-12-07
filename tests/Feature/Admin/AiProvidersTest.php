@@ -36,7 +36,7 @@ test('the page lists every provider and the seeded failover chain, in both langu
     $this->seed(AiModelSeeder::class);
     $this->seed(AiModelSeeder::class);
 
-    expect(AiModel::query()->ordered()->pluck('model')->all())->toBe(['auto', 'glm-5.2:cloud', 'gpt-4.1-mini', 'claude-haiku-5-5']);
+    expect(AiModel::query()->ordered()->pluck('model')->all())->toBe(['qwen3.5:2b', 'auto', 'gpt-4.1-mini', 'claude-haiku-5-5']);
 
     $this->actingAs($this->admin)->get(route('admin.ai-providers.index'))
         ->assertSuccessful()
@@ -116,7 +116,7 @@ test('sync models adds the missing chat models disabled, skipping embedding mode
     $this->seed(AiModelSeeder::class);
     Http::fake(['127.0.0.1:11434/api/tags' => Http::response(['models' => [
         ['name' => 'nomic-embed-text:latest', 'details' => ['family' => 'nomic-bert'], 'capabilities' => ['embedding']],
-        ['name' => 'glm-5.2:cloud', 'details' => ['family' => 'glm'], 'capabilities' => ['completion', 'tools']],
+        ['name' => 'qwen3.5:2b', 'details' => ['family' => 'qwen3_5'], 'capabilities' => ['completion', 'tools']],
         ['name' => 'qwen3:8b', 'details' => ['family' => 'qwen3', 'context_length' => 40960], 'capabilities' => ['completion']],
     ]])]);
 

@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\ProjectWatch\AnalyzeWatchedProject;
 use App\Actions\ProjectWatch\ChangeWatchedProjectStatus;
 use App\Actions\ProjectWatch\ConvertWatchedProjectToLead;
-use App\Actions\ProjectWatch\GenerateWatchedProjectProposal;
 use App\Enums\AiFeature;
 use App\Enums\AiVerdict;
 use App\Enums\Permission;
 use App\Enums\WatchedProjectStatus;
-use App\Exceptions\AiUnavailable;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ConvertWatchedProjectRequest;
 use App\Http\Requests\Admin\GenerateWatchedProjectProposalRequest;
 use App\Http\Requests\Admin\UpdateWatchedProjectProposalRequest;
+use App\Jobs\AnalyzeProjectWithAi;
+use App\Jobs\DraftProjectProposalWithAi;
+use App\Models\AiModel;
 use App\Models\Language;
 use App\Models\WatchedProject;
 use App\Services\Ai\AiGateway;
@@ -22,6 +22,7 @@ use App\Services\AuditLogger;
 use App\Services\ProjectWatch\ProjectWatchSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -77,6 +78,12 @@ class ProjectWatchController extends Controller
         return view('admin.project-watch.show', [
             'project' => $project,
             'aiReason' => $gateway->unavailableReason(AiFeature::ProjectWatch, $request->user()->getKey()),
+            'aiPending' => Cache::has(AnalyzeProjectWithAi::pendingKey($project)),
+            'modelOptions' => ['' => __('Automatic (failover order)')] + collect($gateway->candidates(AiFeature::ProjectWatch))
+                ->pluck('model')
+                ->filter()
+                ->mapWithKeys(fn (AiModel $model): array => [$model->id => $model->provider->label().' · '.$model->displayName()])
+                ->all(),
             'statuses' => WatchedProjectStatus::options(),
             'locales' => Language::active()->map(fn (array $language): string => $language['name'])->all(),
             'canConvert' => $request->user()->can(Permission::LeadsManage->value),
@@ -93,26 +100,40 @@ class ProjectWatchController extends Controller
         return back()->with('toast', __('Status updated.'));
     }
 
-    public function analyze(Request $request, WatchedProject $project, AnalyzeWatchedProject $analyze): RedirectResponse
+    public function analyze(Request $request, WatchedProject $project, AiGateway $gateway): RedirectResponse
     {
-        try {
-            $analyze->handle($project, $request->user());
-        } catch (AiUnavailable $exception) {
-            return back()->with('toast', __('AI analysis unavailable: :reason', ['reason' => $exception->reason->label()]));
+        $data = $request->validate(['model_id' => ['nullable', 'integer', Rule::exists('ai_models', 'id')->where('is_enabled', true)]]);
+        $reason = $gateway->unavailableReason(AiFeature::ProjectWatch, $request->user()->getKey());
+
+        if ($reason !== null) {
+            return back()->with('toast', __('AI analysis unavailable: :reason', ['reason' => $reason->label()]));
         }
 
-        return back()->with('toast', __('AI analysis updated.'));
+        $this->markPending($project);
+        AnalyzeProjectWithAi::dispatch($project, $request->user(), isset($data['model_id']) ? (int) $data['model_id'] : null);
+
+        return back()->with('toast', __('The AI is working on it. Reload the page in a few minutes.'));
     }
 
-    public function generateProposal(GenerateWatchedProjectProposalRequest $request, WatchedProject $project, GenerateWatchedProjectProposal $generate): RedirectResponse
+    public function generateProposal(GenerateWatchedProjectProposalRequest $request, WatchedProject $project, AiGateway $gateway): RedirectResponse
     {
-        try {
-            $generate->handle($project, $request->user(), $request->validated('locale'), $request->validated('facts'), $request->validated('price'));
-        } catch (AiUnavailable $exception) {
-            return back()->with('toast', __('AI analysis unavailable: :reason', ['reason' => $exception->reason->label()]));
+        $reason = $gateway->unavailableReason(AiFeature::ProjectWatch, $request->user()->getKey());
+
+        if ($reason !== null) {
+            return back()->with('toast', __('AI analysis unavailable: :reason', ['reason' => $reason->label()]));
         }
 
-        return redirect()->to(route('admin.project-watch.projects.show', $project).'#proposal')->with('toast', __('Proposal draft ready. Review it, then copy it to Mostaql yourself.'));
+        $this->markPending($project);
+        DraftProjectProposalWithAi::dispatch(
+            $project,
+            $request->user(),
+            $request->validated('locale'),
+            $request->validated('facts'),
+            $request->validated('price'),
+            $request->filled('model_id') ? (int) $request->validated('model_id') : null,
+        );
+
+        return redirect()->to(route('admin.project-watch.projects.show', $project).'#proposal')->with('toast', __('The AI is working on it. Reload the page in a few minutes.'));
     }
 
     public function updateProposal(UpdateWatchedProjectProposalRequest $request, WatchedProject $project, AuditLogger $audit): RedirectResponse
@@ -133,5 +154,10 @@ class ProjectWatchController extends Controller
         $lead = $convert->handle($project, $request->validated(), $request->user());
 
         return to_route('admin.leads.show', $lead)->with('toast', __('Lead :reference created from the Mostaql project.', ['reference' => $lead->reference]));
+    }
+
+    private function markPending(WatchedProject $project): void
+    {
+        Cache::put(AnalyzeProjectWithAi::pendingKey($project), true, now()->addMinutes(30));
     }
 }

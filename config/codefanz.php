@@ -155,7 +155,7 @@ return [
         'default_provider' => env('AI_PROVIDER', 'freellmapi'),
         'default_models' => [
             'freellmapi' => env('FREELLMAPI_MODEL', 'auto'),
-            'ollama' => env('OLLAMA_MODEL', 'glm-5.2:cloud'),
+            'ollama' => env('OLLAMA_MODEL', 'qwen3.5:2b'),
             'openai' => env('OPENAI_MODEL', 'gpt-4.1-mini'),
             'anthropic' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
         ],
@@ -182,7 +182,11 @@ return [
         ],
         'ollama' => [
             'base_url' => env('OLLAMA_BASE_URL', 'http://127.0.0.1:11434/v1'),
-            'timeout_seconds' => (int) env('OLLAMA_TIMEOUT_SECONDS', 120),
+            'timeout_seconds' => (int) env('OLLAMA_TIMEOUT_SECONDS', 420),
+            // Ollama generates one answer at a time. A web request waits this long for its turn, then this long for the
+            // answer: together they must stay under the web server's timeout (nginx fastcgi_read_timeout).
+            'web_wait_seconds' => (int) env('OLLAMA_WEB_WAIT_SECONDS', 8),
+            'web_timeout_seconds' => (int) env('OLLAMA_WEB_TIMEOUT_SECONDS', 48),
             'token_parameter' => 'max_tokens',
             'free' => true,
         ],
@@ -216,6 +220,9 @@ return [
     */
 
     'assistant' => [
+        // Off on a server too slow to chat with a local model: when the other providers are unavailable, visitors get
+        // the guided questionnaire at once.
+        'use_local_model' => (bool) env('ASSISTANT_USE_LOCAL_MODEL', true),
         'max_message_length' => 1000,
         'max_turns' => 30,
         'max_output_tokens' => 4000,

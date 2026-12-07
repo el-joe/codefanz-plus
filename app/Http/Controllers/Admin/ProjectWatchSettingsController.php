@@ -29,6 +29,7 @@ class ProjectWatchSettingsController extends Controller
 
         return view('admin.project-watch.settings', [
             'settings' => $settings->snapshot(),
+            'exampleSlots' => ProjectWatchSettings::PROPOSAL_EXAMPLE_SLOTS,
             'keywordsText' => $keywords,
             'effectiveRecipients' => $settings->recipients(),
             'modes' => ProjectWatchNotifyMode::options(),
@@ -46,10 +47,10 @@ class ProjectWatchSettingsController extends Controller
 
     public function update(UpdateProjectWatchSettingsRequest $request, ProjectWatchSettings $settings, AuditLogger $audit): RedirectResponse
     {
-        $before = $settings->snapshot();
+        $before = $this->auditable($settings);
         $settings->save($request->settingsData(), $request->user());
 
-        $audit->record(operation: 'project_watch.settings_updated', user: $request->user(), before: $before, after: $settings->snapshot());
+        $audit->record(operation: 'project_watch.settings_updated', user: $request->user(), before: $before, after: $this->auditable($settings));
 
         return to_route('admin.project-watch.settings')->with('toast', __('Mostaql watch settings saved.'));
     }
@@ -99,5 +100,18 @@ class ProjectWatchSettingsController extends Controller
         $audit->record(operation: 'project_watch.test_email', user: $request->user(), after: ['recipients' => count($recipients)]);
 
         return back()->with('toast', __('Test email sent to :recipients.', ['recipients' => implode(', ', $recipients)]));
+    }
+
+    /**
+     * The audit entry names the past proposals instead of copying their text.
+     *
+     * @return array<string, mixed>
+     */
+    private function auditable(ProjectWatchSettings $settings): array
+    {
+        $snapshot = $settings->snapshot();
+        $snapshot['proposal_examples'] = array_column($snapshot['proposal_examples'], 'title');
+
+        return $snapshot;
     }
 }
