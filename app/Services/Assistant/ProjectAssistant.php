@@ -69,7 +69,7 @@ class ProjectAssistant
         $new = [$this->add($session, ChatRole::User, $text)];
         $session->increment('user_turns');
 
-        $history = $session->messages()->latest('id')->limit((int) config('codefanz.assistant.history_messages'))->get()
+        $history = $session->messages()->reorder()->latest('id')->limit((int) config('codefanz.assistant.history_messages'))->get()
             ->reverse()
             ->map(fn (ChatMessage $message): array => ['role' => $message->role->value, 'content' => $message->content])
             ->values()
@@ -178,7 +178,7 @@ class ProjectAssistant
     public function guidedQuestion(string $step): string
     {
         return match ($step) {
-            'project' => __('What would you like to build? Give it a short name and tell us about your business.'),
+            'project' => __('What would you like to build? Choose one below.'),
             'platforms' => __('Which platforms do you need?'),
             'features' => __('What are the key features? Write one per line.'),
             'timeline' => __('When would you like it delivered?'),

@@ -4,11 +4,17 @@ namespace App\Services\Ai;
 
 use App\Enums\AiProviderName;
 use App\Exceptions\AiProviderException;
+use Closure;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * OpenAI Chat Completions dialect, shared by OpenAI, FreeLLMAPI and Ollama (/v1). Structured output uses
  * response_format json_schema (strict) when the model supports it; otherwise json_object with the schema spelled out
  * in the system prompt, and the answer is decoded (and repaired) the same way.
+ *
+ * Ollama runs on this server's CPU, so its requests differ: reasoning is off, unknown (nullable) fields need not be
+ * written, and only one generation runs at a time.
  */
 class OpenAiCompatibleProvider extends HttpAiProvider
 {
@@ -19,6 +25,14 @@ class OpenAiCompatibleProvider extends HttpAiProvider
 
     public function chat(AiRequest $request): AiResponse
     {
+        return $this->config->name === AiProviderName::Ollama
+            ? $this->whenLocalModelIsFree(fn (): AiResponse => $this->send($request))
+            : $this->send($request);
+    }
+
+    private function send(AiRequest $request): AiResponse
+    {
+        $isOllama = $this->config->name === AiProviderName::Ollama;
         $system = $request->schema !== null && ! $this->supportsJsonSchema ? $this->systemWithSchema($request) : $request->system;
 
         $body = [
@@ -34,9 +48,14 @@ class OpenAiCompatibleProvider extends HttpAiProvider
             $body['temperature'] = $request->temperature;
         }
 
+        if ($isOllama) {
+            $body['reasoning_effort'] = 'none';
+        }
+
         if ($request->schema !== null) {
+            $schema = $isOllama ? $this->withOptionalNullables($request->schema) : $request->schema;
             $body['response_format'] = $this->supportsJsonSchema
-                ? ['type' => 'json_schema', 'json_schema' => ['name' => $request->schemaName, 'strict' => true, 'schema' => $request->schema]]
+                ? ['type' => 'json_schema', 'json_schema' => ['name' => $request->schemaName, 'strict' => true, 'schema' => $schema]]
                 : ['type' => 'json_object'];
         }
 
@@ -62,6 +81,52 @@ class OpenAiCompatibleProvider extends HttpAiProvider
             model: (string) ($response->json('model') ?: $this->model),
             provider: $this->name(),
         );
+    }
+
+    /**
+     * A web request to the local model must answer before the web server gives up on it.
+     */
+    protected function timeoutSeconds(): int
+    {
+        return $this->config->name === AiProviderName::Ollama && ! app()->runningInConsole()
+            ? min($this->config->timeoutSeconds, (int) config('codefanz.ai.ollama.web_timeout_seconds'))
+            : $this->config->timeoutSeconds;
+    }
+
+    /**
+     * Queued and console work waits its turn; a web request gives up quickly so waiting visitors do not tie up every
+     * PHP worker (the gateway then fails over, and the assistant falls back to its questionnaire).
+     *
+     * @param  Closure(): AiResponse  $send
+     */
+    private function whenLocalModelIsFree(Closure $send): AiResponse
+    {
+        $wait = app()->runningInConsole() ? $this->config->timeoutSeconds : (int) config('codefanz.ai.ollama.web_wait_seconds');
+
+        try {
+            return Cache::lock('ai.ollama.generating', $this->config->timeoutSeconds + 30)->block($wait, $send);
+        } catch (LockTimeoutException $exception) {
+            throw new AiProviderException('The local model is busy', previous: $exception);
+        }
+    }
+
+    /**
+     * The same schema with nullable properties left out of "required".
+     *
+     * @param  array<string, mixed>  $schema
+     * @return array<string, mixed>
+     */
+    private function withOptionalNullables(array $schema): array
+    {
+        if (is_array($schema['properties'] ?? null)) {
+            $schema['properties'] = array_map(fn (array $property): array => $this->withOptionalNullables($property), $schema['properties']);
+            $schema['required'] = array_values(array_filter(
+                $schema['required'] ?? [],
+                fn (string $name): bool => ! in_array('null', (array) ($schema['properties'][$name]['type'] ?? []), true),
+            ));
+        }
+
+        return $schema;
     }
 
     public function listModels(): array

@@ -30,7 +30,13 @@ class ProcessNewWatchedProjects implements ShouldQueue
 
     public int $tries = 2;
 
-    public int $timeout = 900;
+    public int $timeout = 1500;
+
+    /**
+     * No further AI analysis starts after this, so a large delivery on a slow local model still sends its emails
+     * before the job times out. Skipped projects can be analysed from their page.
+     */
+    private const AI_TIME_BUDGET_SECONDS = 540;
 
     /**
      * @param  list<int>  $projectIds
@@ -42,11 +48,12 @@ class ProcessNewWatchedProjects implements ShouldQueue
         /** @var Collection<int, WatchedProject> $projects */
         $projects = WatchedProject::query()->whereIn('id', $this->projectIds)->orderBy('published_at')->orderBy('id')->get();
         $toNotify = new Collection;
+        $aiDeadline = now()->addSeconds(self::AI_TIME_BUDGET_SECONDS);
 
         foreach ($projects as $project) {
             $keywords = $scorer->apply($project);
 
-            if ($settings->aiEnabled() && $project->ai_analyzed_at === null && ! $project->is_excluded && $keywords['score'] >= $settings->aiThreshold()) {
+            if ($settings->aiEnabled() && now()->isBefore($aiDeadline) && $project->ai_analyzed_at === null && ! $project->is_excluded && $keywords['score'] >= $settings->aiThreshold()) {
                 try {
                     $analyze->handle($project);
                 } catch (AiUnavailable) {

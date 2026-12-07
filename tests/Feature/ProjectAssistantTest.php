@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AiProviderName;
 use App\Enums\AiUnavailableReason;
 use App\Enums\AiUsageStatus;
 use App\Enums\ChatMode;
@@ -9,7 +10,9 @@ use App\Enums\KillSwitchKey;
 use App\Enums\LeadSource;
 use App\Enums\Role;
 use App\Events\LeadCreated;
+use App\Http\Requests\Assistant\AssistantAnswerRequest;
 use App\Http\Requests\Assistant\StartAssistantRequest;
+use App\Models\AiModel;
 use App\Models\AiUsageLog;
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
@@ -19,6 +22,7 @@ use App\Models\Technology;
 use App\Models\User;
 use App\Notifications\LeadReceivedConfirmation;
 use App\Notifications\NewLeadReceived;
+use App\Services\Assistant\ProjectAssistant;
 use App\Services\KillSwitches;
 use App\Services\Settings;
 use Database\Factories\ChatSessionFactory;
@@ -449,4 +453,19 @@ test('old conversations are pruned and converted ones are kept for the lead rete
 
 test('the contact page links the ai assistant channel', function () {
     $this->get('/ar/contact')->assertSuccessful()->assertSee('href="'.route('assistant', ['locale' => 'ar']).'"', false);
+});
+
+test('with the local model off, a visitor gets the questionnaire and can finish the project and features steps by clicking', function () {
+    config(['codefanz.assistant.use_local_model' => false]);
+    AiModel::factory()->provider(AiProviderName::Ollama, 'local-model')->create();
+    [$session] = app(ProjectAssistant::class)->start('en', null, null);
+
+    expect($session->mode)->toBe(ChatMode::Guided);
+
+    $request = fn (array $input): AssistantAnswerRequest => tap(AssistantAnswerRequest::create('/', 'POST', $input)->setContainer(app())->setRedirector(app('redirect')))->validateResolved();
+    $project = $request(['step' => 'project', 'project_type' => __('A mobile app')]);
+    $features = $request(['step' => 'features', 'feature_choices' => [__('Online payment'), 'not offered'], 'features' => 'Loyalty points']);
+
+    expect($project->answers()['description'])->toBe(__('A mobile app'))
+        ->and($features->answers()['features'])->toBe(__('Online payment')."\nLoyalty points");
 });

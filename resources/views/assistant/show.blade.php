@@ -146,11 +146,16 @@
                 {{-- Guided questionnaire (fallback when AI is unavailable): one step at a time. --}}
                 <div class="hidden border-t border-cine-hairline bg-cine-night/80 px-4 py-4 sm:px-5" data-assistant-guided>
                     <form class="hidden flex-col gap-3" data-guided-step="project" novalidate>
-                        <label class="flex flex-col gap-1 text-sm font-semibold text-fg">{{ __('Project name') }}
-                            <input name="project_type" required maxlength="120" placeholder="{{ __('e.g. Clinic booking platform') }}" class="{{ $field }} font-normal">
-                        </label>
-                        <label class="flex flex-col gap-1 text-sm font-semibold text-fg">{{ __('Project description') }}
-                            <textarea name="description" rows="3" required minlength="10" maxlength="2000" class="{{ $field }} font-normal"></textarea>
+                        <fieldset class="flex flex-col gap-2">
+                            <legend class="mb-1 text-sm font-semibold text-fg">{{ __('What would you like to build?') }}</legend>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach ([...\App\Http\Requests\Assistant\AssistantAnswerRequest::projectChoices(), __('Something else')] as $option)
+                                    <label class="{{ $choice }}"><input type="radio" name="project_type" value="{{ $option }}" required>{{ $option }}</label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                        <label class="flex flex-col gap-1 text-sm font-semibold text-fg">{{ __('More details (needed for “Something else”)') }}
+                            <textarea name="description" rows="2" maxlength="2000" class="{{ $field }} font-normal"></textarea>
                         </label>
                         @if ($services->isNotEmpty())
                             <fieldset class="flex flex-col gap-2">
@@ -176,8 +181,16 @@
                         <x-ui.button size="sm" class="w-fit">{{ __('Continue') }}</x-ui.button>
                     </form>
                     <form class="hidden flex-col gap-3" data-guided-step="features" novalidate>
-                        <label class="flex flex-col gap-1 text-sm font-semibold text-fg">{{ __('Key features (one per line)') }}
-                            <textarea name="features" rows="4" required maxlength="2000" class="{{ $field }} font-normal"></textarea>
+                        <fieldset class="flex flex-col gap-2">
+                            <legend class="mb-1 text-sm font-semibold text-fg">{{ __('Key features') }}</legend>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach (\App\Http\Requests\Assistant\AssistantAnswerRequest::featureChoices() as $option)
+                                    <label class="{{ $choice }}"><input type="checkbox" name="feature_choices[]" value="{{ $option }}">{{ $option }}</label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                        <label class="flex flex-col gap-1 text-sm font-semibold text-fg">{{ __('Other features (one per line)') }}
+                            <textarea name="features" rows="2" maxlength="2000" class="{{ $field }} font-normal"></textarea>
                         </label>
                         <x-ui.button size="sm" class="w-fit">{{ __('Continue') }}</x-ui.button>
                     </form>

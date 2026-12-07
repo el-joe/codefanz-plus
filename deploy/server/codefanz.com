@@ -36,6 +36,21 @@ server {
         return 404;
     }
     location = /favicon.ico { access_log off; log_not_found off; try_files $uri =204; }
+    # AI actions can take minutes on the local model (Ollama on this server's CPU).
+    location ~ ^/((en|ar)/assistant/sessions/[^/]+/messages|admin/ai-studio/generations|admin/prompts/[0-9]+/test|admin/seo/issues/[0-9]+/ai-fix)$ {
+        fastcgi_pass unix:/run/php/php-fpm.sock;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $realpath_root/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+        fastcgi_param HTTP_PROXY "";
+        fastcgi_read_timeout 320s;
+        fastcgi_buffers 16 16k;
+        fastcgi_buffer_size 32k;
+        fastcgi_hide_header X-Powered-By;
+        fastcgi_hide_header Strict-Transport-Security;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    }
     location / { try_files $uri /index.php?$query_string; }
     location = /index.php {
         limit_req zone=cf_login burst=10 nodelay;

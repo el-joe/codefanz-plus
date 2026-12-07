@@ -10,12 +10,23 @@ use Illuminate\Support\Str;
 /**
  * Mostaql watch configuration (Admin → Mostaql watch → Settings, project_watch.manage), stored in the settings group
  * "project_watch": email recipients and language, notification mode and batching, include keywords with weights,
- * exclude keywords, minimum budget, the AI switch / threshold / skills brief, the watcher's ingest secret (encrypted)
+ * exclude keywords, minimum budget, the AI switch / threshold / skills brief, the proposal context and past proposals, the watcher's ingest secret (encrypted)
  * and the watcher health reported by its heartbeat.
  */
 class ProjectWatchSettings
 {
     public const GROUP = 'project_watch';
+
+    /**
+     * How many past proposals can be saved. Each has its own settings row: the value column is TEXT and Arabic is
+     * stored escaped, so one row cannot hold them all.
+     */
+    public const PROPOSAL_EXAMPLE_SLOTS = 6;
+
+    /**
+     * Longest proposal instructions: Arabic is stored escaped (6 bytes a character) in a TEXT column.
+     */
+    public const PROPOSAL_CONTEXT_MAX = 8000;
 
     public function __construct(private Settings $settings) {}
 
@@ -132,6 +143,34 @@ class ProjectWatchSettings
         return is_string($value) && trim($value) !== '' ? trim($value) : (string) config('codefanz.project_watch.default_skills');
     }
 
+    /**
+     * The owner's instructions for writing proposals.
+     */
+    public function proposalContext(): string
+    {
+        return trim((string) $this->settings->get(self::GROUP, 'proposal_context', ''));
+    }
+
+    /**
+     * Past proposals and templates the AI learns the writing style from.
+     *
+     * @return list<array{title: string, body: string}>
+     */
+    public function proposalExamples(): array
+    {
+        $examples = [];
+
+        for ($slot = 1; $slot <= self::PROPOSAL_EXAMPLE_SLOTS; $slot++) {
+            $stored = $this->settings->get(self::GROUP, 'proposal_example_'.$slot);
+
+            if (is_array($stored) && filled($stored['body'] ?? null)) {
+                $examples[] = ['title' => (string) ($stored['title'] ?? ''), 'body' => (string) $stored['body']];
+            }
+        }
+
+        return $examples;
+    }
+
     public function secret(): ?string
     {
         $value = $this->settings->get(self::GROUP, 'ingest_secret');
@@ -190,9 +229,21 @@ class ProjectWatchSettings
      */
     public function save(array $data, User $user): void
     {
-        foreach (['recipients', 'notify_mode', 'batch_emails', 'email_locale', 'keywords', 'excludes', 'min_budget', 'match_score', 'ai_enabled', 'ai_threshold', 'ai_instructions'] as $key) {
+        foreach (['recipients', 'notify_mode', 'batch_emails', 'email_locale', 'keywords', 'excludes', 'min_budget', 'match_score', 'ai_enabled', 'ai_threshold', 'ai_instructions', 'proposal_context'] as $key) {
             if (array_key_exists($key, $data)) {
                 $this->settings->set(self::GROUP, $key, $data[$key], user: $user);
+            }
+        }
+
+        if (array_key_exists('proposal_examples', $data)) {
+            for ($slot = 1; $slot <= self::PROPOSAL_EXAMPLE_SLOTS; $slot++) {
+                $example = $data['proposal_examples'][$slot - 1] ?? null;
+
+                if ($example === null) {
+                    $this->settings->forget(self::GROUP, 'proposal_example_'.$slot);
+                } else {
+                    $this->settings->set(self::GROUP, 'proposal_example_'.$slot, $example, user: $user);
+                }
             }
         }
     }
@@ -214,6 +265,8 @@ class ProjectWatchSettings
             'ai_enabled' => $this->aiEnabled(),
             'ai_threshold' => $this->aiThreshold(),
             'ai_instructions' => $this->aiInstructions(),
+            'proposal_context' => $this->proposalContext(),
+            'proposal_examples' => $this->proposalExamples(),
         ];
     }
 }
