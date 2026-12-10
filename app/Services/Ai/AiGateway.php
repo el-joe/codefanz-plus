@@ -13,6 +13,7 @@ use App\Models\AiModel;
 use App\Models\AiUsageLog;
 use App\Services\KillSwitches;
 use App\Services\Settings;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -64,7 +65,7 @@ class AiGateway
      *
      * @return list<array{provider: AiProvider, model: AiModel|null}>
      */
-    public function candidates(?AiFeature $feature = null): array
+    public function candidates(?AiFeature $feature = null, ?int $chosenModelId = null): array
     {
         $repairJson = $this->routing->jsonRepair();
 
@@ -78,10 +79,11 @@ class AiGateway
         }
 
         $configs = $this->providers->all();
+        $skipLocal = $feature === AiFeature::ProjectAssistant && ! config('codefanz.assistant.use_local_model');
         $models = AiModel::query()->where('is_enabled', true)->ordered()->get()
-            ->filter(fn (AiModel $model): bool => $configs[$model->provider->value]->isConfigured());
+            ->filter(fn (AiModel $model): bool => $configs[$model->provider->value]->isConfigured() && ! ($skipLocal && $model->provider === AiProviderName::Ollama));
 
-        $preferred = $feature !== null ? $this->routing->feature($feature)['preferred_model_id'] : null;
+        $preferred = $chosenModelId ?? ($feature !== null ? $this->routing->feature($feature)['preferred_model_id'] : null);
 
         if ($preferred !== null) {
             $models = $models->sortBy(fn (AiModel $model): int => $model->id === $preferred ? 0 : 1);
@@ -132,10 +134,11 @@ class AiGateway
 
     /**
      * @param  array{user_id?: int|null, lead_id?: int|null, chat_session_id?: int|null}  $refs
+     * @param  int|null  $modelId  a model picked for this call; it is tried first, the others stay as failover
      *
      * @throws AiUnavailable
      */
-    public function complete(AiFeature $feature, AiRequest $request, array $refs = []): AiResponse
+    public function complete(AiFeature $feature, AiRequest $request, array $refs = [], ?int $modelId = null): AiResponse
     {
         $reason = $this->unavailableReason($feature, isset($refs['user_id']) ? (int) $refs['user_id'] : null);
 
@@ -144,7 +147,7 @@ class AiGateway
         }
 
         $request = $this->routing->apply($feature, $request);
-        $cacheKey = $this->cacheKey($feature, $request);
+        $cacheKey = $modelId === null ? $this->cacheKey($feature, $request) : null;
 
         if ($cacheKey !== null && is_array($cached = Cache::get($cacheKey))) {
             $response = AiResponse::fromArray($cached);
@@ -152,8 +155,12 @@ class AiGateway
             return $response->withProvider($response->provider, cached: true);
         }
 
-        $candidates = collect($this->candidates($feature))
+        $candidates = collect($this->candidates($feature, $modelId))
             ->filter(fn (array $candidate): bool => $this->isAvailable($candidate))
+            // Local models share this server's CPU: a web request has time for only one of them.
+            ->unless(app()->runningInConsole(), fn (Collection $candidates): Collection => $candidates->unique(
+                fn (array $candidate): string => $candidate['provider']->name() === AiProviderName::Ollama->value ? 'local' : spl_object_hash($candidate['provider']),
+            ))
             ->take(max(1, (int) config('codefanz.ai.max_attempts')))
             ->values();
 

@@ -24,6 +24,7 @@ class GenerateWatchedProjectProposalRequest extends FormRequest
             'locale' => ['required', 'string', Rule::in(Language::active()->keys()->all())],
             'facts' => ['nullable', 'string', 'max:2000'],
             'price' => ['nullable', 'string', 'max:100'],
+            'model_id' => ['nullable', 'integer', Rule::exists('ai_models', 'id')->where('is_enabled', true)],
         ];
     }
 

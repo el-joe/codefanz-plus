@@ -74,6 +74,29 @@
                 </div>
             </x-ui.card>
 
+            <x-ui.card :title="__('Proposal writing')">
+                <div class="flex flex-col gap-4">
+                    @include('admin._textarea', ['name' => 'proposal_context', 'id' => 'proposal_context', 'label' => __('Proposal instructions'), 'value' => $settings['proposal_context'], 'rows' => 16, 'max' => \App\Services\ProjectWatch\ProjectWatchSettings::PROPOSAL_CONTEXT_MAX, 'help' => __('How the AI should write your proposals: tone, structure, what to mention or avoid, and true facts about your work.')])
+                    <div class="flex flex-col gap-1">
+                        <p class="text-sm font-semibold text-fg">{{ __('Past proposals and templates') }}</p>
+                        <p class="text-xs text-fg-tertiary">{{ __('Paste proposals you sent on Mostaql or templates you use. The AI learns your style from the two closest to each project and does not copy their details. Clear the text to remove one.') }}</p>
+                    </div>
+                    @for ($slot = 0; $slot < $exampleSlots; $slot++)
+                        @php($example = $settings['proposal_examples'][$slot] ?? ['title' => '', 'body' => ''])
+                        <details class="rounded-md border border-line" @if ($errors->has("proposal_examples.$slot.title") || $errors->has("proposal_examples.$slot.body")) open @endif>
+                            <summary class="cursor-pointer px-3 py-2 text-sm font-semibold text-fg">
+                                {{ __('Proposal :number', ['number' => $slot + 1]) }}
+                                <span class="font-normal text-fg-tertiary">— {{ $example['body'] === '' ? __('Empty') : ($example['title'] ?: \Illuminate\Support\Str::limit($example['body'], 60)) }}</span>
+                            </summary>
+                            <div class="flex flex-col gap-3 border-t border-line p-3">
+                                <x-ui.input name="proposal_examples[{{ $slot }}][title]" id="proposal_example_{{ $slot }}_title" :label="__('Name')" :value="old('proposal_examples.'.$slot.'.title', $example['title'])" maxlength="120" :helper="__('For example: Laravel store, accepted.')" />
+                                @include('admin._textarea', ['name' => "proposal_examples[$slot][body]", 'id' => "proposal_example_{$slot}_body", 'label' => __('Proposal text'), 'value' => $example['body'], 'rows' => 8, 'max' => 3000])
+                            </div>
+                        </details>
+                    @endfor
+                </div>
+            </x-ui.card>
+
             <div class="flex flex-wrap gap-3"><x-ui.button>{{ __('Save settings') }}</x-ui.button></div>
         </form>
 
