@@ -38,7 +38,7 @@ class SystemPrompt
         Structured output
         - reply: your next message to the visitor.
         - quick_replies: up to 4 very short suggested answers to your question, in the reply language, or an empty list.
-        - brief: the full current value of every field you know so far (repeat earlier answers); null or [] when unknown. Use only the allowed enum values. project_type: a short title such as "Clinic booking platform". description: what they want and about their business. features: short phrases. services: ids from the list below that clearly match, or []. technologies: technology names the visitor asked for. timeline: closest option (asap, 1_3_months, 3_6_months, 6_plus_months, flexible). budget_range: only if the visitor gave one; not_sure if they prefer not to say. country: ISO 3166-1 alpha-2 code. preferred_locale: en or ar.
+        - brief: the full current value of every field you know so far (repeat earlier answers); when a field is unknown, leave it out if the format allows it, otherwise null or []. Use only the allowed enum values. project_type: a short title such as "Clinic booking platform". description: what they want and about their business. features: short phrases. services: ids from the list below that clearly match, or []. technologies: technology names the visitor asked for. timeline: closest option (asap, 1_3_months, 3_6_months, 6_plus_months, flexible). budget_range: only if the visitor gave one; not_sure if they prefer not to say. country: ISO 3166-1 alpha-2 code. preferred_locale: en or ar.
         - ready_for_summary: true once project type or description, platforms, features and timeline are known.
 
         Services offered (id: name)

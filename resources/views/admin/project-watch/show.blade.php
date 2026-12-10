@@ -6,6 +6,10 @@
 <x-layouts.admin :title="$project->title" :crumb="__('Mostaql watch')">
     @include('admin.project-watch._nav')
 
+    @if ($aiPending)
+        <x-ui.alert tone="info" :title="__('The AI is working on this project')" data-ai-pending>{{ __('A local model can take a few minutes, longer if it is busy with another project. Reload the page to see the result.') }}</x-ui.alert>
+    @endif
+
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div class="flex flex-col gap-6">
             <x-ui.card>
@@ -90,7 +94,8 @@
                             <x-ui.input name="price" :label="__('Price or rate to quote')" maxlength="100" :helper="__('Leave empty: the draft will not mention any price.')" />
                         </div>
                         @include('admin._textarea', ['name' => 'facts', 'id' => 'facts', 'label' => __('Facts about our experience'), 'value' => '', 'rows' => 3, 'max' => 2000, 'help' => __('Only these facts may be mentioned. Empty: the skills brief from the settings is used. Unsupported claims are flagged.')])
-                        <div><x-ui.button :disabled="$aiReason !== null">{{ __('Generate draft') }}</x-ui.button></div>
+                        <x-ui.select name="model_id" id="proposal-model" :label="__('AI model')" :options="$modelOptions" value="" />
+                        <div><x-ui.button :disabled="$aiReason !== null || $aiPending">{{ __('Generate draft') }}</x-ui.button></div>
                     </form>
                 @else
                     <div class="whitespace-pre-line text-sm text-fg" dir="{{ ($project->proposal_locale ?? 'ar') === 'ar' ? 'rtl' : 'ltr' }}">{{ $project->proposal ?? __('No proposal draft yet.') }}</div>
@@ -126,9 +131,10 @@
                     <p class="mt-2 text-xs text-fg-warning">{{ __('Last attempt failed: :error', ['error' => $project->ai_error]) }}</p>
                 @endif
                 @can('project_watch.manage')
-                    <form method="POST" action="{{ route('admin.project-watch.projects.analyze', $project) }}" class="mt-3">
+                    <form method="POST" action="{{ route('admin.project-watch.projects.analyze', $project) }}" class="mt-3 flex flex-col items-start gap-3">
                         @csrf
-                        <x-ui.button variant="secondary" size="sm" :disabled="$aiReason !== null">{{ $project->ai_analyzed_at ? __('Analyse again') : __('Analyse with AI') }}</x-ui.button>
+                        <x-ui.select name="model_id" id="analysis-model" :label="__('AI model')" :options="$modelOptions" value="" />
+                        <x-ui.button variant="secondary" size="sm" :disabled="$aiReason !== null || $aiPending">{{ $project->ai_analyzed_at ? __('Analyse again') : __('Analyse with AI') }}</x-ui.button>
                     </form>
                     @if ($aiReason)<p class="mt-2 text-xs text-fg-warning">{{ $aiReason->label() }}</p>@endif
                 @endcan

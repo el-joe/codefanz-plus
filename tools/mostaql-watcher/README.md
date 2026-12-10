@@ -5,7 +5,7 @@ CodeFanz (Admin → Mostaql watch), which scores them with your keywords, asks t
 `project_watch.new_project`. Full feature guide, API contract and n8n payload: `docs/SETUP_RADAR_AND_SOCIAL.md`, Part A.
 
 - **Fetching**: Playwright (Python) drives one headless Chromium with one persistent context (Arabic locale,
-  Africa/Cairo time zone, realistic user agent; images, fonts, media, stylesheets and third-party hosts are blocked).
+  Africa/Cairo time zone, realistic user agent; images, fonts, media, stylesheets and third-party hosts are blocked, except the AWS WAF challenge host Mostaql uses).
   The listing is loaded once per cycle; the detail page is opened only for new projects, a few seconds apart.
 - **Parsing**: `mostaql_parser.py`, standard library only, separate from the browser (unit-tested on saved pages).
 - **State**: `state/state.sqlite3` (seen ids, first seen, delivered flag). A project counts as delivered only after

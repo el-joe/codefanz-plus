@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\Permission;
 use App\Enums\ProjectWatchNotifyMode;
+use App\Services\ProjectWatch\ProjectWatchSettings;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,6 +19,16 @@ class UpdateProjectWatchSettingsRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user()?->can(Permission::ProjectWatchManage->value) ?? false;
+    }
+
+    /**
+     * A textarea submits line breaks as two characters while its maxlength counts one.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('proposal_context'))) {
+            $this->merge(['proposal_context' => str_replace("\r\n", "\n", $this->input('proposal_context'))]);
+        }
     }
 
     /**
@@ -37,6 +48,10 @@ class UpdateProjectWatchSettingsRequest extends FormRequest
             'ai_enabled' => ['boolean'],
             'ai_threshold' => ['required', 'integer', 'min:0', 'max:100'],
             'ai_instructions' => ['nullable', 'string', 'max:2000'],
+            'proposal_context' => ['nullable', 'string', 'max:'.ProjectWatchSettings::PROPOSAL_CONTEXT_MAX],
+            'proposal_examples' => ['array', 'max:'.ProjectWatchSettings::PROPOSAL_EXAMPLE_SLOTS],
+            'proposal_examples.*.title' => ['nullable', 'string', 'max:120'],
+            'proposal_examples.*.body' => ['nullable', 'string', 'max:3000'],
         ];
     }
 
@@ -53,6 +68,9 @@ class UpdateProjectWatchSettingsRequest extends FormRequest
             'match_score' => __('Keyword score that counts as a match'),
             'ai_threshold' => __('AI threshold'),
             'ai_instructions' => __('About your skills (for the AI)'),
+            'proposal_context' => __('Proposal instructions'),
+            'proposal_examples.*.title' => __('Name'),
+            'proposal_examples.*.body' => __('Proposal text'),
         ];
     }
 
@@ -100,7 +118,7 @@ class UpdateProjectWatchSettingsRequest extends FormRequest
             }
         }
 
-        return [
+        $data = [
             'recipients' => $this->recipientList(),
             'email_locale' => $this->validated('email_locale'),
             'notify_mode' => $this->validated('notify_mode'),
@@ -113,6 +131,21 @@ class UpdateProjectWatchSettingsRequest extends FormRequest
             'ai_threshold' => (int) $this->validated('ai_threshold'),
             'ai_instructions' => trim((string) $this->validated('ai_instructions')),
         ];
+
+        // A request without these fields keeps what is saved.
+        if ($this->has('proposal_context')) {
+            $data['proposal_context'] = trim((string) $this->validated('proposal_context'));
+        }
+
+        if ($this->has('proposal_examples')) {
+            $data['proposal_examples'] = collect((array) $this->validated('proposal_examples'))
+                ->filter(fn (array $example): bool => filled($example['body'] ?? null))
+                ->map(fn (array $example): array => ['title' => trim((string) ($example['title'] ?? '')), 'body' => trim((string) $example['body'])])
+                ->values()
+                ->all();
+        }
+
+        return $data;
     }
 
     /**

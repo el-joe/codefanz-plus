@@ -13,6 +13,7 @@ use App\Models\WatchedProject;
 use App\Services\Ai\ContentGuardrails;
 use App\Services\AuditLogger;
 use App\Services\ProjectWatch\ProjectWatchSettings;
+use App\Services\ProjectWatch\ProposalGuidance;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -32,9 +33,9 @@ class GenerateWatchedProjectProposal
         'معرض أعمال', 'سابقة أعمال', 'سنوات من الخبرة', 'سنوات خبرة', 'عملاؤنا', 'قمنا ببناء', 'مشروع مماثل', 'مشاريع مماثلة',
     ];
 
-    public function __construct(private GenerateContent $generate, private ContentGuardrails $guardrails, private ProjectWatchSettings $settings, private AuditLogger $audit) {}
+    public function __construct(private GenerateContent $generate, private ContentGuardrails $guardrails, private ProjectWatchSettings $settings, private ProposalGuidance $guidance, private AuditLogger $audit) {}
 
-    public function handle(WatchedProject $project, User $user, string $locale, ?string $facts = null, ?string $price = null): WatchedProject
+    public function handle(WatchedProject $project, User $user, string $locale, ?string $facts = null, ?string $price = null, ?int $modelId = null): WatchedProject
     {
         $template = PromptTemplate::query()
             ->where('purpose', PromptPurpose::ProjectWatchProposal)
@@ -57,10 +58,11 @@ class GenerateWatchedProjectProposal
             'skills' => implode(', ', $project->skillList()),
             'our_facts' => $facts,
             'price' => $price,
-        ], [$locale]);
+        ], [$locale], guidance: $this->guidance->for($project), modelId: $modelId);
 
         $body = trim((string) ($generation->output[$locale]['body'] ?? ''));
-        $flags = $this->flags($body, (array) $generation->guardrail_flags, $facts, $price, $locale);
+        // The owner's instructions count as facts; past proposals do not, so claims copied from them are flagged.
+        $flags = $this->flags($body, (array) $generation->guardrail_flags, $facts."\n".$this->settings->proposalContext(), $price, $locale);
 
         $generation->forceFill(['status' => AiGenerationStatus::Saved])->save();
 

@@ -248,7 +248,7 @@ def parse_detail(html: str) -> dict:
 
 
 def looks_blocked(html: str) -> bool:
-    """Cloudflare / bot challenge pages instead of Mostaql content."""
+    """Cloudflare / AWS WAF bot challenge pages instead of Mostaql content."""
     head = html[:5000].lower()
-    return "just a moment" in head or "cf-challenge" in head or "attention required" in head
+    return any(marker in head for marker in ("just a moment", "cf-challenge", "attention required", "window.gokuprops"))
 

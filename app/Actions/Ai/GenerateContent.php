@@ -41,6 +41,7 @@ class GenerateContent
     /**
      * @param  array<string, mixed>  $inputs  declared variable => value
      * @param  list<string>  $locales  languages to write (the target language when translating)
+     * @param  string  $guidance  extra admin-configured system instructions (never visitor or third-party text)
      */
     public function handle(
         PromptTemplate $template,
@@ -50,6 +51,8 @@ class GenerateContent
         (Model&Approvable)|null $target = null,
         ?string $translateFrom = null,
         bool $dryRun = false,
+        string $guidance = '',
+        ?int $modelId = null,
     ): AiGeneration {
         $purpose = $template->purpose;
         $inputs = $this->validatedInputs($template, $inputs);
@@ -87,7 +90,7 @@ class GenerateContent
         }
 
         $request = new AiRequest(
-            system: $this->renderer->system($template, $brand, $locales),
+            system: trim($this->renderer->system($template, $brand, $locales)."\n\n".$guidance),
             messages: [['role' => 'user', 'content' => $this->renderer->user($template, $inputs, $locales, $fields, $current, $translateFrom)]],
             schema: $this->renderer->schema($locales, $fields),
             schemaName: 'content_studio_'.$purpose->value,
@@ -108,7 +111,7 @@ class GenerateContent
         ]);
 
         try {
-            $response = $this->gateway->complete($purpose->feature(), $request, ['user_id' => $user->getKey()]);
+            $response = $this->gateway->complete($purpose->feature(), $request, ['user_id' => $user->getKey()], $modelId);
         } catch (AiUnavailable $exception) {
             if ($exception->reason === AiUnavailableReason::Failed) {
                 $generation->fill([

@@ -343,3 +343,21 @@ test('the watcher command runs the configured python script', function () {
     Process::assertRan(fn ($process): bool => $process->command === [PHP_BINARY, $script, '--once']);
     unlink($script);
 });
+
+test('a slow model stops starting analyses before the job times out, and the email still goes out', function () {
+    Mail::fake();
+    enableFreeLlmApi();
+    $this->freezeTime();
+    Http::fake(['127.0.0.1:3001/*' => function () {
+        $this->travel(10)->minutes();
+
+        return Http::response(aiAnalysisReply());
+    }]);
+    [$first, $second] = WatchedProject::factory()->count(2)->sequence(['published_at' => now()->subHour()], ['published_at' => now()])->create(['title' => 'Laravel dashboard']);
+
+    ProcessNewWatchedProjects::dispatchSync([$first->id, $second->id]);
+
+    expect($first->fresh()->ai_analyzed_at)->not->toBeNull()
+        ->and($second->fresh()->ai_analyzed_at)->toBeNull();
+    Mail::assertQueued(NewWatchedProjects::class, 1);
+});
