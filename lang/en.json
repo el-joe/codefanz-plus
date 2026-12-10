@@ -1,3 +1,10 @@
 {
-    ":count change request is waiting for review.|:count change requests are waiting for review.": "{0} No change requests are waiting for review.|{1} :count change request is waiting for review.|[2,*] :count change requests are waiting for review."
+    ":count change request is waiting for review.|:count change requests are waiting for review.": "{0} No change requests are waiting for review.|{1} :count change request is waiting for review.|[2,*] :count change requests are waiting for review.",
+    "Manage your own two-factor from the Security page.": "Manage your own two-factor from the Security page.",
+    "Two-factor is now required for :name.": "Two-factor is now required for :name.",
+    "Two-factor is turned off for :name.": "Two-factor is turned off for :name.",
+    "Turn off two-factor for :name? Their current setup is cleared.": "Turn off two-factor for :name? Their current setup is cleared.",
+    "Two-factor required for :name": "Two-factor required for :name",
+    "Require two-factor": "Require two-factor",
+    "On: set up at next sign-in. Off: exempt, even for roles that need it.": "On: set up at next sign-in. Off: exempt, even for roles that need it."
 }

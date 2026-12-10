@@ -65,10 +65,19 @@
                         @endif
                         <dl class="grid grid-cols-2 gap-2 text-sm">
                             <dt class="text-fg-tertiary">{{ __('Two-factor') }}</dt>
-                            <dd class="text-fg">{{ $user->hasConfirmedTwoFactor() ? __('Enabled') : __('Off') }}</dd>
+                            <dd class="text-fg">{{ $user->hasConfirmedTwoFactor() ? __('Enabled') : ($user->requiresTwoFactor() ? __('Required, not set up') : __('Off')) }}</dd>
                             <dt class="text-fg-tertiary">{{ __('Last sign-in') }}</dt>
                             <dd class="text-fg">{{ $user->last_login_at?->diffForHumans() ?? __('Never') }}</dd>
                         </dl>
+                        @can('resetTwoFactor', $user)
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="flex flex-col">
+                                    <span class="text-sm font-semibold text-fg">{{ __('Require two-factor') }}</span>
+                                    <span class="text-xs text-fg-tertiary">{{ __('On: set up at next sign-in. Off: exempt, even for roles that need it.') }}</span>
+                                </span>
+                                @include('admin.users._two-factor-switch')
+                            </div>
+                        @endcan
                     @else
                         <p class="text-sm text-fg-secondary">{{ __('The user receives an email in their language with a link to choose a password.') }}</p>
                     @endif
