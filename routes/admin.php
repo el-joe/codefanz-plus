@@ -387,6 +387,7 @@ Route::middleware('two-factor')->group(function (): void {
     Route::resource('users', UserController::class)->except(['show', 'destroy']);
     Route::post('users/{user}/invitation', [UserController::class, 'resendInvitation'])->middleware('throttle:6,1')->name('users.invitation');
     Route::delete('users/{user}/two-factor', [UserController::class, 'resetTwoFactor'])->middleware('password.confirm')->name('users.two-factor.destroy');
+    Route::put('users/{user}/two-factor', [UserController::class, 'toggleTwoFactor'])->middleware('password.confirm')->name('users.two-factor.update');
     Route::get('roles', RoleController::class)->name('roles.index');
 
     Route::middleware('can:settings.manage')->group(function (): void {

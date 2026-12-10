@@ -43,6 +43,7 @@ class User extends Authenticatable implements HasLocalePreference
         return [
             'email_verified_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
+            'two_factor_required' => 'boolean',
             'last_login_at' => 'datetime',
             'is_active' => 'boolean',
             'password' => 'hashed',
@@ -141,10 +142,15 @@ class User extends Authenticatable implements HasLocalePreference
     }
 
     /**
-     * Privileged roles, and anyone who can approve changes or refunds (through any role or a direct grant).
+     * Privileged roles, and anyone who can approve changes or refunds (through any role or a direct grant), unless an
+     * admin set the per-user switch in user management, which wins either way.
      */
     public function requiresTwoFactor(): bool
     {
+        if ($this->two_factor_required !== null) {
+            return $this->two_factor_required;
+        }
+
         return $this->roles->contains(fn ($role): bool => Role::tryFrom($role->name)?->requiresTwoFactor() ?? false)
             || $this->hasAnyPermission(array_map(fn (Permission $permission): string => $permission->value, Permission::twoFactorPermissions()));
     }

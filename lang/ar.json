@@ -3881,5 +3881,12 @@
     "Card color follows the first group": "لون البطاقة يتبع أول مجموعة",
     "It will be removed from :count note. The notes stay.|It will be removed from :count notes. The notes stay.": "لا توجد ملاحظات في هذه المجموعة.|ستُزال من ملاحظة واحدة، وتبقى الملاحظة كما هي.|ستُزال من ملاحظتين، وتبقى الملاحظات كما هي.|ستُزال من :count ملاحظات، وتبقى الملاحظات كما هي.|ستُزال من :count ملاحظة، وتبقى الملاحظات كما هي.|ستُزال من :count ملاحظة، وتبقى الملاحظات كما هي.",
     ":count note found|:count notes found": "لم يُعثر على ملاحظات|عُثر على ملاحظة واحدة|عُثر على ملاحظتين|عُثر على :count ملاحظات|عُثر على :count ملاحظة|عُثر على :count ملاحظة",
-    "Search failed. Press Enter to try again.": "تعذّر البحث. اضغط Enter للمحاولة مرة أخرى."
+    "Search failed. Press Enter to try again.": "تعذّر البحث. اضغط Enter للمحاولة مرة أخرى.",
+    "Manage your own two-factor from the Security page.": "أدِر التحقق بخطوتين الخاص بك من صفحة الأمان.",
+    "Two-factor is now required for :name.": "أصبح التحقق بخطوتين مطلوبًا لـ :name.",
+    "Two-factor is turned off for :name.": "تم إيقاف التحقق بخطوتين لـ :name.",
+    "Turn off two-factor for :name? Their current setup is cleared.": "إيقاف التحقق بخطوتين لـ :name؟ سيتم مسح إعداده الحالي.",
+    "Two-factor required for :name": "التحقق بخطوتين مطلوب لـ :name",
+    "Require two-factor": "طلب التحقق بخطوتين",
+    "On: set up at next sign-in. Off: exempt, even for roles that need it.": "تشغيل: يُطلب الإعداد عند تسجيل الدخول التالي. إيقاف: إعفاء حتى للأدوار التي تتطلبه."
 }

@@ -53,6 +53,8 @@
                                 </span>
                             </td>
                             <td class="px-4 py-3">
+                                <div class="flex items-center gap-3">
+                                @include('admin.users._two-factor-switch')
                                 @if ($user->hasConfirmedTwoFactor())
                                     <x-ui.badge tone="success">{{ __('Enabled') }}</x-ui.badge>
                                 @elseif ($user->requiresTwoFactor())
@@ -60,6 +62,7 @@
                                 @else
                                     <x-ui.badge>{{ __('Off') }}</x-ui.badge>
                                 @endif
+                                </div>
                             </td>
                             <td class="px-4 py-3"><x-ui.badge :tone="$user->is_active ? 'success' : 'danger'">{{ $user->is_active ? __('Active') : __('Deactivated') }}</x-ui.badge></td>
                             <td class="px-4 py-3 text-fg-secondary">{{ $user->last_login_at?->diffForHumans() ?? __('Never') }}</td>
