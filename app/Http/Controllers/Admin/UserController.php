@@ -96,4 +96,30 @@ class UserController extends Controller
 
         return back()->with('toast', __('Two-factor authentication was reset. :name must set it up again.', ['name' => $user->name]));
     }
+
+    /**
+     * The per-user two-factor switch. On: they must set it up before using the admin area. Off: exempt, and any
+     * existing setup is cleared so it is really off.
+     */
+    public function toggleTwoFactor(Request $request, User $user, AuditLogger $audit): RedirectResponse
+    {
+        abort_if($user->is($request->user()), 403, __('Manage your own two-factor from the Security page.'));
+        Gate::authorize('resetTwoFactor', $user);
+        $request->validate(['required' => ['required', 'boolean']]);
+        $required = $request->boolean('required');
+
+        $user->forceFill(['two_factor_required' => $required]);
+
+        if (! $required) {
+            $user->forceFill(['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null]);
+        }
+
+        $user->save();
+
+        $audit->record(operation: $required ? 'user.two_factor_required' : 'user.two_factor_exempted', auditable: $user, user: $request->user());
+
+        return back()->with('toast', $required
+            ? __('Two-factor is now required for :name.', ['name' => $user->name])
+            : __('Two-factor is turned off for :name.', ['name' => $user->name]));
+    }
 }
