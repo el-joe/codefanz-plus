@@ -25,8 +25,8 @@ use Illuminate\Support\Facades\File;
 use RuntimeException;
 
 /**
- * CodeFanz's real portfolio: eleven case studies (EN + AR) with device mockups of the running products, or a
- * clearly-illustrative ComfyUI cover when the product had no public pages to capture.
+ * CodeFanz's real portfolio: twelve case studies (EN + AR), each with presentation mockups of the running product
+ * built from a private demo environment (fictional data and brands).
  *
  * Runs through SiteContentSeeder (DatabaseSeeder calls that once, on the first deploy) or explicitly, after a super
  * admin exists (the uploads are attributed to them):
@@ -36,13 +36,21 @@ use RuntimeException;
  * Images go through the real media pipeline (StoreUploadedMedia → OptimizeImage), forced onto the sync queue so the
  * AVIF/WebP variants exist when the seeder finishes. Re-running is safe: projects are matched by their English slug,
  * identical files are de-duplicated by checksum, and attachments are re-synced rather than added.
- * It also moves the DemoContentSeeder `sample-*` case studies back to draft (they are kept, not deleted).
+ * It also deletes the retired case studies (see RETIRED_SLUGS) and the DemoContentSeeder `sample-*` ones. The migration
+ * `refresh_portfolio_content` runs it, so `php artisan migrate` loads this data and clears the old.
  */
 class PortfolioContentSeeder extends Seeder
 {
     public const ASSET_DIRECTORY = 'seeders/content/portfolio';
 
     public const MEDIA_FOLDER = 'portfolio';
+
+    /**
+     * Case studies replaced by newer ones (Noon Plus became MarketX, the old marketplace became Nawy).
+     *
+     * @var list<string>
+     */
+    public const RETIRED_SLUGS = ['removed-project', 'multi-country-marketplace', 'noon-plus'];
 
     public function __construct(private StoreUploadedMedia $storeMedia) {}
 
@@ -69,7 +77,7 @@ class PortfolioContentSeeder extends Seeder
             config(['queue.default' => $queue]);
         }
 
-        $this->unpublishSamples();
+        $this->removeOldProjects();
     }
 
     /**
@@ -356,13 +364,16 @@ class PortfolioContentSeeder extends Seeder
      * The DemoContentSeeder case studies say "Sample" in every field; once the real projects exist they go back to
      * draft (kept for design reviews, never deleted).
      */
-    private function unpublishSamples(): void
+    /**
+     * Removes the retired case studies and the DemoContentSeeder `sample-*` ones, with their translations and media links.
+     */
+    private function removeOldProjects(): void
     {
         PortfolioProject::query()
-            ->published()
-            ->whereHas('translations', fn ($query) => $query->where('locale', 'en')->where('slug', 'like', 'sample-%'))
+            ->withTrashed()
+            ->whereHas('translations', fn ($query) => $query->where('locale', 'en')->where(fn ($slugs) => $slugs->whereIn('slug', self::RETIRED_SLUGS)->orWhere('slug', 'like', 'sample-%')))
             ->get()
-            ->each(fn (PortfolioProject $project) => $project->forceFill(['status' => ContentStatus::Draft, 'is_featured' => false])->save());
+            ->each(fn (PortfolioProject $project) => $project->forceDelete());
     }
 
     /**
@@ -616,56 +627,16 @@ class PortfolioContentSeeder extends Seeder
                 ],
             ],
             [
-                'slug' => 'removed-project',
-                'ar_slug' => 'منصة-removed-project-لإنشاء-المتاجر',
-                'category' => 'saas',
-                'industry' => 'retail-ecommerce',
-                'type' => ProjectType::Saas,
-                'technologies' => ['php', 'laravel', 'livewire', 'mysql', 'tailwindcss'],
-                'services' => ['web-development', 'api-development', 'saas-development', 'ecommerce-development'],
-                'pages' => ['pricing' => ['pricing page', 'صفحة الأسعار']],
-                'en' => [
-                    'title' => 'removed-project Store Builder',
-                    'summary' => 'The first generation of our store-builder SaaS: merchants register, choose a plan and get their own storefront with checkout, order tracking and returns, while the platform runs super-admin, merchant and affiliate dashboards.',
-                    'challenge' => 'Merchants wanted an online store without hiring a developer, in Arabic, English or French, and with the payment provider that works in their market. The platform owner needed to sell plans, onboard stores and support affiliates at scale.',
-                    'solution' => "- **Central website** with pricing, registration, payment and a store onboarding wizard.\n- **Merchant storefronts**: home, best sellers, new arrivals, offers, categories, product pages, cart, checkout, order tracking, returns and invoices.\n- **Three dashboards**: super admin, store owner and affiliate.\n- **Payment gateways** through Omnipay, including Stripe, PayPal, Mollie and Iyzico.\n- **Social login** with Google and Apple, realtime updates with Reverb and a mobile API.\n- **Languages per store**, with Arabic, English and French available.",
-                    'results' => "### What was delivered\n- Multi-tenant SaaS with an isolated database per store\n- Livewire-powered dashboards and storefronts\n- Self-service onboarding from plan to live store\n- The lessons from this platform shaped its modular successor, removed-project",
-                    'key_facts' => [
-                        ['label' => 'Model', 'value' => 'Multi-tenant SaaS'],
-                        ['label' => 'Languages', 'value' => 'Arabic, English & French'],
-                        ['label' => 'Payments', 'value' => 'Multiple gateways via Omnipay'],
-                        ['label' => 'Stack', 'value' => 'Laravel 13 · Livewire 4 · Tailwind CSS 4 · MySQL'],
-                    ],
-                    'seo_title' => 'removed-project: multi-tenant store builder SaaS | Case study',
-                    'seo_description' => 'A multi-tenant store builder where merchants subscribe and launch their own storefront, with merchant, affiliate and super-admin dashboards. Laravel + Livewire.',
-                ],
-                'ar' => [
-                    'title' => 'منصة removed-project لإنشاء المتاجر',
-                    'summary' => 'الجيل الأول من منصتنا لإنشاء المتاجر: يسجّل التاجر ويختار باقة ويحصل على متجره الخاص بإتمام الشراء وتتبع الطلبات والمرتجعات، بينما تدير المنصة لوحات للمشرف العام والتاجر والمسوّق بالعمولة.',
-                    'challenge' => 'أراد التجار متجرًا إلكترونيًا دون الحاجة إلى مطوّر، بالعربية أو الإنجليزية أو الفرنسية، ومع بوابة الدفع المناسبة لسوقهم. واحتاج مالك المنصة إلى بيع الباقات وتجهيز المتاجر ودعم المسوّقين بالعمولة على نطاق واسع.',
-                    'solution' => "- **موقع مركزي** يضم الأسعار والتسجيل والدفع ومعالجًا لتجهيز المتجر.\n- **متاجر للتجار**: الرئيسية، والأكثر مبيعًا، والوصل حديثًا، والعروض، والأقسام، وصفحات المنتجات، والسلة، وإتمام الشراء، وتتبع الطلب، والمرتجعات، والفواتير.\n- **ثلاث لوحات تحكم**: للمشرف العام، ولصاحب المتجر، وللمسوّق بالعمولة.\n- **بوابات دفع** عبر Omnipay، منها Stripe وPayPal وMollie وIyzico.\n- **تسجيل دخول** بحسابات Google وApple، وتحديثات فورية عبر Reverb، وواجهة API للجوال.\n- **لغات لكل متجر**، مع توفر العربية والإنجليزية والفرنسية.",
-                    'results' => "### ما تم تسليمه\n- منصة SaaS بقاعدة بيانات مستقلة لكل متجر\n- لوحات تحكم ومتاجر مبنية بـ Livewire\n- تجهيز ذاتي من اختيار الباقة حتى إطلاق المتجر\n- خبرات هذه المنصة شكّلت الجيل التالي منها: removed-project",
-                    'key_facts' => [
-                        ['label' => 'النموذج', 'value' => 'SaaS متعدد المستأجرين'],
-                        ['label' => 'اللغات', 'value' => 'العربية والإنجليزية والفرنسية'],
-                        ['label' => 'الدفع', 'value' => 'بوابات متعددة عبر Omnipay'],
-                        ['label' => 'التقنيات', 'value' => 'Laravel 13 · Livewire 4 · Tailwind CSS 4 · MySQL'],
-                    ],
-                    'seo_title' => 'removed-project: منصة SaaS لإنشاء المتاجر | دراسة حالة',
-                    'seo_description' => 'منصة لإنشاء المتاجر يشترك فيها التاجر ويطلق متجره الخاص، مع لوحات للتاجر والمسوّق بالعمولة والمشرف العام، مبنية على Laravel وLivewire.',
-                ],
-            ],
-            [
-                'slug' => 'noon-plus',
-                'ar_slug' => 'نون-بلس',
+                'slug' => 'marketx',
+                'ar_slug' => 'ماركت-إكس',
                 'category' => 'marketplaces',
                 'industry' => 'retail-ecommerce',
                 'type' => ProjectType::Ecommerce,
-                'illustrative' => true,
+                'pages' => ['storefront' => ['storefront', 'واجهة المتجر'], 'shipping' => ['shipping dashboard', 'لوحة الشحن']],
                 'technologies' => ['php', 'laravel', 'mysql', 'redis', 'nextjs', 'react', 'typescript', 'flutter'],
                 'services' => ['web-development', 'mobile-app-development', 'api-development', 'ecommerce-development'],
                 'en' => [
-                    'title' => 'Noon Plus',
+                    'title' => 'MarketX',
                     'summary' => 'A multi-market commerce and services platform for eight countries: shopping, deals and gift cards alongside travel, property, classifieds and live media, with dedicated panels for partners, marketers, couriers and agencies.',
                     'challenge' => 'The goal was one platform where customers in eight Gulf and Arab markets can shop, book and browse services, while partners, marketers, delivery agents, carriers and travel agencies each work in their own tools. Every market has its own language, currency and payment providers.',
                     'solution' => "- **A central database plus one database per country**, so each market scales and complies independently.\n- **Business domains** for catalogue, cart, orders, payments, finance, marketers, campaigns, classifieds, travel, real estate, live media, advertising, gift cards, membership, delivery and warranty.\n- **Double-entry ledger and wallets** behind a payment-gateway contract with Thawani, Tabby and Tamara.\n- **Six role panels**: admin, partner, marketer, delivery, carrier and travel agency.\n- **Next.js 16 website** with market-and-language URLs such as `/uae-en` and `/uae-ar`.\n- Flutter app projects for the different roles in the same codebase.",
@@ -676,11 +647,11 @@ class PortfolioContentSeeder extends Seeder
                         ['label' => 'Payments', 'value' => 'Thawani, Tabby, Tamara'],
                         ['label' => 'Stack', 'value' => 'Laravel 13 · Next.js 16 · MySQL'],
                     ],
-                    'seo_title' => 'Noon Plus: multi-market commerce platform | Case study',
+                    'seo_title' => 'MarketX: multi-market commerce platform | Case study',
                     'seo_description' => 'An eight-market commerce and services platform with per-country databases, a double-entry ledger, six role panels and a Next.js website, built by CodeFanz.',
                 ],
                 'ar' => [
-                    'title' => 'نون بلس',
+                    'title' => 'ماركت إكس',
                     'summary' => 'منصة تجارة وخدمات متعددة الأسواق في ثماني دول: التسوق والعروض وبطاقات الهدايا إلى جانب السفر والعقارات والإعلانات المبوبة والبث المباشر، مع لوحات مخصصة للشركاء والمسوّقين والمندوبين والوكالات.',
                     'challenge' => 'كان الهدف منصة واحدة يتسوّق فيها العملاء في ثمانية أسواق خليجية وعربية ويحجزون الخدمات ويتصفحونها، بينما يعمل الشركاء والمسوّقون ومندوبو التوصيل وشركات الشحن ووكالات السفر كلٌّ بأدواته الخاصة. ولكل سوق لغته وعملته ومزوّدو الدفع فيه.',
                     'solution' => "- **قاعدة بيانات مركزية وقاعدة لكل دولة**، ليتوسع كل سوق ويلتزم بأنظمته على حدة.\n- **مجالات عمل** للكتالوج والسلة والطلبات والمدفوعات والمالية والمسوّقين والحملات والإعلانات المبوبة والسفر والعقارات والبث المباشر والإعلانات وبطاقات الهدايا والعضويات والتوصيل والضمان.\n- **دفتر قيود مزدوج ومحافظ** خلف واجهة موحدة لبوابات الدفع مع ثواني وتابي وتمارا.\n- **ست لوحات حسب الدور**: الإدارة، والشركاء، والمسوّقون، والتوصيل، والشحن، ووكالات السفر.\n- **موقع مبني بـ Next.js 16** بروابط تجمع السوق واللغة مثل `/uae-en` و`/uae-ar`.\n- مشاريع تطبيقات Flutter للأدوار المختلفة ضمن الكود نفسه.",
@@ -691,48 +662,129 @@ class PortfolioContentSeeder extends Seeder
                         ['label' => 'الدفع', 'value' => 'ثواني وتابي وتمارا'],
                         ['label' => 'التقنيات', 'value' => 'Laravel 13 · Next.js 16 · MySQL'],
                     ],
-                    'seo_title' => 'نون بلس: منصة تجارة متعددة الأسواق | دراسة حالة',
+                    'seo_title' => 'ماركت إكس: منصة تجارة متعددة الأسواق | دراسة حالة',
                     'seo_description' => 'منصة تجارة وخدمات في ثمانية أسواق بقاعدة بيانات لكل دولة ودفتر قيود مزدوج وست لوحات للأدوار وموقع مبني بـ Next.js، من تطوير CodeFanz.',
                 ],
             ],
             [
-                'slug' => 'multi-country-marketplace',
-                'ar_slug' => 'سوق-إلكتروني-متعدد-الدول',
+                'slug' => 'nawy-marketplace',
+                'ar_slug' => 'ناوي-سوق-إلكتروني-متعدد-البائعين',
                 'category' => 'marketplaces',
                 'industry' => 'retail-ecommerce',
                 'type' => ProjectType::Ecommerce,
-                'illustrative' => true,
-                'technologies' => ['php', 'laravel', 'mysql', 'tailwindcss', 'alpinejs', 'nextjs', 'react', 'typescript', 'flutter'],
+                'featured' => true,
+                'technologies' => ['php', 'laravel', 'mysql', 'redis', 'nextjs', 'react', 'typescript', 'tailwindcss', 'flutter'],
                 'services' => ['web-development', 'mobile-app-development', 'api-development', 'ecommerce-development'],
+                'pages' => ['storefront' => ['product page', 'صفحة المنتج'], 'vendors' => ['vendors management', 'إدارة البائعين']],
                 'en' => [
-                    'title' => 'Multi-country Marketplace',
-                    'summary' => 'A multi-vendor marketplace for the Gulf, Egypt and Jordan where one product can be sold by many vendors, each order splits by vendor, and sellers, marketers, couriers, carriers and travel agencies each get their own panel and API.',
-                    'challenge' => 'A marketplace with many vendors gets complicated quickly: one customer order may involve several sellers, shipping rules differ by zone and weight, and returns, disputes and warranties need clear ownership. On top of that, the platform spans eight countries and two languages.',
-                    'solution' => "- **Catalogue** with nested categories and shared products offered by several vendors.\n- **Order splitting**: a master order becomes vendor sub-orders, with returns, disputes and warranty handling.\n- **Fulfilment and shipping** by zone, rate and weight slab.\n- **Panels by subdomain** for admin, vendors, marketers, delivery, carriers and travel agencies, each with its own JWT-secured API.\n- **Extras**: classifieds, travel packages, live streams, flash sales and gift cards.\n- **Payments** with Stripe, Thawani, Tabby and Tamara, and a Next.js customer storefront with country-and-language URLs.",
-                    'results' => "### What was delivered\n- A Laravel 13 backend with role panels and seven APIs\n- A Next.js 16 storefront in Arabic and English\n- Flutter apps for partners, delivery, carriers and travel agencies\n- The foundations that the next-generation platform, Noon Plus, builds on",
+                    'title' => 'Nawy Marketplace',
+                    'summary' => 'A multi-vendor, multi-country marketplace that brings shops, classifieds, travel packages and affiliate marketing together, with an Arabic and English storefront and a separate dashboard for admins, vendors, carriers, travel agencies and marketers.',
+                    'challenge' => 'A marketplace has many parties with different needs: shoppers want one cart across several sellers, vendors want to run their own shop, carriers need assignments and proof of delivery, and the owner needs commissions, payouts and reports in more than one country and currency. Classifieds and travel add contracts and approvals on top of normal orders.',
+                    'solution' => "- **Next.js storefront** in Arabic and English with rich product pages, standard and express delivery options, deals, classifieds, travel packages and live streams.\n- **One order, many vendors**: a main order split into a sub-order per seller, each with its own shipping deadline and status.\n- **Five role dashboards**: admin, vendor, carrier, travel agency and marketer, each with its own navigation and permissions.\n- **Finance**: commissions, vendor payouts, wallets, a general ledger and per-country financial reports.\n- **Marketing tools**: coupons, banners, flash sales, paid ads and gift cards.\n- **Digital contracts** for vendors and classified listings, with approval before anything goes live.",
+                    'results' => "### What was delivered\n- Arabic and English storefront with multi-seller orders\n- Admin, vendor, carrier, travel-agency and marketer dashboards\n- Delivery assignments with a live map and agents\n- Commissions, payouts, wallets and a ledger\n- Classifieds, travel packages, coupons and flash sales\n\nThe screenshots come from a demo environment with fictional data and brands.",
                     'key_facts' => [
-                        ['label' => 'Countries', 'value' => '8'],
+                        ['label' => 'Model', 'value' => 'Multi-vendor, multi-country'],
                         ['label' => 'Languages', 'value' => 'Arabic & English'],
-                        ['label' => 'Payments', 'value' => 'Stripe, Thawani, Tabby, Tamara'],
+                        ['label' => 'Dashboards', 'value' => 'Admin, vendor, carrier, travel, marketer'],
                         ['label' => 'Stack', 'value' => 'Laravel 13 · Next.js 16 · MySQL'],
                     ],
-                    'seo_title' => 'Multi-country marketplace platform | Case study',
-                    'seo_description' => 'A multi-vendor marketplace for eight countries with order splitting, zone-based shipping, role panels and APIs, and a Next.js storefront, built by CodeFanz.',
+                    'seo_title' => 'Nawy: multi-vendor marketplace platform | Case study',
+                    'seo_description' => 'A multi-vendor, multi-country marketplace with classifieds, travel packages, commissions and five role dashboards, built with Laravel 13 and Next.js by CodeFanz.',
                 ],
                 'ar' => [
-                    'title' => 'سوق إلكتروني متعدد الدول',
-                    'summary' => 'سوق إلكتروني متعدد البائعين لدول الخليج ومصر والأردن، يمكن فيه أن يبيع المنتجَ الواحد أكثرُ من بائع، ويُقسَّم كل طلب حسب البائع، ولكلٍّ من البائعين والمسوّقين والمندوبين وشركات الشحن ووكالات السفر لوحته وواجهته البرمجية.',
-                    'challenge' => 'تتعقّد الأسواق متعددة البائعين بسرعة؛ فطلب العميل الواحد قد يشمل أكثر من بائع، وقواعد الشحن تختلف حسب المنطقة والوزن، والمرتجعات والنزاعات والضمانات تحتاج إلى مسؤولية واضحة. ويُضاف إلى ذلك أن المنصة تغطي ثماني دول ولغتين.',
-                    'solution' => "- **كتالوج** بأقسام متداخلة ومنتجات مشتركة يعرضها أكثر من بائع.\n- **تقسيم الطلبات**: يتحول الطلب الرئيسي إلى طلبات فرعية لكل بائع، مع إدارة المرتجعات والنزاعات والضمان.\n- **التنفيذ والشحن** حسب المنطقة والسعر وشرائح الوزن.\n- **لوحات على نطاقات فرعية** للإدارة والبائعين والمسوّقين والتوصيل والشحن ووكالات السفر، لكلٍّ منها واجهة API محمية بـ JWT.\n- **خدمات إضافية**: إعلانات مبوبة، وباقات سفر، وبث مباشر، وعروض سريعة، وبطاقات هدايا.\n- **الدفع** عبر Stripe وثواني وتابي وتمارا، وواجهة عملاء مبنية بـ Next.js بروابط تجمع الدولة واللغة.",
-                    'results' => "### ما تم تسليمه\n- خادم Laravel 13 بلوحات للأدوار وسبع واجهات API\n- واجهة متجر بـ Next.js 16 بالعربية والإنجليزية\n- تطبيقات Flutter للشركاء والتوصيل والشحن ووكالات السفر\n- الأساس الذي بُني عليه الجيل التالي من المنصة: نون بلس",
+                    'title' => 'ناوي: سوق إلكتروني متعدد البائعين',
+                    'summary' => 'سوق إلكتروني متعدد البائعين والدول يجمع المتاجر والإعلانات المبوبة وباقات السفر والتسويق بالعمولة، بمتجر عربي وإنجليزي ولوحة تحكم مستقلة للإدارة والبائعين وشركات الشحن ووكالات السفر والمسوّقين.',
+                    'challenge' => 'في السوق الإلكتروني أطراف كثيرة باحتياجات مختلفة: المشتري يريد سلة واحدة من عدة بائعين، والبائع يريد إدارة متجره بنفسه، وشركة الشحن تحتاج تعيينات وإثبات تسليم، وصاحب المنصة يحتاج عمولات ومدفوعات وتقارير في أكثر من دولة وعملة. وتضيف الإعلانات المبوبة والسفر عقودًا وموافقات فوق الطلبات المعتادة.',
+                    'solution' => "- **متجر Next.js** بالعربية والإنجليزية بصفحات منتج غنية وخيارات توصيل قياسي وسريع وعروض وإعلانات مبوبة وباقات سفر وبث مباشر.\n- **طلب واحد وعدة بائعين**: طلب رئيسي يُقسَّم إلى طلب فرعي لكل بائع بمهلة شحن وحالة مستقلة.\n- **خمس لوحات للأدوار**: الإدارة والبائع وشركة الشحن ووكالة السفر والمسوّق، لكلٍّ قوائمه وصلاحياته.\n- **المالية**: عمولات ومدفوعات للبائعين ومحافظ ودفتر أستاذ وتقارير مالية لكل دولة.\n- **أدوات التسويق**: كوبونات وبانرات وعروض فلاش وإعلانات مدفوعة وبطاقات هدايا.\n- **عقود رقمية** للبائعين والإعلانات المبوبة، مع موافقة قبل النشر.",
+                    'results' => "### ما تم تسليمه\n- متجر بالعربية والإنجليزية بطلبات متعددة البائعين\n- لوحات الإدارة والبائع وشركة الشحن ووكالة السفر والمسوّق\n- تعيينات توصيل بخريطة مباشرة ومناديب\n- عمولات ومدفوعات ومحافظ ودفتر أستاذ\n- إعلانات مبوبة وباقات سفر وكوبونات وعروض فلاش\n\nاللقطات من بيئة تجريبية ببيانات وعلامات تجارية افتراضية.",
                     'key_facts' => [
-                        ['label' => 'الدول', 'value' => '8'],
+                        ['label' => 'النموذج', 'value' => 'متعدد البائعين والدول'],
                         ['label' => 'اللغات', 'value' => 'العربية والإنجليزية'],
-                        ['label' => 'الدفع', 'value' => 'Stripe وثواني وتابي وتمارا'],
+                        ['label' => 'اللوحات', 'value' => 'إدارة وبائع وشحن وسفر ومسوّق'],
                         ['label' => 'التقنيات', 'value' => 'Laravel 13 · Next.js 16 · MySQL'],
                     ],
-                    'seo_title' => 'سوق إلكتروني متعدد الدول والبائعين | دراسة حالة',
-                    'seo_description' => 'سوق إلكتروني متعدد البائعين في ثماني دول مع تقسيم الطلبات والشحن حسب المناطق ولوحات وواجهات API للأدوار وواجهة Next.js، من تطوير CodeFanz.',
+                    'seo_title' => 'ناوي: منصة سوق إلكتروني متعدد البائعين | دراسة حالة',
+                    'seo_description' => 'سوق إلكتروني متعدد البائعين والدول بإعلانات مبوبة وباقات سفر وعمولات وخمس لوحات للأدوار، مبني بـ Laravel 13 وNext.js من CodeFanz.',
+                ],
+            ],
+            [
+                'slug' => 'boxcards',
+                'ar_slug' => 'بوكسكاردز',
+                'category' => 'e-commerce',
+                'industry' => 'gaming-digital-goods',
+                'type' => ProjectType::Ecommerce,
+                'technologies' => ['php', 'laravel', 'mysql', 'tailwindcss', 'flutter'],
+                'services' => ['web-development', 'mobile-app-development', 'api-development', 'ecommerce-development'],
+                'pages' => ['catalogue' => ['gift card catalogue', 'كتالوج بطاقات الهدايا'], 'orders' => ['orders management', 'إدارة الطلبات']],
+                'en' => [
+                    'title' => 'Boxcards',
+                    'summary' => 'A store for gift cards and game top-ups with an admin dashboard and a Flutter app on the same backend: browse by category and region, pay with a wallet or card, and receive the code instantly.',
+                    'challenge' => "Gift cards and game credit sell fast and are easy to abuse. The store had to show only what is available in the buyer's region, deliver codes the moment payment clears, keep stock and suppliers in sync, and give the team clear control over orders, payments and permissions.",
+                    'solution' => "- **Storefront** with a catalogue by category and region, product pages with denominations, a cart and a secure checkout.\n- **Customer account and wallet** with order history and balance.\n- **Admin dashboard** with sales and revenue indicators, order tracking from payment to delivery, and card-code stock.\n- **Payments** through several gateways, including Stripe, with transaction records and refunds.\n- **Suppliers and catalogue** management, and roles and permissions for the team.\n- **Flutter app** on the same API, so the web and mobile stores never drift apart.",
+                    'results' => "### What was delivered\n- Arabic and English storefront with a gift-card catalogue\n- Instant code delivery after payment\n- Admin dashboard with orders, payments, suppliers and roles\n- A Flutter app on the same backend\n\nThe screenshots come from a demo environment with fictional data.",
+                    'key_facts' => [
+                        ['label' => 'Platform', 'value' => 'Web store + Flutter app'],
+                        ['label' => 'Languages', 'value' => 'Arabic & English'],
+                        ['label' => 'Payments', 'value' => 'Stripe and more'],
+                        ['label' => 'Stack', 'value' => 'Laravel 13 · Flutter · MySQL'],
+                    ],
+                    'seo_title' => 'Boxcards: gift card & game top-up store | Case study',
+                    'seo_description' => 'A gift card and game top-up store with instant code delivery, an admin dashboard and a Flutter app, built with Laravel 13 by CodeFanz.',
+                ],
+                'ar' => [
+                    'title' => 'بوكسكاردز',
+                    'summary' => 'متجر لبطاقات الهدايا وشحن الألعاب بلوحة إدارة وتطبيق Flutter على نفس الخادم: تصفّح حسب الفئة والمنطقة، وادفع بالمحفظة أو البطاقة، واستلم الكود فورًا.',
+                    'challenge' => 'بطاقات الهدايا ورصيد الألعاب تُباع بسرعة ويسهل إساءة استخدامها. كان على المتجر أن يعرض فقط ما يتوفر في منطقة المشتري، ويسلّم الأكواد لحظة نجاح الدفع، ويُبقي المخزون والموردين متزامنين، ويمنح الفريق تحكمًا واضحًا في الطلبات والمدفوعات والصلاحيات.',
+                    'solution' => "- **متجر** بكتالوج حسب الفئة والمنطقة وصفحات منتج بفئات الأسعار وسلة وإتمام شراء آمن.\n- **حساب العميل والمحفظة** مع سجل الطلبات والرصيد.\n- **لوحة إدارة** بمؤشرات المبيعات والإيرادات ومتابعة الطلب من الدفع حتى التسليم ومخزون الأكواد.\n- **مدفوعات** عبر عدة بوابات منها Stripe، مع سجل المعاملات والاسترداد.\n- **إدارة الموردين والكتالوج**، وأدوار وصلاحيات للفريق.\n- **تطبيق Flutter** على نفس واجهة API فلا يختلف المتجر على الويب عن الجوال.",
+                    'results' => "### ما تم تسليمه\n- متجر بالعربية والإنجليزية بكتالوج بطاقات هدايا\n- تسليم فوري للأكواد بعد الدفع\n- لوحة إدارة للطلبات والمدفوعات والموردين والأدوار\n- تطبيق Flutter على نفس الخادم\n\nاللقطات من بيئة تجريبية ببيانات افتراضية.",
+                    'key_facts' => [
+                        ['label' => 'المنصة', 'value' => 'متجر ويب + تطبيق Flutter'],
+                        ['label' => 'اللغات', 'value' => 'العربية والإنجليزية'],
+                        ['label' => 'الدفع', 'value' => 'Stripe وغيرها'],
+                        ['label' => 'التقنيات', 'value' => 'Laravel 13 · Flutter · MySQL'],
+                    ],
+                    'seo_title' => 'بوكسكاردز: متجر بطاقات هدايا وشحن ألعاب | دراسة حالة',
+                    'seo_description' => 'متجر بطاقات هدايا وشحن ألعاب بتسليم فوري للأكواد ولوحة إدارة وتطبيق Flutter، مبني بـ Laravel 13 من CodeFanz.',
+                ],
+            ],
+            [
+                'slug' => 'tiremax',
+                'ar_slug' => 'تايرماكس',
+                'category' => 'e-commerce',
+                'industry' => 'retail-ecommerce',
+                'type' => ProjectType::Ecommerce,
+                'technologies' => ['php', 'laravel', 'mysql', 'nextjs', 'react', 'tailwindcss', 'flutter'],
+                'services' => ['web-development', 'mobile-app-development', 'api-development', 'ecommerce-development'],
+                'pages' => ['catalogue' => ['tyre catalogue', 'كتالوج الإطارات'], 'booking' => ['service booking', 'حجز الصيانة']],
+                'en' => [
+                    'title' => 'TireMax',
+                    'summary' => 'An e-commerce platform for tyres and batteries with maintenance booking across several branches: a Next.js store, a Flutter app and an Arabic admin dashboard on one Laravel API.',
+                    'challenge' => 'Buying a tyre is a fitment problem: the right size for the right vehicle. The business also wanted to sell batteries, book installation and maintenance at a branch with limited capacity, and run offers, all from one place and on both web and mobile.',
+                    'solution' => "- **Catalogue** of tyres and batteries with filters, search and detailed product pages including installation information.\n- **Vehicles and sizes**: products linked to the vehicles they fit, so customers find the right size.\n- **Service booking** by branch, date and capacity, with branch hours and services.\n- **Offers**: coupons and flash discounts, plus articles that help customers choose.\n- **Admin dashboard** in Arabic for products, orders, bookings, branches and offers, with sales and order indicators.\n- **Flutter app** and **Next.js store** on the same Laravel API with token-based authentication.",
+                    'results' => "### What was delivered\n- A Next.js store, a Flutter app and an Arabic admin dashboard\n- Fitment-based product search by vehicle and size\n- Branch maintenance booking with capacity\n- Coupons, flash offers and articles\n\nThe screenshots come from a demo environment with fictional brands and data.",
+                    'key_facts' => [
+                        ['label' => 'Platform', 'value' => 'Next.js store + Flutter app'],
+                        ['label' => 'Booking', 'value' => 'Branches, dates and capacity'],
+                        ['label' => 'Admin', 'value' => 'Arabic dashboard'],
+                        ['label' => 'Stack', 'value' => 'Laravel 13 · Next.js · Flutter · MySQL'],
+                    ],
+                    'seo_title' => 'TireMax: tyre & battery store with booking | Case study',
+                    'seo_description' => 'A tyre and battery e-commerce platform with fitment search, branch maintenance booking, a Flutter app and an Arabic admin dashboard, built by CodeFanz.',
+                ],
+                'ar' => [
+                    'title' => 'تايرماكس',
+                    'summary' => 'منصة تجارة إلكترونية للإطارات والبطاريات مع حجز الصيانة في عدة فروع: متجر Next.js وتطبيق Flutter ولوحة إدارة عربية على واجهة Laravel API واحدة.',
+                    'challenge' => 'شراء الإطار مسألة مقاس: المقاس الصحيح للمركبة الصحيحة. كما أرادت الشركة بيع البطاريات وحجز التركيب والصيانة في فرع بسعة محدودة وإدارة العروض، من مكان واحد وعلى الويب والجوال.',
+                    'solution' => "- **كتالوج** للإطارات والبطاريات بفلاتر وبحث وصفحات منتج تفصيلية تشمل معلومات التركيب.\n- **المركبات والمقاسات**: ربط المنتجات بالمركبات المناسبة ليجد العميل المقاس الصحيح.\n- **حجز الصيانة** حسب الفرع والموعد والسعة، مع مواعيد الفروع وخدماتها.\n- **العروض**: كوبونات وتخفيضات خاطفة، ومقالات تساعد العميل على الاختيار.\n- **لوحة إدارة** بالعربية للمنتجات والطلبات والحجوزات والفروع والعروض، بمؤشرات المبيعات والطلبات.\n- **تطبيق Flutter** و**متجر Next.js** على نفس واجهة Laravel API بمصادقة بالرموز.",
+                    'results' => "### ما تم تسليمه\n- متجر Next.js وتطبيق Flutter ولوحة إدارة بالعربية\n- بحث بالمركبة والمقاس\n- حجز صيانة في الفروع بحسب السعة\n- كوبونات وعروض خاطفة ومقالات\n\nاللقطات من بيئة تجريبية بعلامات تجارية وبيانات افتراضية.",
+                    'key_facts' => [
+                        ['label' => 'المنصة', 'value' => 'متجر Next.js + تطبيق Flutter'],
+                        ['label' => 'الحجز', 'value' => 'فروع ومواعيد وسعة'],
+                        ['label' => 'الإدارة', 'value' => 'لوحة عربية'],
+                        ['label' => 'التقنيات', 'value' => 'Laravel 13 · Next.js · Flutter · MySQL'],
+                    ],
+                    'seo_title' => 'تايرماكس: متجر إطارات وبطاريات مع حجز صيانة | دراسة حالة',
+                    'seo_description' => 'منصة تجارة إلكترونية للإطارات والبطاريات ببحث حسب المركبة وحجز صيانة في الفروع وتطبيق Flutter ولوحة إدارة عربية، من تطوير CodeFanz.',
                 ],
             ],
             [
@@ -741,7 +793,7 @@ class PortfolioContentSeeder extends Seeder
                 'category' => 'booking-platforms',
                 'industry' => 'travel-tourism',
                 'type' => ProjectType::Web,
-                'illustrative' => true,
+                'pages' => ['trips' => ['trips catalogue', 'كتالوج الرحلات'], 'bookings' => ['bookings management', 'إدارة الحجوزات']],
                 'technologies' => ['php', 'laravel', 'mysql', 'tailwindcss', 'nextjs', 'react', 'typescript'],
                 'services' => ['web-development', 'api-development', 'ai-integration'],
                 'en' => [
@@ -781,7 +833,7 @@ class PortfolioContentSeeder extends Seeder
                 'category' => 'marketplaces',
                 'industry' => 'logistics-mobility',
                 'type' => ProjectType::Web,
-                'illustrative' => true,
+                'pages' => ['trips' => ['trips monitoring', 'متابعة الرحلات'], 'pricing' => ['pricing zones', 'التسعير والمناطق']],
                 'technologies' => ['php', 'laravel', 'mysql', 'tailwindcss', 'javascript'],
                 'services' => ['web-development', 'api-development'],
                 'en' => [

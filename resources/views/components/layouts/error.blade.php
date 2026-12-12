@@ -22,14 +22,13 @@
     $nav = [
         __('Services') => route('services.index', ['locale' => $locale]),
         __('Portfolio') => route('portfolio.index', ['locale' => $locale]),
-        __('Products') => route('products.index', ['locale' => $locale]),
         __('Technologies') => route('technologies.index', ['locale' => $locale]),
         __('Blog') => route('blog.index', ['locale' => $locale]),
         __('About') => route('about', ['locale' => $locale]),
     ];
     $footerColumns = [
         __('Company') => [__('About Us') => route('about', ['locale' => $locale]), __('Portfolio') => route('portfolio.index', ['locale' => $locale]), __('Careers') => route('careers.index', ['locale' => $locale]), __('Contact') => route('contact', ['locale' => $locale])],
-        __('Resources') => [__('Blog') => route('blog.index', ['locale' => $locale]), __('Products') => route('products.index', ['locale' => $locale]), __('Technologies') => route('technologies.index', ['locale' => $locale]), __('FAQ') => route('faq.index', ['locale' => $locale])],
+        __('Resources') => [__('Blog') => route('blog.index', ['locale' => $locale]), __('Technologies') => route('technologies.index', ['locale' => $locale]), __('FAQ') => route('faq.index', ['locale' => $locale])],
     ];
     $shortNames = ['ar' => 'عربي'];
 @endphp

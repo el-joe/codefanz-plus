@@ -171,7 +171,6 @@ test('changing the slug of published content creates an automatic 301 and keeps 
         'page' => [Page::factory()->withTranslation('en', ['title' => 'Terms', 'slug' => 'old-slug'])->create(), 'pages.show', 'title'],
         'service' => [Service::factory()->withTranslation('en', ['title' => 'Web', 'slug' => 'old-slug'])->create(), 'services.show', 'title'],
         'portfolio' => [PortfolioProject::factory()->withTranslation('en', ['title' => 'Clinic', 'slug' => 'old-slug'])->create(), 'portfolio.show', 'title'],
-        'product' => [Product::factory()->withTranslation('en', ['name' => 'ERP', 'slug' => 'old-slug'])->create(), 'products.show', 'name'],
         'post' => [Post::factory()->withTranslation('en', ['title' => 'Queues', 'slug' => 'old-slug'])->create(), 'blog.show', 'title'],
         'career' => [Career::factory()->withTranslation('en', ['title' => 'Developer', 'slug' => 'old-slug'])->create(), 'careers.show', 'title'],
     };
@@ -192,7 +191,7 @@ test('changing the slug of published content creates an automatic 301 and keeps 
     $model->translations()->where('locale', 'en')->first()->update(['slug' => 'old-slug']);
     expect(Redirect::query()->where('from_path', $old)->exists())->toBeFalse()
         ->and(Redirect::query()->where('from_path', $new)->value('to_path'))->toBe($old);
-})->with(['page', 'service', 'portfolio', 'product', 'post', 'career']);
+})->with(['page', 'service', 'portfolio', 'post', 'career']);
 
 test('slug changes on drafts do not create redirects', function () {
     $service = bilingualService(state: ['status' => ContentStatus::Draft]);
@@ -233,9 +232,8 @@ test('every public page carries Organization and WebSite with a SearchAction', f
         ->and($schemas['WebSite']['inLanguage'])->toBe('ar');
 });
 
-test('service and product pages carry Service, Product (without offers) and BreadcrumbList', function () {
+test('service pages carry Service and BreadcrumbList', function () {
     bilingualService();
-    Product::factory()->withTranslation('en', ['name' => 'FanzERP', 'slug' => 'fanz-erp', 'tagline' => 'ERP for growing companies'])->create();
 
     $service = collect(seoJsonLd($this->get(route('services.show', ['locale' => 'en', 'slug' => 'web-development']))->getContent()))->keyBy('@type');
     expect($service['Service']['name'])->toBe('Web Development')
@@ -243,10 +241,6 @@ test('service and product pages carry Service, Product (without offers) and Brea
         ->and($service['BreadcrumbList']['itemListElement'])->toHaveCount(3)
         ->and($service['BreadcrumbList']['itemListElement'][2])->toMatchArray(['position' => 3, 'name' => 'Web Development']);
 
-    $product = collect(seoJsonLd($this->get(route('products.show', ['locale' => 'en', 'slug' => 'fanz-erp']))->getContent()))->keyBy('@type');
-    expect($product['Product']['name'])->toBe('FanzERP')
-        ->and($product['Product'])->not->toHaveKey('offers')
-        ->and($product)->toHaveKey('BreadcrumbList');
 });
 
 test('structured data escapes values so they cannot break out of the script element', function () {

@@ -98,7 +98,7 @@ test('items are scoped to their menu', function () {
 
 test('reordering and deleting items bust the menu cache', function () {
     $first = MenuItem::factory()->labelled(['en' => 'First'])->create(['sort_order' => 0, 'route_name' => 'portfolio.index']);
-    $second = MenuItem::factory()->labelled(['en' => 'Second'])->create(['sort_order' => 1, 'route_name' => 'products.index']);
+    $second = MenuItem::factory()->labelled(['en' => 'Second'])->create(['sort_order' => 1, 'route_name' => 'technologies.index']);
 
     $resolver = app(MenuResolver::class);
     expect(array_column($resolver->resolve(MenuLocation::Header, 'en'), 'label'))->toBe(['First', 'Second']);

@@ -1,12 +1,9 @@
 <?php
 
-use App\Enums\PricingModel;
 use App\Models\Industry;
 use App\Models\Media;
 use App\Models\PortfolioCategory;
 use App\Models\PortfolioProject;
-use App\Models\Product;
-use App\Models\ProductVersion;
 use App\Models\Service;
 use App\Models\Technology;
 
@@ -170,72 +167,18 @@ test('service and industry pages list related public projects', function () {
         ->assertSee(route('portfolio.index', ['locale' => 'en', 'industry' => 'healthcare']), false);
 });
 
-test('the products index lists published products with availability and demo requests', function () {
-    Product::factory()->withTranslation('en', ['name' => 'FanzERP', 'features' => [['title' => 'Multi-branch POS', 'description' => null]]])->create();
-    Product::factory()->withTranslation('en', ['name' => 'QueueBeta'])->create(['availability' => 'beta']);
-    Product::factory()->draft()->withTranslation('en', ['name' => 'Draft Product'])->create();
-    Product::factory()->withTranslation('ar', ['name' => 'منتج عربي', 'slug' => 'منتج-عربي'])->create();
-
-    $this->get('/en/products')
-        ->assertSuccessful()
-        ->assertSee('FanzERP')
-        ->assertSeeInOrder(['QueueBeta', 'Beta'])
-        ->assertSee('Multi-branch POS')
-        ->assertSee('Request a demo')
-        ->assertSee(route('contact', ['locale' => 'en', 'topic' => 'demo', 'ref' => 'FanzERP']))
-        ->assertSee('Contact sales')
-        ->assertDontSee('Draft Product')
-        ->assertDontSee('منتج عربي')
-        ->assertSee('hreflang="ar"', false);
-
-    $this->get('/ar/products')->assertSuccessful()->assertSee('dir="rtl"', false)->assertSee('منتج عربي')->assertDontSee('FanzERP');
+test('the old products pages permanently redirect into the portfolio', function () {
+    $this->get('/en/products')->assertRedirect(route('portfolio.index', ['locale' => 'en']))->assertStatus(301);
+    $this->get('/ar/products')->assertRedirect(route('portfolio.index', ['locale' => 'ar']))->assertStatus(301);
+    $this->get('/en/products/unknown')->assertRedirect(route('portfolio.index', ['locale' => 'en']))->assertStatus(301);
 });
 
-test('a product page shows version, licensing models without prices, features and a sanitized changelog', function () {
-    $product = Product::factory()
-        ->withTranslation('en', [
-            'name' => 'FanzERP',
-            'slug' => 'fanzerp',
-            'description' => '<img src=x onerror=alert(1)>Retail ERP.',
-            'features' => [['title' => 'Inventory & warehouses', 'description' => 'Multi-warehouse stock.'], null],
-            'licensing_notes' => 'Annual support available.',
-        ])
-        ->withTranslation('ar', ['name' => 'فانز ERP', 'slug' => 'فانز-erp'])
-        ->create([
-            'pricing_models' => [PricingModel::OneTimeLicense, PricingModel::Subscription],
-            'docs_url' => 'https://docs.example.com',
-        ]);
-    ProductVersion::factory()->for($product)->withTranslation('en', ['changelog' => "- Offline POS sync\n- <script>bad()</script>"])->create(['version' => '2.3', 'released_at' => '2026-11-01']);
-    ProductVersion::factory()->for($product)->withTranslation('en', ['changelog' => '- Multi-currency'])->create(['version' => '2.2', 'released_at' => '2026-08-01']);
+test('an old product url lands on the case study with the same slug', function () {
+    PortfolioProject::factory()->withTranslation('en', ['title' => 'removed-project', 'slug' => 'removed-project'])->create();
 
-    $this->get('/en/products/fanzerp')
-        ->assertSuccessful()
-        ->assertSee('v2.3')
-        ->assertSeeInOrder(['One-time license', 'Cloud subscription'])
-        ->assertSee('preliminary')
-        ->assertSee('Inventory &amp; warehouses', false)
-        ->assertSee('Annual support available.')
-        ->assertSeeInOrder(['Offline POS sync', 'Multi-currency'])
-        ->assertDontSee('<script>bad()</script>', false)
-        ->assertDontSee('onerror', false)
-        ->assertSee('href="https://docs.example.com" target="_blank" rel="noopener noreferrer"', false)
-        ->assertSee('id="request-demo"', false)
-        ->assertDontSee('Custom quote')
-        ->assertDontSeeText('$')
-        ->assertSee('hreflang="ar"', false);
-
-    $this->get('/ar/products/'.rawurlencode('فانز-erp'))->assertSuccessful()->assertSee('dir="rtl"', false)->assertSee('فانز ERP');
+    $this->get('/en/products/removed-project')->assertRedirect(route('portfolio.show', ['locale' => 'en', 'slug' => 'removed-project']))->assertStatus(301);
 });
 
-test('draft and trashed products are not found', function () {
-    Product::factory()->draft()->withTranslation('en', ['slug' => 'draft-product'])->create();
-    Product::factory()->withTranslation('en', ['slug' => 'gone'])->create()->delete();
-
-    $this->get('/en/products/draft-product')->assertNotFound();
-    $this->get('/en/products/gone')->assertNotFound();
-});
-
-test('portfolio and product routes win over the cms page catch-all', function () {
+test('portfolio routes win over the cms page catch-all', function () {
     $this->get('/en/portfolio')->assertSuccessful();
-    $this->get('/en/products')->assertSuccessful();
 });

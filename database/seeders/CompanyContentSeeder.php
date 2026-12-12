@@ -500,13 +500,11 @@ class CompanyContentSeeder extends Seeder
             'labels' => $service->translations->pluck('title', 'locale')->all(),
         ];
         $core = Service::query()->published()->whereNull('parent_id')->where('tier', ServiceTier::Core)->with('translations')->ordered()->get();
-        $hasProducts = Product::query()->published()->exists();
 
         $menus = [
             MenuLocation::Header->value => array_values(array_filter([
                 [...$route('services.index', 'Services', 'الخدمات'), 'children' => $core->map($serviceLink)->all()],
                 $route('portfolio.index', 'Portfolio', 'أعمالنا'),
-                $hasProducts ? $route('products.index', 'Products', 'المنتجات') : null,
                 $route('blog.index', 'Blog', 'المدونة'),
                 $route('about', 'About', 'من نحن'),
             ])),
@@ -519,7 +517,6 @@ class CompanyContentSeeder extends Seeder
             ],
             MenuLocation::FooterResources->value => array_values(array_filter([
                 $route('blog.index', 'Blog', 'المدونة'),
-                $hasProducts ? $route('products.index', 'Products', 'المنتجات') : null,
                 $route('technologies.index', 'Technologies', 'التقنيات'),
                 $route('industries.index', 'Industries', 'القطاعات'),
                 $route('faq.index', 'FAQ', 'الأسئلة الشائعة'),

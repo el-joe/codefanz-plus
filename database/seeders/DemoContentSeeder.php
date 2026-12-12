@@ -514,7 +514,6 @@ class DemoContentSeeder extends Seeder
             MenuLocation::Header->value => [
                 [...$route('services.index', ['en' => 'Services', 'ar' => 'الخدمات']), 'children' => $serviceLinks],
                 $route('portfolio.index', ['en' => 'Portfolio', 'ar' => 'أعمالنا']),
-                $route('products.index', ['en' => 'Products', 'ar' => 'المنتجات']),
                 $route('technologies.index', ['en' => 'Technologies', 'ar' => 'التقنيات']),
                 $route('blog.index', ['en' => 'Blog', 'ar' => 'المدونة']),
                 $route('about', ['en' => 'About', 'ar' => 'من نحن']),
@@ -528,7 +527,6 @@ class DemoContentSeeder extends Seeder
                 $route('contact', ['en' => 'Contact', 'ar' => 'تواصل معنا']),
             ],
             MenuLocation::FooterResources->value => [
-                $route('products.index', ['en' => 'Products', 'ar' => 'المنتجات']),
                 $route('technologies.index', ['en' => 'Technologies', 'ar' => 'التقنيات']),
                 $route('industries.index', ['en' => 'Industries', 'ar' => 'القطاعات']),
                 $route('faq.index', ['en' => 'FAQ', 'ar' => 'الأسئلة الشائعة']),

@@ -6,7 +6,6 @@ use App\Enums\PageStatus;
 use App\Models\PageTranslation;
 use App\Models\PortfolioProjectTranslation;
 use App\Models\PostTranslation;
-use App\Models\ProductTranslation;
 use App\Models\ServiceTranslation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -46,10 +45,6 @@ class SearchController extends Controller
                 ->whereHas('project', fn (Builder $query) => $query->publiclyListed())
                 ->get(['title', 'slug', 'summary'])
                 ->map(fn (PortfolioProjectTranslation $row): array => ['title' => $row->title, 'summary' => $row->summary, 'url' => route('portfolio.show', ['slug' => $row->slug])])->all(),
-            __('Products') => $matching(ProductTranslation::query(), 'name')
-                ->whereHas('product', fn (Builder $query) => $query->published())
-                ->get(['name', 'slug', 'tagline'])
-                ->map(fn (ProductTranslation $row): array => ['title' => $row->name, 'summary' => $row->tagline, 'url' => route('products.show', ['slug' => $row->slug])])->all(),
             __('Blog') => $matching(PostTranslation::query())
                 ->whereHas('post', fn (Builder $query) => $query->published())
                 ->get(['title', 'slug', 'excerpt'])

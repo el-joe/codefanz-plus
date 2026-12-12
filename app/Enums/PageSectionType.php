@@ -12,7 +12,6 @@ enum PageSectionType: string
     case Services = 'services';
     case Technologies = 'technologies';
     case FeaturedProjects = 'featured_projects';
-    case Products = 'products';
     case Industries = 'industries';
     case Process = 'process';
     case WhyUs = 'why_us';
@@ -57,7 +56,6 @@ enum PageSectionType: string
             self::Services => __('Services'),
             self::Technologies => __('Technologies'),
             self::FeaturedProjects => __('Featured projects'),
-            self::Products => __('Software products'),
             self::Industries => __('Industries'),
             self::Process => __('Process'),
             self::WhyUs => __('Why CodeFanz'),
@@ -87,7 +85,6 @@ enum PageSectionType: string
             self::Services => __('Featured services first'),
             self::Technologies => __('Verified and expertise technologies'),
             self::FeaturedProjects => __('Featured public projects first'),
-            self::Products => __('Published products'),
             self::Industries => __('Published industries'),
             self::Statistics => __('Published statistics'),
             self::Testimonials => __('Featured testimonials with client consent'),
@@ -117,7 +114,6 @@ enum PageSectionType: string
             self::Services => [__('What we do', [], $locale), __('End-to-end software engineering', [], $locale), __('From the first workshop to long-term support — one accountable team.', [], $locale), __('View all services', [], $locale)],
             self::Technologies => [__('Our stack', [], $locale), __('The right stack for every product', [], $locale), __('Verified in delivered projects or backed by in-house expertise.', [], $locale), __('See all technologies', [], $locale)],
             self::FeaturedProjects => [__('Our work', [], $locale), __('Products we’re proud of', [], $locale), __('Real projects for real businesses.', [], $locale), __('View all projects', [], $locale)],
-            self::Products => [__('Software products', [], $locale), __('Ready-made solutions, tailored to you', [], $locale), __('Proven platforms we license, customize and support.', [], $locale), __('Explore products', [], $locale)],
             self::Industries => [__('Industries', [], $locale), __('Built for your industry', [], $locale), __('Domain knowledge that fits how your industry really works.', [], $locale), __('See all industries', [], $locale)],
             self::Process => [__('How we work', [], $locale), __('A clear process from idea to launch', [], $locale), null, null],
             self::WhyUs => [__('Why CodeFanz', [], $locale), __('A partner that engineers for the long run', [], $locale), null, __('Start Your Project', [], $locale)],
@@ -148,7 +144,6 @@ enum PageSectionType: string
             self::Services => ['default' => 6, 'max' => 12],
             self::Technologies => ['default' => 18, 'max' => 40],
             self::FeaturedProjects => ['default' => 3, 'max' => 9],
-            self::Products => ['default' => 2, 'max' => 6],
             self::Industries => ['default' => 6, 'max' => 12],
             self::Statistics => ['default' => 4, 'max' => 8],
             self::Testimonials => ['default' => 3, 'max' => 9],

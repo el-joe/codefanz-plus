@@ -29,7 +29,6 @@
             ['label' => __('Technologies'), 'icon' => 'code', 'route' => 'admin.technologies.index', 'can' => 'viewAny', 'model' => \App\Models\Technology::class, 'also' => 'admin.technology-categories.*'],
             ['label' => __('Industries'), 'icon' => 'factory', 'route' => 'admin.industries.index', 'can' => 'viewAny', 'model' => \App\Models\Industry::class],
             ['label' => __('Portfolio'), 'icon' => 'briefcase', 'route' => 'admin.portfolio.index', 'can' => 'viewAny', 'model' => \App\Models\PortfolioProject::class, 'also' => 'admin.portfolio-categories.*'],
-            ['label' => __('Software products'), 'icon' => 'package', 'route' => 'admin.products.index', 'can' => 'viewAny', 'model' => \App\Models\Product::class],
         ]],
         ['key' => 'content', 'label' => __('Content & media'), 'icon' => 'pen-square', 'items' => [
             ['label' => __('Blog'), 'icon' => 'newspaper', 'route' => 'admin.posts.index', 'can' => 'viewAny', 'model' => \App\Models\Post::class, 'also' => ['admin.post-categories.*', 'admin.tags.*']],

@@ -44,7 +44,6 @@ class SeoTargets
         'technologies.index' => 'Technologies',
         'industries.index' => 'Industries',
         'portfolio.index' => 'Portfolio',
-        'products.index' => 'Software products',
         'blog.index' => 'Blog',
         'careers.index' => 'Careers',
         'faq.index' => 'FAQ',

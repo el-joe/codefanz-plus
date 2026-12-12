@@ -5,7 +5,6 @@ use App\Enums\Role;
 use App\Models\Media;
 use App\Models\Mediable;
 use App\Models\PortfolioProject;
-use App\Models\Product;
 use App\Models\Service;
 use App\Models\User;
 
@@ -167,23 +166,6 @@ test('a service shows its arabic cover only on the arabic page', function () {
 
     $this->get('/en/services/web-development')->assertSuccessful()->assertSee($cover->uuid)->assertDontSee($arCover->uuid);
     $this->get('/ar/services/'.rawurlencode('تطوير-المواقع'))->assertSuccessful()->assertSee($arCover->uuid)->assertDontSee($cover->uuid);
-});
-
-test('product screenshots fall back to the default set without an arabic one', function () {
-    $product = Product::factory()
-        ->withTranslation('en', ['title' => 'Atlas ERP', 'slug' => 'atlas-erp'])
-        ->withTranslation('ar', ['title' => 'أطلس', 'slug' => 'أطلس'])
-        ->create();
-    $shot = localeMediaImage();
-    $product->syncMediaCollection('screenshots', [$shot->id]);
-
-    $this->get('/ar/products/'.rawurlencode('أطلس'))->assertSuccessful()->assertSee($shot->uuid);
-
-    $arShot = localeMediaImage();
-    $product->syncMediaCollection('screenshots', [$arShot->id], 'ar');
-
-    $this->get('/ar/products/'.rawurlencode('أطلس'))->assertSuccessful()->assertSee($arShot->uuid)->assertDontSee($shot->uuid);
-    $this->get('/en/products/atlas-erp')->assertSuccessful()->assertSee($shot->uuid)->assertDontSee($arShot->uuid);
 });
 
 test('media captions are edited per language and shown under the project gallery', function () {
