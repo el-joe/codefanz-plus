@@ -5,7 +5,6 @@ use App\Models\Career;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\PortfolioProject;
-use App\Models\Product;
 use App\Models\Service;
 
 /**
@@ -20,7 +19,6 @@ function seoPaths(string $route): array
     match ($route) {
         'services.show' => $make(Service::class, ['title' => 'Web Development', 'slug' => 'web'], ['title' => 'تطوير الويب', 'slug' => 'ويب']),
         'portfolio.show' => $make(PortfolioProject::class, ['title' => 'ClinicFlow', 'slug' => 'web'], ['title' => 'كلينك', 'slug' => 'ويب']),
-        'products.show' => $make(Product::class, ['name' => 'FanzERP', 'slug' => 'web'], ['name' => 'فانز', 'slug' => 'ويب']),
         'careers.show' => $make(Career::class, ['title' => 'Laravel Developer', 'slug' => 'web'], ['title' => 'مطور', 'slug' => 'ويب']),
         'pages.show' => Page::factory()->withTranslation('en', ['title' => 'Terms', 'slug' => 'web'])->withTranslation('ar', ['title' => 'الشروط', 'slug' => 'ويب'])->create(['template' => 'legal']),
         default => null,
@@ -53,11 +51,11 @@ test('every milestone 4 public route has description, canonical, hreflang and Op
     }
 })->with([
     'home', 'services.index', 'services.show', 'technologies.index', 'industries.index', 'portfolio.index', 'portfolio.show',
-    'products.index', 'products.show', 'careers.index', 'careers.show', 'faq.index', 'testimonials.index', 'about', 'contact', 'pages.show',
+    'careers.index', 'careers.show', 'faq.index', 'testimonials.index', 'about', 'contact', 'pages.show',
 ]);
 
 test('listing pages have unique titles', function () {
-    $titles = collect(['home', 'services.index', 'technologies.index', 'industries.index', 'portfolio.index', 'products.index', 'careers.index', 'faq.index', 'testimonials.index', 'about', 'contact'])
+    $titles = collect(['home', 'services.index', 'technologies.index', 'industries.index', 'portfolio.index', 'careers.index', 'faq.index', 'testimonials.index', 'about', 'contact'])
         ->map(function (string $route): string {
             preg_match('#<title>(.*?)</title>#s', $this->get(route($route, ['locale' => 'en']))->getContent(), $match);
 

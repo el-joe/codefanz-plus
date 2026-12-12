@@ -33,7 +33,6 @@ class MenuItem extends Model
         'home' => 'Home',
         'services.index' => 'Services',
         'portfolio.index' => 'Portfolio',
-        'products.index' => 'Software products',
         'technologies.index' => 'Technologies',
         'industries.index' => 'Industries',
         'careers.index' => 'Careers',

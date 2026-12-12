@@ -7,7 +7,6 @@ use App\Models\Page;
 use App\Models\PortfolioProject;
 use App\Models\Post;
 use App\Models\PostCategory;
-use App\Models\Product;
 use App\Models\Service;
 use App\Models\Tag;
 use App\Models\Technology;
@@ -218,9 +217,9 @@ function configureFawry(string $method = 'PAYATFAWRY'): void
  */
 function publicSiteRouteNames(): array
 {
-    return ['home', 'services.index', 'technologies.index', 'industries.index', 'portfolio.index', 'products.index', 'careers.index',
+    return ['home', 'services.index', 'technologies.index', 'industries.index', 'portfolio.index', 'careers.index',
         'blog.index', 'faq.index', 'testimonials.index', 'about', 'contact', 'quote', 'assistant',
-        'services.show', 'portfolio.show', 'products.show', 'careers.show', 'blog.show', 'blog.category', 'blog.tag', 'pages.show'];
+        'services.show', 'portfolio.show', 'careers.show', 'blog.show', 'blog.category', 'blog.tag', 'pages.show'];
 }
 
 /**
@@ -232,7 +231,6 @@ function publicSiteRoutes(): array
 {
     $service = Service::factory()->withTranslation('en', ['title' => 'Web Development', 'slug' => 'web-development'])->withTranslation('ar', ['title' => 'تطوير الويب', 'slug' => 'تطوير-الويب'])->create();
     PortfolioProject::factory()->withTranslation('en', ['title' => 'ClinicFlow', 'slug' => 'clinicflow'])->withTranslation('ar', ['title' => 'كلينك فلو', 'slug' => 'كلينك-فلو'])->create();
-    Product::factory()->withTranslation('en', ['name' => 'FanzERP', 'slug' => 'fanz-erp'])->withTranslation('ar', ['name' => 'فانز إي آر بي', 'slug' => 'فانز-erp'])->create();
     Career::factory()->withTranslation('en', ['title' => 'Laravel Developer', 'slug' => 'laravel-developer'])->withTranslation('ar', ['title' => 'مطور لارافيل', 'slug' => 'مطور-لارافيل'])->create();
     Page::factory()->withTranslation('en', ['title' => 'Privacy Policy', 'slug' => 'privacy-policy'])->withTranslation('ar', ['title' => 'سياسة الخصوصية', 'slug' => 'سياسة-الخصوصية'])->create(['template' => 'legal']);
     Technology::factory()->withTranslation('en', ['name' => 'Laravel'])->withTranslation('ar', ['name' => 'Laravel'])->create();
@@ -251,7 +249,6 @@ function publicSiteRoutes(): array
     $slugs = [
         'services.show' => ['web-development', 'تطوير-الويب'],
         'portfolio.show' => ['clinicflow', 'كلينك-فلو'],
-        'products.show' => ['fanz-erp', 'فانز-erp'],
         'careers.show' => ['laravel-developer', 'مطور-لارافيل'],
         'blog.show' => ['laravel-vs-node', 'لارافيل-أم-نود'],
         'blog.category' => ['engineering', 'الهندسة'],

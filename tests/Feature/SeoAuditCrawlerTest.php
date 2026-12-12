@@ -66,7 +66,7 @@ test('the crawler detects every issue type on a faked internal site', function (
     $audit = SeoAudit::query()->latest('id')->first();
 
     expect($audit->status)->toBe(SeoAuditStatus::Completed)
-        ->and($audit->pages_crawled)->toBeGreaterThan(30)
+        ->and($audit->pages_crawled)->toBeGreaterThan(25)
         ->and($audit->health_score)->toBeLessThan(100)->toBeGreaterThan(50);
 
     $found = SeoIssue::query()->where('seo_audit_id', $audit->id)->get();

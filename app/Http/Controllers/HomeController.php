@@ -10,7 +10,6 @@ use App\Models\Industry;
 use App\Models\PageSection;
 use App\Models\PortfolioProject;
 use App\Models\Post;
-use App\Models\Product;
 use App\Models\Service;
 use App\Models\Statistic;
 use App\Models\Technology;
@@ -77,7 +76,6 @@ class HomeController extends Controller
                 ->publiclyListed()->translatedIn()
                 ->with(PortfolioController::cardRelations())
                 ->orderByDesc('is_featured')->ordered()->limit($limit)->get(),
-            PageSectionType::Products => Product::query()->published()->translatedIn()->with(['translations', 'localizedCover.variants'])->ordered()->limit($limit)->get(),
             PageSectionType::Industries => Industry::query()->published()->translatedIn()->with('translations')->ordered()->limit($limit)->get(),
             PageSectionType::Statistics => Statistic::query()->published()->translatedIn()->with('translations')->ordered()->limit($limit)->get(),
             PageSectionType::Testimonials => Testimonial::query()

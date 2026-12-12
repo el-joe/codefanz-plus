@@ -31,7 +31,6 @@ test('the header follows the Figma navbar with one Services link that opens the 
     $response->assertSeeInOrder([
         route('services.index', ['locale' => $locale]),
         route('portfolio.index', ['locale' => $locale]),
-        route('products.index', ['locale' => $locale]),
         route('technologies.index', ['locale' => $locale]),
         route('blog.index', ['locale' => $locale]),
         route('about', ['locale' => $locale]),

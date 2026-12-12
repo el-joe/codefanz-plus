@@ -212,10 +212,10 @@ class MenuResolver
         }
 
         $routes = match ($location) {
-            MenuLocation::Header => ['services.index' => __('Services'), 'portfolio.index' => __('Portfolio'), 'products.index' => __('Products'), 'technologies.index' => __('Technologies'), 'blog.index' => __('Blog'), 'about' => __('About')],
+            MenuLocation::Header => ['services.index' => __('Services'), 'portfolio.index' => __('Portfolio'), 'technologies.index' => __('Technologies'), 'blog.index' => __('Blog'), 'about' => __('About')],
             MenuLocation::FooterServices => ['services.index' => __('All services'), 'technologies.index' => __('Technologies'), 'industries.index' => __('Industries')],
             MenuLocation::FooterCompany => ['about' => __('About Us'), 'portfolio.index' => __('Portfolio'), 'careers.index' => __('Careers'), 'testimonials.index' => __('Testimonials'), 'contact' => __('Contact')],
-            MenuLocation::FooterResources => ['blog.index' => __('Blog'), 'products.index' => __('Products'), 'industries.index' => __('Industries'), 'faq.index' => __('FAQ')],
+            MenuLocation::FooterResources => ['blog.index' => __('Blog'), 'industries.index' => __('Industries'), 'faq.index' => __('FAQ')],
         };
 
         return collect($routes)
