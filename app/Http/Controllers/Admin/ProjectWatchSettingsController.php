@@ -50,6 +50,7 @@ class ProjectWatchSettingsController extends Controller
             'firebaseReady' => $push->isConfigured(),
             'firebaseServiceAccount' => $push->serviceAccount()->clientEmail(),
             'pushDevices' => $push->devices(),
+            'firebaseMissing' => $push->missing(),
         ]);
     }
 

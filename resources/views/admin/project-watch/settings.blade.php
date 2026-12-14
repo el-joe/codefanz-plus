@@ -55,7 +55,16 @@
                         <x-ui.input name="firebase[app_id]" id="firebase_app_id" :label="__('App ID')" :value="old('firebase.app_id', $firebase['app_id'])" maxlength="200" dir="ltr" />
                     </div>
                     <x-ui.input name="firebase[vapid_key]" id="firebase_vapid_key" :label="__('Web push certificate (VAPID key)')" :value="old('firebase.vapid_key', $firebase['vapid_key'])" maxlength="200" dir="ltr" :helper="__('Firebase console → Project settings → Cloud Messaging → Web Push certificates → Key pair.')" />
-                    @include('admin._textarea', ['name' => 'firebase[service_account_json]', 'id' => 'firebase_service_account_json', 'label' => __('Service account JSON'), 'value' => '', 'rows' => 4, 'max' => 10000, 'mono' => true, 'help' => $firebaseServiceAccount ? __('Saved (:email). Leave empty to keep it; paste a new key file to replace it.', ['email' => $firebaseServiceAccount]) : __('Firebase console → Project settings → Service accounts → Generate new private key. Paste the whole file. Stored encrypted.')])
+                    <div class="flex flex-wrap items-center gap-2 text-sm" data-firebase-service-account>
+                        <span class="font-semibold text-fg">{{ __('Service account JSON') }}:</span>
+                        @if ($firebaseServiceAccount)
+                            <x-ui.badge tone="success">{{ __('Saved') }}</x-ui.badge>
+                            <span class="font-mono text-xs text-fg-secondary break-all" dir="ltr">{{ $firebaseServiceAccount }}</span>
+                        @else
+                            <x-ui.badge tone="warning">{{ __('Not saved yet') }}</x-ui.badge>
+                        @endif
+                    </div>
+                    @include('admin._textarea', ['name' => 'firebase[service_account_json]', 'id' => 'firebase_service_account_json', 'label' => $firebaseServiceAccount ? __('Replace the service account JSON') : __('Service account JSON'), 'value' => '', 'rows' => 4, 'max' => 10000, 'mono' => true, 'help' => $firebaseServiceAccount ? __('The saved key is kept and never shown again, so this box stays empty after saving. Paste a new key file only to replace it.') : __('Firebase console → Project settings → Service accounts → Generate new private key. Paste the whole file. Stored encrypted.')])
                 </div>
             </x-ui.card>
 
@@ -177,13 +186,20 @@
                         <p class="text-fg">{{ __('Firebase') }}</p>
                         <x-ui.badge :tone="$firebaseReady ? 'success' : 'warning'">{{ $firebaseReady ? __('Configured') : __('Not configured') }}</x-ui.badge>
                     </div>
+                    @if ($firebaseMissing !== [])
+                        <p class="text-xs text-fg-warning">{{ __('Still missing: :fields', ['fields' => implode('، ', $firebaseMissing)]) }}</p>
+                    @endif
                     <p class="text-fg-secondary">{{ trans_choice(':count device receives pushes.|:count devices receive pushes.', count($pushDevices)) }}</p>
                     @if ($firebaseWebConfig)
                         <x-ui.button type="button" size="sm" class="self-start" data-push-enable data-config="{{ json_encode($firebaseWebConfig) }}" data-endpoint="{{ route('admin.project-watch.settings.push-devices.store') }}"
-                            data-denied="{{ __('Notifications are blocked for this site. Allow them in the browser settings, then try again.') }}"
+                            data-denied="{{ __('Notifications are blocked for this site. Click the lock icon next to the address bar, set Notifications to Allow, reload the page and press the button again.') }}"
+                            data-dismissed="{{ __('The browser prompt was closed. Press the button again and choose “Allow”.') }}"
+                            data-insecure="{{ __('Browsers allow notifications only over https. Open the admin panel with https:// and try again.') }}"
+                            data-working="{{ __('Turning on push for this device…') }}"
+                            data-enabled="{{ __('Push notifications are on for this device.') }}"
                             data-unsupported="{{ __('This browser cannot receive push notifications. On iPhone, add this site to the Home Screen first and open it from there.') }}"
                             data-failed="{{ __('Could not turn on push for this device.') }}">{{ __('Enable on this device') }}</x-ui.button>
-                        <p class="text-xs text-fg-tertiary" data-push-status aria-live="polite"></p>
+                        <p class="text-xs text-fg-tertiary" data-push-status aria-live="polite">{{ __('Your browser will ask to allow notifications: choose “Allow”.') }}</p>
                     @else
                         <p class="text-xs text-fg-tertiary">{{ __('Save the Firebase keys first.') }}</p>
                     @endif
