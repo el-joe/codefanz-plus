@@ -11,6 +11,7 @@ use App\Exceptions\AiUnavailable;
 use App\Mail\NewWatchedProjects;
 use App\Models\WatchedProject;
 use App\Services\KillSwitches;
+use App\Services\ProjectWatch\FirebasePush;
 use App\Services\ProjectWatch\KeywordScorer;
 use App\Services\ProjectWatch\ProjectWatchSettings;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Mail;
 /**
  * New Mostaql projects from one watcher delivery: keyword score, AI analysis (when enabled and the keyword score
  * reaches the AI threshold; an unavailable AI only drops the AI section), the notification decision from the mode
- * on the settings page, one email for the whole delivery (or one per project when batching is off) and the n8n
+ * on the settings page, one email for the whole delivery (or one per project when batching is off), a Firebase push per project and the n8n
  * event "project_watch.new_project" for every project. Safe to retry: analysed and notified projects are skipped.
  */
 class ProcessNewWatchedProjects implements ShouldQueue
@@ -43,7 +44,7 @@ class ProcessNewWatchedProjects implements ShouldQueue
      */
     public function __construct(public array $projectIds) {}
 
-    public function handle(KeywordScorer $scorer, AnalyzeWatchedProject $analyze, ProjectWatchSettings $settings, KillSwitches $killSwitches): void
+    public function handle(KeywordScorer $scorer, AnalyzeWatchedProject $analyze, ProjectWatchSettings $settings, KillSwitches $killSwitches, FirebasePush $push): void
     {
         /** @var Collection<int, WatchedProject> $projects */
         $projects = WatchedProject::query()->whereIn('id', $this->projectIds)->orderBy('published_at')->orderBy('id')->get();
@@ -71,18 +72,26 @@ class ProcessNewWatchedProjects implements ShouldQueue
         }
 
         $recipients = $settings->recipients();
+        $pushReady = $push->isConfigured() && $push->devices() !== [];
 
-        if ($toNotify->isEmpty() || $recipients === [] || $killSwitches->isActive(KillSwitchKey::ProjectWatchIngest)) {
+        if ($toNotify->isEmpty() || ($recipients === [] && ! $pushReady) || $killSwitches->isActive(KillSwitchKey::ProjectWatchIngest)) {
             return;
         }
 
-        $groups = $settings->batchEmails() ? [$toNotify] : $toNotify->map(fn (WatchedProject $project): Collection => new Collection([$project]))->all();
+        if ($recipients !== []) {
+            $groups = $settings->batchEmails() ? [$toNotify] : $toNotify->map(fn (WatchedProject $project): Collection => new Collection([$project]))->all();
 
-        foreach ($groups as $group) {
-            Mail::to($recipients)->queue((new NewWatchedProjects($group->values()))->locale($settings->emailLocale()));
+            foreach ($groups as $group) {
+                Mail::to($recipients)->queue((new NewWatchedProjects($group->values()))->locale($settings->emailLocale()));
+            }
         }
 
         WatchedProject::query()->whereIn('id', $toNotify->pluck('id'))->update(['notified_at' => now()]);
+
+        // After notified_at is saved, so a retry never repeats the email or the push.
+        if ($pushReady) {
+            $push->notifyProjects($toNotify->toBase());
+        }
     }
 
     public static function shouldNotify(WatchedProject $project, bool $keywordsMatch, ProjectWatchNotifyMode $mode): bool

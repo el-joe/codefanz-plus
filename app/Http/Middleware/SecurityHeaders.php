@@ -65,16 +65,17 @@ class SecurityHeaders
         $csp = config('codefanz.security.csp');
         $analytics = $this->consent->measurementId() !== null ? $csp['analytics'] : ['script_src' => [], 'connect_src' => [], 'img_src' => []];
         $dev = $this->viteDevServer();
+        $firebase = $request->routeIs('admin.*') ? $csp['firebase'] : ['script_src' => [], 'connect_src' => []];
 
         $directives = [
             'default-src' => ["'self'"],
-            'script-src' => ["'self'", "'nonce-{$nonce}'", ...$analytics['script_src'], ...$dev],
+            'script-src' => ["'self'", "'nonce-{$nonce}'", ...$analytics['script_src'], ...$firebase['script_src'], ...$dev],
             'style-src' => ["'self'", "'nonce-{$nonce}'", ...$dev],
             // Inline style attributes (rich-text editor, progress bars) cannot carry a nonce.
             'style-src-attr' => ["'unsafe-inline'"],
             'img-src' => ["'self'", 'data:', 'blob:', ...$csp['img_src'], ...$analytics['img_src'], ...$dev],
             'font-src' => ["'self'", 'data:', ...$dev],
-            'connect-src' => ["'self'", ...$csp['connect_src'], ...$analytics['connect_src'], ...$dev, ...array_map(fn (string $origin): string => preg_replace('#^http#', 'ws', $origin), $dev)],
+            'connect-src' => ["'self'", ...$csp['connect_src'], ...$analytics['connect_src'], ...$firebase['connect_src'], ...$dev, ...array_map(fn (string $origin): string => preg_replace('#^http#', 'ws', $origin), $dev)],
             'frame-src' => $csp['frame_src'],
             'media-src' => ["'self'"],
             'object-src' => ["'none'"],

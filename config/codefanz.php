@@ -525,6 +525,11 @@ return [
             'img_src' => array_values(array_filter(explode(',', (string) env('CSP_IMG_SRC', '')))),
             'connect_src' => array_values(array_filter(explode(',', (string) env('CSP_CONNECT_SRC', '')))),
             'frame_src' => ['https://www.youtube-nocookie.com', 'https://player.vimeo.com'],
+            // Admin pages only: the Firebase SDK that registers a device for Mostaql watch pushes.
+            'firebase' => [
+                'script_src' => ['https://www.gstatic.com'],
+                'connect_src' => ['https://firebaseinstallations.googleapis.com', 'https://fcmregistrations.googleapis.com'],
+            ],
             'analytics' => [
                 'script_src' => ['https://www.googletagmanager.com'],
                 'connect_src' => ['https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com'],

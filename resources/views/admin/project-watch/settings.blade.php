@@ -45,6 +45,20 @@
                 </div>
             </x-ui.card>
 
+            <x-ui.card :title="__('Push notifications (Firebase)')" data-firebase-settings>
+                <div class="flex flex-col gap-4">
+                    <p class="text-sm text-fg-secondary">{{ __('Sends the same projects as the emails to your phone and computer, even when the admin panel is closed. Tapping a notification opens the project page here.') }}</p>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <x-ui.input name="firebase[api_key]" id="firebase_api_key" :label="__('API key')" :value="old('firebase.api_key', $firebase['api_key'])" maxlength="200" dir="ltr" />
+                        <x-ui.input name="firebase[project_id]" id="firebase_project_id" :label="__('Project ID')" :value="old('firebase.project_id', $firebase['project_id'])" maxlength="100" dir="ltr" />
+                        <x-ui.input name="firebase[sender_id]" id="firebase_sender_id" :label="__('Messaging sender ID')" :value="old('firebase.sender_id', $firebase['sender_id'])" maxlength="50" dir="ltr" />
+                        <x-ui.input name="firebase[app_id]" id="firebase_app_id" :label="__('App ID')" :value="old('firebase.app_id', $firebase['app_id'])" maxlength="200" dir="ltr" />
+                    </div>
+                    <x-ui.input name="firebase[vapid_key]" id="firebase_vapid_key" :label="__('Web push certificate (VAPID key)')" :value="old('firebase.vapid_key', $firebase['vapid_key'])" maxlength="200" dir="ltr" :helper="__('Firebase console → Project settings → Cloud Messaging → Web Push certificates → Key pair.')" />
+                    @include('admin._textarea', ['name' => 'firebase[service_account_json]', 'id' => 'firebase_service_account_json', 'label' => __('Service account JSON'), 'value' => '', 'rows' => 4, 'max' => 10000, 'mono' => true, 'help' => $firebaseServiceAccount ? __('Saved (:email). Leave empty to keep it; paste a new key file to replace it.', ['email' => $firebaseServiceAccount]) : __('Firebase console → Project settings → Service accounts → Generate new private key. Paste the whole file. Stored encrypted.')])
+                </div>
+            </x-ui.card>
+
             <x-ui.card :title="__('Keywords & budget')">
                 <div class="flex flex-col gap-4">
                     @include('admin._textarea', ['name' => 'keywords', 'id' => 'keywords', 'label' => __('Include keywords'), 'value' => $keywordsText, 'rows' => 8, 'max' => 5000, 'mono' => true, 'help' => __('One per line (or comma separated) as “keyword: weight”, weight 1–100 (default 10). The keyword score is the sum of matched weights, capped at 100. Arabic and English both work.')])
@@ -154,6 +168,38 @@
                         <pre class="overflow-x-auto rounded-md bg-subtle p-3 font-mono text-xs" dir="ltr">{{ $envExample }}</pre>
                     </div>
                     <p class="text-xs text-fg-tertiary">{{ __('Install and run the watcher as described in tools/mostaql-watcher/README.md.') }}</p>
+                </div>
+            </x-ui.card>
+
+            <x-ui.card :title="__('Push on this device')" data-push-devices>
+                <div class="flex flex-col gap-3 text-sm">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-fg">{{ __('Firebase') }}</p>
+                        <x-ui.badge :tone="$firebaseReady ? 'success' : 'warning'">{{ $firebaseReady ? __('Configured') : __('Not configured') }}</x-ui.badge>
+                    </div>
+                    <p class="text-fg-secondary">{{ trans_choice(':count device receives pushes.|:count devices receive pushes.', count($pushDevices)) }}</p>
+                    @if ($firebaseWebConfig)
+                        <x-ui.button type="button" size="sm" class="self-start" data-push-enable data-config="{{ json_encode($firebaseWebConfig) }}" data-endpoint="{{ route('admin.project-watch.settings.push-devices.store') }}"
+                            data-denied="{{ __('Notifications are blocked for this site. Allow them in the browser settings, then try again.') }}"
+                            data-unsupported="{{ __('This browser cannot receive push notifications. On iPhone, add this site to the Home Screen first and open it from there.') }}"
+                            data-failed="{{ __('Could not turn on push for this device.') }}">{{ __('Enable on this device') }}</x-ui.button>
+                        <p class="text-xs text-fg-tertiary" data-push-status aria-live="polite"></p>
+                    @else
+                        <p class="text-xs text-fg-tertiary">{{ __('Save the Firebase keys first.') }}</p>
+                    @endif
+                    <div class="flex flex-wrap gap-2">
+                        <form method="POST" action="{{ route('admin.project-watch.settings.test-push') }}">
+                            @csrf
+                            <x-ui.button variant="secondary" size="sm" :disabled="! $firebaseReady || $pushDevices === []">{{ __('Send test push') }}</x-ui.button>
+                        </form>
+                        @if ($pushDevices !== [])
+                            <form method="POST" action="{{ route('admin.project-watch.settings.push-devices.destroy') }}" data-confirm="{{ __('Stop pushes on every device?') }}">
+                                @csrf
+                                @method('DELETE')
+                                <x-ui.button variant="secondary" size="sm">{{ __('Remove all devices') }}</x-ui.button>
+                            </form>
+                        @endif
+                    </div>
                 </div>
             </x-ui.card>
 
