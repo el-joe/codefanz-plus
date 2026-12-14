@@ -9,6 +9,7 @@ import { init as initAnalyticsCharts } from './modules/analytics-charts';
 import { init as initSocialComposer } from './modules/social-composer';
 import { init as initSocialCalendar } from './modules/social-calendar';
 import { init as initNotes } from './modules/notes';
+import { init as initPushNotifications } from './modules/push-notifications';
 
 document.addEventListener('DOMContentLoaded', () => {
     initAdminShell();
@@ -21,4 +22,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initSocialComposer();
     initSocialCalendar();
     initNotes();
+    initPushNotifications();
 });

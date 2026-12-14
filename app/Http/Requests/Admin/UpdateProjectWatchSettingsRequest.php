@@ -52,6 +52,13 @@ class UpdateProjectWatchSettingsRequest extends FormRequest
             'proposal_examples' => ['array', 'max:'.ProjectWatchSettings::PROPOSAL_EXAMPLE_SLOTS],
             'proposal_examples.*.title' => ['nullable', 'string', 'max:120'],
             'proposal_examples.*.body' => ['nullable', 'string', 'max:3000'],
+            'firebase' => ['array'],
+            'firebase.api_key' => ['nullable', 'string', 'max:200'],
+            'firebase.project_id' => ['nullable', 'string', 'max:100', 'regex:/^[a-z0-9-]+$/'],
+            'firebase.sender_id' => ['nullable', 'string', 'max:50'],
+            'firebase.app_id' => ['nullable', 'string', 'max:200'],
+            'firebase.vapid_key' => ['nullable', 'string', 'max:200'],
+            'firebase.service_account_json' => ['nullable', 'string', 'max:10000', 'json'],
         ];
     }
 
@@ -71,6 +78,12 @@ class UpdateProjectWatchSettingsRequest extends FormRequest
             'proposal_context' => __('Proposal instructions'),
             'proposal_examples.*.title' => __('Name'),
             'proposal_examples.*.body' => __('Proposal text'),
+            'firebase.api_key' => __('API key'),
+            'firebase.project_id' => __('Project ID'),
+            'firebase.sender_id' => __('Messaging sender ID'),
+            'firebase.app_id' => __('App ID'),
+            'firebase.vapid_key' => __('Web push certificate (VAPID key)'),
+            'firebase.service_account_json' => __('Service account JSON'),
         ];
     }
 
@@ -81,6 +94,12 @@ class UpdateProjectWatchSettingsRequest extends FormRequest
                 if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
                     $validator->errors()->add('recipients', __(':email is not a valid email address.', ['email' => $email]));
                 }
+            }
+
+            $serviceAccount = json_decode((string) $this->input('firebase.service_account_json'), true);
+
+            if (filled($this->input('firebase.service_account_json')) && (! is_string($serviceAccount['client_email'] ?? null) || ! str_contains((string) ($serviceAccount['private_key'] ?? ''), 'PRIVATE KEY'))) {
+                $validator->errors()->add('firebase.service_account_json', __('Paste the whole JSON key file downloaded from Firebase (it has client_email and private_key).'));
             }
 
             if (count($this->recipientList()) > 20) {
@@ -146,6 +165,16 @@ class UpdateProjectWatchSettingsRequest extends FormRequest
         }
 
         return $data;
+    }
+
+    /**
+     * Firebase keys; an empty service account field keeps the saved key.
+     *
+     * @return array<string, string|null>
+     */
+    public function firebaseData(): array
+    {
+        return (array) $this->validated('firebase', []);
     }
 
     /**

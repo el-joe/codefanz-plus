@@ -20,7 +20,10 @@ class GoogleServiceAccount
 
     public const SCOPE_SEARCH_CONSOLE = 'https://www.googleapis.com/auth/webmasters.readonly';
 
-    public function __construct(private Settings $settings) {}
+    /**
+     * The JSON key is read from settings $group/$key; Firebase push uses its own key (FirebasePush).
+     */
+    public function __construct(private Settings $settings, private string $group = 'integrations', private string $key = 'google_service_account_json') {}
 
     public function isConfigured(): bool
     {
@@ -40,7 +43,7 @@ class GoogleServiceAccount
      */
     public function credentials(): ?array
     {
-        $raw = $this->settings->get('integrations', 'google_service_account_json');
+        $raw = $this->settings->get($this->group, $this->key);
         $json = is_string($raw) ? json_decode($raw, true) : null;
 
         if (! is_array($json) || ! is_string($json['client_email'] ?? null) || ! is_string($json['private_key'] ?? null)

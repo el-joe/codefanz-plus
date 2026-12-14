@@ -1,6 +1,18 @@
 @php
     $flagTypes = collect(\App\Enums\GuardrailFlagType::cases())->keyBy('value');
     $matches = (array) ($project->keyword_matches ?? []);
+    $details = collect([
+        $project->title,
+        $project->url,
+        __('Budget').': '.($project->budgetLabel() ?? __('Not stated')),
+        __('Duration').': '.($project->duration ?? '—'),
+        __('Published').': '.($project->published_at?->toDateTimeString() ?? '—'),
+        __('Bids').': '.($project->bids_count ?? '—'),
+        __('Client').': '.($project->client_name ?? '—'),
+        __('Category').': '.($project->category ?? '—'),
+        $project->skillList() !== [] ? __('Skills').': '.implode(', ', $project->skillList()) : null,
+        filled($project->bodyText()) ? "\n".$project->bodyText() : null,
+    ])->filter()->implode("\n");
 @endphp
 
 <x-layouts.admin :title="$project->title" :crumb="__('Mostaql watch')">
@@ -34,8 +46,9 @@
                             <div class="flex gap-2"><dt class="text-fg-tertiary">{{ __('Client') }}</dt><dd class="text-fg" dir="auto">{{ $project->client_name ?? '—' }}</dd></div>
                             <div class="flex gap-2"><dt class="text-fg-tertiary">{{ __('Category') }}</dt><dd class="text-fg" dir="auto">{{ $project->category ?? '—' }}</dd></div>
                         </dl>
-                        <div>
+                        <div class="flex flex-wrap items-center gap-3">
                             <a href="{{ $project->url }}" target="_blank" rel="noopener noreferrer nofollow" class="text-sm font-semibold text-fg-brand hover:underline">{{ __('Open on Mostaql') }}</a>
+                            <button type="button" data-copy="{{ $details }}" data-copied-label="{{ __('Copied') }}" data-copy-details class="rounded-md border border-line px-2 py-1 text-xs font-semibold text-fg hover:bg-subtle">{{ __('Copy all details') }}</button>
                         </div>
                     </div>
                 </div>

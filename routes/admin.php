@@ -143,6 +143,9 @@ Route::middleware('two-factor')->group(function (): void {
             Route::put('settings', [ProjectWatchSettingsController::class, 'update'])->name('settings.update');
             Route::post('settings/secret', [ProjectWatchSettingsController::class, 'rotateSecret'])->middleware('throttle:6,1')->name('settings.secret');
             Route::post('settings/test-email', [ProjectWatchSettingsController::class, 'testEmail'])->middleware('throttle:6,1')->name('settings.test-email');
+            Route::post('settings/push-devices', [ProjectWatchSettingsController::class, 'storePushDevice'])->middleware('throttle:10,1')->name('settings.push-devices.store');
+            Route::delete('settings/push-devices', [ProjectWatchSettingsController::class, 'destroyPushDevices'])->name('settings.push-devices.destroy');
+            Route::post('settings/test-push', [ProjectWatchSettingsController::class, 'testPush'])->middleware('throttle:6,1')->name('settings.test-push');
         });
     });
 

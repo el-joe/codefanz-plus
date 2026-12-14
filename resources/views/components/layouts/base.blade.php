@@ -23,6 +23,10 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    @if ($entry === 'resources/js/admin.js')
+        {{-- Lets iPhone add the admin to the Home Screen, where iOS allows web push (Mostaql watch). --}}
+        <link rel="manifest" href="{{ asset('admin.webmanifest') }}">
+    @endif
     @isset($meta) {{ $meta }} @endisset
     @if ($themeable)
         {{-- Light is the designed default; dark only when the user chose it with the theme toggle (admin, portal). --}}
