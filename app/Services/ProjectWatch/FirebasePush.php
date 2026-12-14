@@ -67,6 +67,19 @@ class FirebasePush
         return new GoogleServiceAccount($this->settings, self::GROUP, 'service_account_json');
     }
 
+    /**
+     * Labels of the settings still empty, for the settings page.
+     *
+     * @return list<string>
+     */
+    public function missing(): array
+    {
+        $labels = ['api_key' => __('API key'), 'project_id' => __('Project ID'), 'sender_id' => __('Messaging sender ID'), 'app_id' => __('App ID'), 'vapid_key' => __('Web push certificate (VAPID key)')];
+        $missing = array_values(array_intersect_key($labels, array_filter($this->storedWebConfig(), fn (string $value): bool => trim($value) === '')));
+
+        return $this->serviceAccount()->isConfigured() ? $missing : [...$missing, __('Service account JSON')];
+    }
+
     public function isConfigured(): bool
     {
         return $this->webConfig() !== null && $this->serviceAccount()->isConfigured();

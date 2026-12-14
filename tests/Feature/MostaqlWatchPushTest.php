@@ -46,7 +46,13 @@ test('the owner saves the Firebase keys, registers a device and gets a push for 
     $this->actingAs($this->owner)->put(route('admin.project-watch.settings.update'), $payload)->assertSessionHasNoErrors();
     expect($push->serviceAccount()->clientEmail())->toBe('push@codefanz-push.iam.gserviceaccount.com');
 
-    $this->actingAs($this->owner)->get(route('admin.project-watch.settings'))->assertOk()->assertSee('data-push-enable', false)->assertDontSee('PRIVATE KEY');
+    $this->actingAs($this->owner)->get(route('admin.project-watch.settings'))->assertOk()->assertSee('data-push-enable', false)->assertDontSee('PRIVATE KEY')
+        ->assertSee('push@codefanz-push.iam.gserviceaccount.com')->assertDontSee(__('Still missing: :fields', ['fields' => '']));
+
+    // Only the service account saved: the page says it is saved and names what is still missing.
+    app(Settings::class)->set(FirebasePush::GROUP, 'vapid_key', '');
+    $this->actingAs($this->owner)->get(route('admin.project-watch.settings'))->assertSee(__('Saved'))->assertSee(__('Still missing: :fields', ['fields' => __('Web push certificate (VAPID key)')]));
+    app(Settings::class)->set(FirebasePush::GROUP, 'vapid_key', 'BPublicVapidKey');
 
     Mail::fake();
     Http::fake([
