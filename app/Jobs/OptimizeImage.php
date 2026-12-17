@@ -121,7 +121,7 @@ class OptimizeImage implements ShouldQueue
         $native = $image->core()->native();
 
         if ($native instanceof \Imagick) {
-            foreach (array_keys($native->getImageProfiles('*', false)) as $profile) {
+            foreach ($native->getImageProfiles('*', false) as $profile) {
                 if (strtolower((string) $profile) !== 'icc') {
                     $native->removeImageProfile((string) $profile);
                 }

@@ -49,6 +49,28 @@ test('a photo is converted to responsive avif and webp variants', function () {
         ->and(substr($webp, 8, 4))->toBe('WEBP');
 });
 
+test('a photo with camera metadata keeps its colour profile and loses the rest', function () {
+    $photo = new Imagick;
+    $photo->readImageBlob(jpegBytes(900, 600));
+    $photo->profileImage('icc', (string) file_get_contents(base_path('tests/Fixtures/srgb.icc')));
+    $photo->profileImage('exif', "Exif\0\0II*\0\x08\0\0\0\x01\0\x0F\x01\x02\0\x04\0\0\0Cam\0\0\0\0\0");
+    $bytes = $photo->getImageBlob();
+    $uploaded = new Imagick;
+    $uploaded->readImageBlob($bytes);
+    expect($uploaded->getImageProfiles('*', false))->toContain('exif', 'icc');
+
+    $media = storeOriginal($bytes, 'jpg');
+    OptimizeImage::dispatchSync($media);
+
+    expect($media->refresh()->status)->toBe(MediaStatus::Ready);
+
+    foreach ($media->variants()->whereIn('format', ['avif', 'webp'])->get() as $variant) {
+        $image = new Imagick;
+        $image->readImageBlob(Storage::disk($variant->disk)->get($variant->path));
+        expect($image->getImageProfiles('*', false))->toContain('icc')->not->toContain('exif');
+    }
+});
+
 test('images are never upscaled beyond the largest configured width', function () {
     $media = storeOriginal(jpegBytes(2400, 600), 'jpg');
 
