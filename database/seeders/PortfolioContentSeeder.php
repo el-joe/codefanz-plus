@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\File;
 use RuntimeException;
 
 /**
- * CodeFanz's real portfolio: twelve case studies (EN + AR), each with presentation mockups of the running product
+ * CodeFanz's real portfolio: fifteen case studies (EN + AR), each with presentation mockups of the running product
  * built from a private demo environment (fictional data and brands).
  *
  * Runs through SiteContentSeeder (DatabaseSeeder calls that once, on the first deploy) or explicitly, after a super
@@ -97,8 +97,8 @@ class PortfolioContentSeeder extends Seeder
             'portfolio_category_id' => $categories[$project['category']],
             'industry_id' => $industries[$project['industry']],
             'type' => $project['type'],
-            'client_name' => null,
-            'is_client_public' => false,
+            'client_name' => $project['client'] ?? null,
+            'is_client_public' => isset($project['client']),
             'is_featured' => $project['featured'] ?? false,
             'visibility' => ProjectVisibility::Public,
             'status' => ContentStatus::Published,
@@ -197,12 +197,13 @@ class PortfolioContentSeeder extends Seeder
             ];
         }
 
-        $page = $pages[str_replace(['desktop-', 'tablet-'], '', $base)] ?? $pages['home'];
+        $page = $pages[str_replace(['desktop-', 'tablet-', 'mobile-'], '', $base)] ?? $pages['home'];
 
         $alt = match (true) {
             $base === 'cover' => ["{$title['en']} on laptop, tablet and phone mockups", "{$title['ar']} على حاسوب محمول وجهاز لوحي وهاتف"],
             str_starts_with($base, 'desktop-') => ["{$title['en']}: {$page[0]} in a laptop mockup", "{$title['ar']}: {$page[1]} على حاسوب محمول"],
             str_starts_with($base, 'tablet-') => ["{$title['en']}: {$page[0]} in a tablet mockup", "{$title['ar']}: {$page[1]} على جهاز لوحي"],
+            str_starts_with($base, 'mobile-') => ["{$title['en']}: {$page[0]} on phone screens", "{$title['ar']}: {$page[1]} على شاشات هاتف"],
             default => ["{$title['en']} on two phone screens", "{$title['ar']} على شاشتي هاتف"],
         };
 
@@ -230,6 +231,7 @@ class PortfolioContentSeeder extends Seeder
             'php' => ['languages', 'PHP', TechnologyProficiency::Expertise, 'Server-side language behind every Laravel project we ship.', 'لغة الخادم التي تقوم عليها كل مشاريع Laravel التي نسلّمها.'],
             'javascript' => ['languages', 'JavaScript', TechnologyProficiency::Expertise, 'Lightweight, framework-free interactivity for server-rendered pages.', 'تفاعلية خفيفة للصفحات المعروضة من الخادم دون أطر عمل ثقيلة.'],
             'typescript' => ['languages', 'TypeScript', TechnologyProficiency::Expertise, 'Typed JavaScript for larger front-end codebases.', 'JavaScript بأنواع بيانات صارمة لمشاريع الواجهات الكبيرة.'],
+            'python' => ['languages', 'Python', TechnologyProficiency::Supported, 'Services for AI work, automation and data processing beside our Laravel apps.', 'خدمات الذكاء الاصطناعي والأتمتة ومعالجة البيانات إلى جانب تطبيقات Laravel.'],
             'laravel' => ['frameworks', 'Laravel', TechnologyProficiency::Expertise, 'Our main framework for web platforms, APIs and admin dashboards.', 'إطار العمل الرئيسي لدينا لمنصات الويب وواجهات API ولوحات التحكم.'],
             'livewire' => ['frameworks', 'Livewire', TechnologyProficiency::Supported, 'Reactive Laravel interfaces without a separate front-end app.', 'واجهات تفاعلية في Laravel دون تطبيق واجهة منفصل.'],
             'nextjs' => ['frameworks', 'Next.js', TechnologyProficiency::Supported, 'React framework for fast, SEO-friendly customer websites.', 'إطار React لمواقع عملاء سريعة وملائمة لمحركات البحث.'],
@@ -304,6 +306,9 @@ class PortfolioContentSeeder extends Seeder
             'travel-tourism' => ['globe', ['Travel & tourism', 'السفر والسياحة'], 'السفر-والسياحة',
                 ['Booking platforms for trips, transfers and stays, with flexible pricing and partner commissions.', 'منصات حجز للرحلات والتنقلات والإقامة بتسعير مرن وعمولات للشركاء.'],
                 [['Tour booking sites', 'Partner portals'], ['مواقع حجز الرحلات', 'بوابات الشركاء']]],
+            'education' => ['graduation-cap', ['Education', 'التعليم'], 'التعليم',
+                ['Learning platforms and school management systems.', 'منصات التعلم وأنظمة إدارة المدارس.'],
+                [['LMS', 'School ERP'], ['منصات التعلم', 'أنظمة المدارس']]],
         ];
 
         $ids = [];
@@ -319,6 +324,9 @@ class PortfolioContentSeeder extends Seeder
                     'en' => ['name' => $names[0], 'slug' => $slug, 'summary' => $summaries[0], 'typical_solutions' => $solutions[0]],
                     'ar' => ['name' => $names[1], 'slug' => $arSlug, 'summary' => $summaries[1], 'typical_solutions' => $solutions[1]],
                 ], Industry::TRANSLATED_FIELDS, 'name');
+            } elseif ($slug === 'education' && $industry->status === ContentStatus::Draft) {
+                // CompanyContentSeeder hid it while no case study stood behind it. Daraja does now.
+                $industry->forceFill(['status' => ContentStatus::Published])->save();
             }
 
             $ids[$slug] = $industry->id;
@@ -385,6 +393,154 @@ class PortfolioContentSeeder extends Seeder
     public static function projects(): array
     {
         return [
+            [
+                'slug' => 'daraja',
+                'ar_slug' => 'درجة-منصة-دورات-ومحاضرات-مباشرة',
+                'category' => 'saas',
+                'industry' => 'education',
+                'type' => ProjectType::Saas,
+                'client' => 'Daraja',
+                'featured' => true,
+                'technologies' => ['php', 'laravel', 'mysql', 'redis', 'nextjs', 'react', 'typescript', 'tailwindcss'],
+                'services' => ['saas-development', 'web-development', 'api-development', 'ui-ux-design'],
+                'pages' => [
+                    'home' => ['live lecture control room and the student view', 'غرفة التحكم في المحاضرة المباشرة وشاشة الطالب'],
+                    'instructor' => ['course editor', 'محرر الدورة'],
+                    'company' => ['company training report', 'تقرير تدريب موظفي الشركة'],
+                    'admin' => ['platform admin overview', 'نظرة عامة لإدارة المنصة'],
+                    'learner' => ['learner pages', 'صفحات المتعلم'],
+                    'certificate' => ['certificate and its public check page', 'الشهادة وصفحة التحقق العامة'],
+                    'languages' => ['home page in English and Arabic', 'الصفحة الرئيسية بالإنجليزية والعربية'],
+                ],
+                'en' => [
+                    'title' => 'Daraja',
+                    'summary' => 'An Arabic-first learning platform that sells online courses, runs live lectures and trains company staff, all in one place.',
+                    'challenge' => 'Playing a video is the easy part. The hard part is one question asked at every lesson: may this person open it right now? They may have bought the course, subscribed to the library, or be covered by an employer. A bought course must stay after a subscription ends or a job is lost, a company must never see another company\'s people, and a recorded lecture must never become public by accident.',
+                    'solution' => "- **One access engine** on the server decides who may open every course, video, live room and chat.\n- **Live lectures** with chat, questions, polls and attendance. The recording becomes a locked lesson by itself.\n- **Protected video**: signed links that expire, a moving watermark with the viewer's name, and two devices at most.\n- **Instructor studio**: units, videos, texts, files, quizzes, manual grading and a review before publishing.\n- **Company training**: seats, departments, seven roles, import from a file, assignments and progress reports.\n- **Payments**: purchases, subscriptions, bundles, coupons, refunds and company invoices. Access opens only after a signed message from the payment provider.\n- **Certificates**: a PDF with a QR code and a public page where anyone can check it.",
+                    'results' => "### What was built\n- A website with learner, instructor, company and admin areas on one Laravel API\n- Arabic and English on every page, with true right-to-left layouts, for phone and desktop, in light and dark\n- 68 automated API tests for access, payments, live lectures and data isolation\n- 16 browser tests that follow complete journeys, from sign-up to certificate\n- An automatic accessibility scan of 21 pages with no violations found\n\n### Status\nThe platform is built and tested locally, and is not launched yet. The Paymob and Mux connections follow their documentation and were not run with real accounts.\n\nThe screenshots come from the running platform with fictional data. The photos and backdrops are AI-made.",
+                    'key_facts' => [
+                        ['label' => 'Idea', 'value' => 'Learn a skill, step by step'],
+                        ['label' => 'Languages', 'value' => 'Arabic first, and English'],
+                        ['label' => 'Platform', 'value' => 'Website + learner, instructor, company and admin areas'],
+                        ['label' => 'Stack', 'value' => 'Laravel 13 · Next.js 16 · React 19 · MySQL'],
+                    ],
+                    'seo_title' => 'Daraja: online courses, live lectures and LMS | Case study',
+                    'seo_description' => 'How CodeFanz built an Arabic-first platform for online courses, live lectures and company training with Laravel and Next.js.',
+                ],
+                'ar' => [
+                    'title' => 'درجة Daraja',
+                    'summary' => 'منصة تعليم إلكتروني عربية تبيع الدورات، وتبث المحاضرات المباشرة، وتدرّب موظفي الشركات، في مكان واحد.',
+                    'challenge' => 'عرض الفيديو هو الجزء السهل. الصعب سؤال يتكرر مع كل درس: هل يحق لهذا الشخص أن يفتحه الآن؟ فقد يكون اشترى الدورة، أو اشترك في المكتبة، أو دفعت عنه شركته. وما اشتراه يجب أن يبقى له بعد انتهاء الاشتراك أو ترك العمل، ولا يجوز أن ترى شركة موظفي شركة أخرى، ولا أن يصبح تسجيل محاضرة متاحًا للجميع بالخطأ.',
+                    'solution' => "- **محرك وصول واحد** على الخادم يقرر من يفتح كل دورة وفيديو وغرفة بث ودردشة.\n- **محاضرات مباشرة** مع دردشة وأسئلة وتصويت وحضور، ويتحول التسجيل تلقائيًا إلى درس مقفل.\n- **فيديو محمي**: روابط موقّعة تنتهي صلاحيتها، وعلامة مائية متحركة باسم المشاهد، وجهازان كحد أقصى.\n- **لوحة المحاضر**: وحدات وفيديو ونصوص وملفات واختبارات وتصحيح يدوي ومراجعة قبل النشر.\n- **تدريب الشركات**: مقاعد وأقسام وسبعة أدوار واستيراد من ملف وإسناد دورات وتقارير تقدم.\n- **المدفوعات**: شراء واشتراكات وحقائب وكوبونات واسترداد وفواتير للشركات، ولا يُفتح الوصول إلا برسالة موقّعة من بوابة الدفع.\n- **الشهادات**: ملف PDF برمز QR وصفحة عامة يتحقق منها أي شخص.",
+                    'results' => "### ما تم بناؤه\n- موقع مع لوحات للمتعلم والمحاضر والشركة والإدارة على واجهة Laravel واحدة\n- العربية والإنجليزية في كل صفحة، باتجاه حقيقي من اليمين لليسار، للهاتف والحاسوب، وبالوضعين الفاتح والداكن\n- 68 اختبارًا آليًا للوصول والمدفوعات والبث وعزل البيانات\n- 16 اختبارًا في المتصفح لرحلات كاملة، من التسجيل حتى الشهادة\n- فحص آلي لسهولة الوصول على 21 صفحة دون مخالفات\n\n### حالة المشروع\nالمنصة مكتملة ومختبرة محليًا ولم تُطلق بعد. الربط مع Paymob وMux مكتوب وفق توثيقهما ولم يُجرَّب بحسابات حقيقية.\n\nاللقطات من المنصة نفسها ببيانات افتراضية، والصور والخلفيات مولّدة بالذكاء الاصطناعي.",
+                    'key_facts' => [
+                        ['label' => 'الفكرة', 'value' => 'تعلّم مهارة، درجة بعد درجة'],
+                        ['label' => 'اللغات', 'value' => 'العربية أولًا، والإنجليزية'],
+                        ['label' => 'المنصة', 'value' => 'موقع ولوحات للمتعلم والمحاضر والشركة والإدارة'],
+                        ['label' => 'التقنيات', 'value' => 'Laravel 13 · Next.js 16 · React 19 · MySQL'],
+                    ],
+                    'seo_title' => 'درجة: منصة دورات ومحاضرات مباشرة | دراسة حالة',
+                    'seo_description' => 'كيف بنت CodeFanz منصة عربية للدورات والمحاضرات المباشرة وتدريب الشركات باستخدام Laravel وNext.js.',
+                ],
+            ],
+            [
+                'slug' => 'uhda',
+                'ar_slug' => 'عهدة-منصة-توصيل-وشحن-دولي',
+                'category' => 'saas',
+                'industry' => 'logistics-mobility',
+                'type' => ProjectType::Saas,
+                'client' => 'Uhda',
+                'featured' => true,
+                'technologies' => ['php', 'laravel', 'mysql', 'redis', 'nextjs', 'react', 'typescript', 'tailwindcss', 'flutter'],
+                'services' => ['saas-development', 'web-development', 'mobile-app-development', 'api-development', 'ui-ux-design'],
+                'pages' => [
+                    'home' => ['live operations dashboard', 'لوحة العمليات المباشرة'],
+                    'freight' => ['freight shipment with its customs papers', 'شحنة دولية مع أوراقها الجمركية'],
+                    'finance' => ['finance page with the ledger balances', 'صفحة المالية وأرصدة دفتر الحسابات'],
+                    'customer' => ['customer app', 'تطبيق العميل'],
+                    'merchant' => ['merchant app', 'تطبيق المتجر'],
+                    'courier' => ['courier app', 'تطبيق المندوب'],
+                    'languages' => ['customer app in English and Arabic', 'تطبيق العميل بالعربية والإنجليزية'],
+                ],
+                'en' => [
+                    'title' => 'Uhda',
+                    'summary' => 'An Arabic-first delivery platform for Saudi Arabia that joins shop orders, city-to-city parcels and international freight with customs, and always answers one question: who has it right now?',
+                    'challenge' => 'Moving a dot on a map is the easy part. The hard part is that no item and no riyal goes missing between the shop, the courier, the warehouse and customs. Couriers lose signal, two people buy the last item at the same moment, payment messages arrive twice, and a shipment can stop at the border because of one missing paper.',
+                    'solution' => "- **Three Flutter apps** for customers, merchants and couriers.\n- **A website and five portals** for merchants, carriers, freight agents, customs brokers and the platform team.\n- **Custody at every step**: each handover is recorded with a scan, a photo or a code, so every screen shows who holds the item.\n- **Offline courier work**: steps are saved on the phone and sent once the signal returns.\n- **Freight and customs**: air, sea and road, shared containers, and a customs file that lists missing papers before the goods arrive.\n- **Money**: a double-entry ledger that cannot be edited, and payouts that one person prepares and another approves.\n- **Maps**: a free map by default, with a switch to Google Maps.\n- **For developers**: an API and signed webhooks to connect shops.",
+                    'results' => "### What was built\n- Three Flutter apps, a website and five portals on one Laravel API\n- Arabic and English on every screen, with true right-to-left layouts\n- 36 automated API tests for money, permissions and complete journeys\n- A test with 100,000 orders: 95% of read requests answered in under 0.3 seconds on the development machine\n- Twelve buyers at the same moment for the last item, and it is sold once\n\n### Status\nThe platform is built and tested locally, and is not launched yet. The payment and carrier connections are sandboxes, and the apps were tested on an Android emulator.\n\nThe screenshots come from the running platform with fictional data. The backdrops are AI-made.",
+                    'key_facts' => [
+                        ['label' => 'Idea', 'value' => 'Know who has it, right now'],
+                        ['label' => 'Languages', 'value' => 'Arabic first, and English'],
+                        ['label' => 'Platform', 'value' => '3 Flutter apps + website + 5 portals'],
+                        ['label' => 'Stack', 'value' => 'Laravel 13 · Next.js 16 · Flutter · MySQL'],
+                    ],
+                    'seo_title' => 'Uhda: delivery, parcel and freight platform | Case study',
+                    'seo_description' => 'How CodeFanz built an Arabic-first platform for shop orders, parcels and international freight with customs, with three Flutter apps and one Laravel API.',
+                ],
+                'ar' => [
+                    'title' => 'عهدة Uhda',
+                    'summary' => 'منصة توصيل عربية موجّهة للسوق السعودي، تجمع طلبات المتاجر والطرود بين المدن والشحن الدولي مع التخليص الجمركي، وتجيب دائمًا عن سؤال واحد: في عهدة من الغرض الآن؟',
+                    'challenge' => 'رسم نقطة تتحرك على الخريطة هو الجزء السهل. الصعب ألا يضيع غرض أو ريال بين المتجر والمندوب والمستودع والجمارك. فالمندوب قد يفقد الإنترنت، وقد يشتري شخصان آخر قطعة في اللحظة نفسها، وقد تصل رسالة الدفع مرتين، وقد تتوقف شحنة على الحدود بسبب ورقة واحدة ناقصة.',
+                    'solution' => "- **ثلاثة تطبيقات Flutter** للعميل والمتجر والمندوب.\n- **موقع وخمس لوحات تحكم** للمتاجر وشركات الشحن ووكلاء الشحن الدولي والمخلّصين الجمركيين وإدارة المنصة.\n- **عهدة واضحة في كل خطوة**: يُسجَّل كل تسليم بمسح أو صورة أو رمز، فتعرض كل شاشة من يحمل الغرض.\n- **عمل المندوب دون إنترنت**: تُحفظ الخطوات على الهاتف وتُرسل مرة واحدة عند عودة الاتصال.\n- **الشحن الدولي والجمارك**: جوي وبحري وبري، وحاويات مشتركة، وملف جمركي يبيّن الأوراق الناقصة قبل وصول البضاعة.\n- **الأموال**: دفتر حسابات بقيد مزدوج لا يمكن تعديله، وتسويات يعدّها موظف ويعتمدها آخر.\n- **الخرائط**: خريطة مجانية، مع إمكانية التحويل إلى خرائط Google.\n- **للمطورين**: واجهة برمجية وWebhooks موقّعة لربط المتاجر.",
+                    'results' => "### ما تم بناؤه\n- ثلاثة تطبيقات Flutter وموقع وخمس لوحات تحكم على واجهة Laravel واحدة\n- العربية والإنجليزية في كل شاشة، مع اتجاه حقيقي من اليمين لليسار\n- 36 اختبارًا آليًا للأموال والصلاحيات والرحلات الكاملة\n- تجربة على 100 ألف طلب: 95% من طلبات القراءة في أقل من 0.3 ثانية على جهاز التطوير\n- اثنا عشر مشتريًا في اللحظة نفسها على آخر قطعة، وتُباع مرة واحدة فقط\n\n### حالة المشروع\nالمنصة مكتملة ومختبرة محليًا ولم تُطلق بعد. الدفع وشركات الشحن فيها تجريبية، وجُرّبت التطبيقات على محاكي أندرويد.\n\nاللقطات من المنصة نفسها ببيانات افتراضية، والخلفيات مولّدة بالذكاء الاصطناعي.",
+                    'key_facts' => [
+                        ['label' => 'الفكرة', 'value' => 'اعرف من يحمل غرضك الآن'],
+                        ['label' => 'اللغات', 'value' => 'العربية أولًا، والإنجليزية'],
+                        ['label' => 'المنصة', 'value' => '3 تطبيقات Flutter وموقع و5 لوحات تحكم'],
+                        ['label' => 'التقنيات', 'value' => 'Laravel 13 · Next.js 16 · Flutter · MySQL'],
+                    ],
+                    'seo_title' => 'عهدة: منصة توصيل وشحن دولي وتخليص جمركي | دراسة حالة',
+                    'seo_description' => 'كيف بنت CodeFanz منصة عربية تجمع طلبات المتاجر والطرود والشحن الدولي مع التخليص الجمركي، بثلاثة تطبيقات Flutter وواجهة Laravel واحدة.',
+                ],
+            ],
+            [
+                'slug' => 'luqento',
+                'ar_slug' => 'لوكينتو-منصة-بناء-المواقع-بالذكاء-الاصطناعي',
+                'category' => 'saas',
+                'industry' => 'retail-ecommerce',
+                'type' => ProjectType::Ai,
+                'client' => 'Luqento',
+                'featured' => true,
+                'technologies' => ['php', 'laravel', 'mysql', 'redis', 'python', 'nextjs', 'react', 'typescript', 'tailwindcss', 'flutter'],
+                'services' => ['saas-development', 'ai-integration', 'web-development', 'mobile-app-development', 'api-development', 'ui-ux-design'],
+                'pages' => [
+                    'home' => ['project workspace with chat and live preview', 'مساحة العمل بالمحادثة والمعاينة الحية'],
+                    'engine' => ['build and test log', 'سجل البناء والاختبارات'],
+                    'identity' => ['three logo and identity ideas', 'ثلاث أفكار للشعار والهوية'],
+                    'studio' => ['customer dashboard', 'لوحة العميل'],
+                    'billing' => ['plans, credits and ways to pay', 'الخطط والأرصدة ووسائل الدفع'],
+                ],
+                'en' => [
+                    'title' => 'Luqento',
+                    'summary' => 'An Arabic-first AI platform where a business owner writes one sentence and gets a working website with its admin panel, an Android app, a brand identity and a marketing campaign, with the price shown before anything starts.',
+                    'challenge' => 'AI can write code quickly, but a small business owner cannot tell good code from broken code, and most AI builders treat Arabic as an afterthought. The platform had to run code written by an AI safely, prove that the result works before the customer sees it, keep the cost of every run under control, and feel natural in Arabic from the first screen.',
+                    'solution' => "- **A build engine that checks itself**: Claude writes the project inside an isolated container with no internet. The engine then builds it, runs its tests and opens every page in a real browser, with up to three automatic repairs.\n- **Chat and live preview**: the customer asks for a change in plain words, watches the steps and gets a new saved version.\n- **Android apps**: the same project becomes a Flutter app with a signed APK that uses the website's own services and bookings.\n- **Identity and campaigns**: three logo ideas with the reason behind each, a full brand guide, and posts and ads in the customer's dialect.\n- **Fair credits**: a top price is reserved before the run, the difference comes back, and a failed run costs nothing. The ledger is append-only.\n- **Payments by country**: Paymob, PayTabs, Stripe and PayPal behind one interface, with fees shown before paying.\n- **Publishing** to a ready address or the customer's own domain, plus a full code download.",
+                    'results' => "### What was built\n- An Arabic and English website, customer dashboard and admin panel\n- A build engine for Laravel, Python, Node.js and plain HTML projects\n- Working apps made inside the platform, including a pet salon booking app with its control panel, built in about nine minutes\n- Flutter Android apps installed and used on an emulator\n- Automated tests for money, permissions, builds and every page\n\n### Status\nRelease 1 is built and tested, and is being prepared for launch. The payment gateways have been tested in practice mode.\n\nThe screenshots come from the running platform in a demo environment. The businesses shown are fictional.",
+                    'key_facts' => [
+                        ['label' => 'Idea', 'value' => 'One sentence to a working business'],
+                        ['label' => 'Languages', 'value' => 'Arabic first, and English'],
+                        ['label' => 'AI', 'value' => 'Claude, with other providers for media'],
+                        ['label' => 'Stack', 'value' => 'Laravel 13 · Next.js 16 · Python · Flutter'],
+                    ],
+                    'seo_title' => 'Luqento: Arabic AI website and app builder | Case study',
+                    'seo_description' => 'How CodeFanz built an Arabic-first AI platform that turns one sentence into a tested website, admin panel, Android app and brand identity.',
+                ],
+                'ar' => [
+                    'title' => 'لوكينتو Luqento',
+                    'summary' => 'منصة عربية بالذكاء الاصطناعي: يكتب صاحب المشروع جملة واحدة، فيحصل على موقع يعمل بلوحة تحكم وتطبيق أندرويد وهوية بصرية وحملة تسويقية، ويعرف السعر قبل أن يبدأ أي شيء.',
+                    'challenge' => 'يكتب الذكاء الاصطناعي الكود بسرعة، لكن صاحب المشروع الصغير لا يستطيع تمييز الكود السليم من المعطّل، وأغلب أدوات البناء تعامل العربية كإضافة لاحقة. كان على المنصة أن تشغّل كودًا كتبه الذكاء الاصطناعي بأمان، وتثبت أن النتيجة تعمل قبل أن يراها العميل، وتضبط تكلفة كل عملية، وتكون العربية فيها طبيعية من أول شاشة.',
+                    'solution' => "- **محرك بناء يفحص نفسه**: يكتب Claude المشروع داخل حاوية معزولة بلا إنترنت، ثم يبنيه المحرك ويشغّل اختباراته ويفتح كل صفحة في متصفح حقيقي، مع إصلاح تلقائي حتى ثلاث مرات.\n- **محادثة ومعاينة حية**: يطلب العميل التعديل بكلامه العادي، ويتابع الخطوات، ويحصل على نسخة جديدة محفوظة.\n- **تطبيقات أندرويد**: يتحول المشروع نفسه إلى تطبيق Flutter بملف APK موقّع يعمل بخدمات الموقع وحجوزاته.\n- **الهوية والحملات**: ثلاث أفكار للشعار مع سبب كل فكرة، ودليل هوية كامل، ومنشورات وإعلانات بلهجة العميل.\n- **أرصدة عادلة**: يُحجز أعلى سعر قبل البدء ويعود الفرق، والعملية الفاشلة مجانية، وسجل الأرصدة لا يُعدَّل.\n- **دفع حسب الدولة**: Paymob وPayTabs وStripe وPayPal في واجهة واحدة، مع إظهار الرسوم قبل الدفع.\n- **النشر** على عنوان جاهز أو نطاق العميل، مع تنزيل الكود كاملًا.",
+                    'results' => "### ما تم بناؤه\n- موقع ولوحة عميل ولوحة إدارة بالعربية والإنجليزية\n- محرك بناء لمشاريع Laravel وPython وNode.js وHTML\n- تطبيقات تعمل صُنعت داخل المنصة، منها تطبيق حجز لصالون حيوانات أليفة بلوحة تحكمه، بُني في نحو تسع دقائق\n- تطبيقات أندرويد بـ Flutter ثُبّتت وجُرّبت على محاكي هاتف\n- اختبارات آلية للأموال والصلاحيات والبناء وكل الصفحات\n\n### حالة المشروع\nاكتمل الإصدار الأول واختُبر، ويجري تجهيزه للإطلاق. وجُرّبت بوابات الدفع في الوضع التجريبي.\n\nاللقطات من المنصة نفسها في بيئة تجريبية، والأنشطة الظاهرة فيها افتراضية.",
+                    'key_facts' => [
+                        ['label' => 'الفكرة', 'value' => 'من جملة واحدة إلى مشروع يعمل'],
+                        ['label' => 'اللغات', 'value' => 'العربية أولًا، والإنجليزية'],
+                        ['label' => 'الذكاء الاصطناعي', 'value' => 'Claude، ومزوّدون آخرون للوسائط'],
+                        ['label' => 'التقنيات', 'value' => 'Laravel 13 · Next.js 16 · Python · Flutter'],
+                    ],
+                    'seo_title' => 'لوكينتو: منصة عربية لبناء المواقع بالذكاء الاصطناعي | دراسة حالة',
+                    'seo_description' => 'كيف بنت CodeFanz منصة عربية تحوّل جملة واحدة إلى موقع مختبَر ولوحة تحكم وتطبيق أندرويد وهوية بصرية بالذكاء الاصطناعي.',
+                ],
+            ],
             [
                 'slug' => 'gaming-digital-store',
                 'ar_slug' => 'متجر-ألعاب-رقمي',

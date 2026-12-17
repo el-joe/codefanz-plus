@@ -222,23 +222,27 @@ class CompanyContentSeeder extends Seeder
     }
 
     /**
-     * The two DemoContentSeeder industries have no case study behind them: back to draft with neutral copy.
+     * Neutral copy for the two DemoContentSeeder industries. Healthcare has no case study behind it, so it goes back
+     * to draft; education has Daraja (see PortfolioContentSeeder).
      */
     private function industries(): void
     {
-        $drafts = [
+        $summaries = [
             'healthcare' => ['Clinic booking, patient apps and healthcare operations.', 'حجز العيادات وتطبيقات المرضى وعمليات الرعاية الصحية.'],
             'education' => ['Learning platforms and school management systems.', 'منصات التعلم وأنظمة إدارة المدارس.'],
         ];
 
-        foreach ($drafts as $slug => [$en, $ar]) {
+        foreach ($summaries as $slug => [$en, $ar]) {
             $industry = $this->findBySlug(Industry::class, $slug);
 
             if ($industry === null) {
                 continue;
             }
 
-            $industry->forceFill(['status' => ContentStatus::Draft])->save();
+            if ($slug === 'healthcare') {
+                $industry->forceFill(['status' => ContentStatus::Draft])->save();
+            }
+
             $industry->translations()->where('locale', 'en')->update(['summary' => $en]);
             $industry->translations()->where('locale', 'ar')->update(['summary' => $ar]);
         }

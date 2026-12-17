@@ -6,6 +6,7 @@ use App\Enums\PostStatus;
 use App\Enums\Role;
 use App\Models\Career;
 use App\Models\Faq;
+use App\Models\Industry;
 use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Page;
@@ -120,6 +121,27 @@ test('the company content seeder publishes bilingual default content, unpublishe
     $this->get('/en/services/web-development')->assertSuccessful()->assertSee('Web Development')->assertSee('Admin dashboard');
     $this->get('/ar/faq')->assertSuccessful()->assertSee('من يملك الكود؟');
     $this->post('/login', ['email' => CompanyContentSeeder::TEAM_AUTHOR_EMAIL, 'password' => 'anything'])->assertSessionHasErrors();
+
+    File::deleteDirectory($directory);
+});
+
+test('the company content seeder hides healthcare but keeps education, replacing the sample copy of both', function () {
+    Storage::fake('local');
+    Storage::fake('public');
+    User::factory()->role(Role::SuperAdmin)->create();
+    $directory = companySeederFixture();
+
+    foreach (['healthcare', 'education'] as $slug) {
+        Industry::factory()->withTranslation('en', ['name' => ucfirst($slug), 'slug' => $slug, 'summary' => 'Sample content'])->create(['status' => ContentStatus::Published]);
+    }
+
+    app(CompanyContentSeeder::class)->run($directory, ['web-development']);
+
+    $industry = fn (string $slug): Industry => Industry::query()->whereHas('translations', fn ($query) => $query->where('slug', $slug))->firstOrFail();
+
+    expect($industry('healthcare')->status)->toBe(ContentStatus::Draft)
+        ->and($industry('education')->status)->toBe(ContentStatus::Published)
+        ->and($industry('education')->exactTranslation('en')->summary)->toBe('Learning platforms and school management systems.');
 
     File::deleteDirectory($directory);
 });
