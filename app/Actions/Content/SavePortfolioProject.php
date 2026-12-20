@@ -19,7 +19,7 @@ class SavePortfolioProject
     public function __construct(private AuditLogger $audit) {}
 
     /**
-     * @param  array{portfolio_category_id?: int|null, industry_id?: int|null, type: string, client_name?: string|null, is_client_public?: bool, project_date?: string|null, live_url?: string|null, android_url?: string|null, ios_url?: string|null, github_url?: string|null, video_url?: string|null, is_featured?: bool, visibility: string, sort_order: int, cover_media_id?: int|null, gallery_media_ids?: list<int|null>|null, localized_cover_media_id?: array<string, int|null>, localized_gallery_media_ids?: array<string, list<int>>, technology_ids?: list<int>|null, service_ids?: list<int>|null, lock_version?: int|null, translations: array<string, array<string, string|null>>, key_facts?: list<array{translations?: array<string, array<string, string|null>>}>}  $data
+     * @param  array{portfolio_category_id?: int|null, industry_id?: int|null, type: string, client_name?: string|null, is_client_public?: bool, project_date?: string|null, live_url?: string|null, android_url?: string|null, ios_url?: string|null, github_url?: string|null, video_url?: string|null, is_featured?: bool, visibility: string, cover_media_id?: int|null, gallery_media_ids?: list<int|null>|null, localized_cover_media_id?: array<string, int|null>, localized_gallery_media_ids?: array<string, list<int>>, technology_ids?: list<int>|null, service_ids?: list<int>|null, lock_version?: int|null, translations: array<string, array<string, string|null>>, key_facts?: list<array{translations?: array<string, array<string, string|null>>}>}  $data
      */
     public function handle(?PortfolioProject $project, array $data, User $editor): PortfolioProject
     {
@@ -38,7 +38,6 @@ class SavePortfolioProject
                 'video_url' => $data['video_url'] ?? null,
                 'is_featured' => (bool) ($data['is_featured'] ?? false),
                 'visibility' => $data['visibility'],
-                'sort_order' => (int) $data['sort_order'],
                 'updated_by' => $editor->getKey(),
             ];
 

@@ -3956,5 +3956,6 @@
     "The browser prompt was closed. Press the button again and choose “Allow”.": "أُغلقت نافذة المتصفح دون اختيار. اضغط الزر مجددًا واختر «سماح».",
     "Browsers allow notifications only over https. Open the admin panel with https:// and try again.": "المتصفحات تسمح بالإشعارات عبر https فقط. افتح لوحة التحكم برابط يبدأ بـ https:// ثم حاول مجددًا.",
     "Turning on push for this device…": "جارٍ تفعيل الإشعارات على هذا الجهاز…",
-    "Your browser will ask to allow notifications: choose “Allow”.": "سيطلب المتصفح السماح بالإشعارات: اختر «سماح»."
+    "Your browser will ask to allow notifications: choose “Allow”.": "سيطلب المتصفح السماح بالإشعارات: اختر «سماح».",
+    "Lists show the newest projects first, by this date or else the publication date.": "تُعرض المشاريع الأحدث أولًا، حسب هذا التاريخ أو تاريخ النشر إن لم يُحدَّد."
 }

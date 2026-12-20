@@ -95,11 +95,13 @@ class PortfolioProject extends Model implements Approvable
     }
 
     /**
+     * Newest first: by the project date when one is set, otherwise by the date the case study was published.
+     *
      * @param  Builder<PortfolioProject>  $query
      */
     public function scopeOrdered(Builder $query): void
     {
-        $query->orderBy('sort_order')->orderByDesc('project_date')->orderByDesc('id');
+        $query->orderByRaw('coalesce(project_date, date(published_at)) desc')->orderByDesc('published_at')->orderByDesc('id');
     }
 
     /**

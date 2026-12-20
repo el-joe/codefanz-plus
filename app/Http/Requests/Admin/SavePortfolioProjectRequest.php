@@ -71,7 +71,6 @@ class SavePortfolioProjectRequest extends FormRequest
                 }
             }],
             'is_featured' => ['boolean'],
-            'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
             'cover_media_id' => ['nullable', 'integer', $this->libraryImageRule()],
             'gallery_media_ids' => ['array', 'max:'.self::MAX_GALLERY],
             'gallery_media_ids.*' => ['integer', 'distinct', $this->libraryImageRule()],

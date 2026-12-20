@@ -138,8 +138,7 @@
                                  :options="$categories->mapWithKeys(fn ($category) => [$category->id => $category->translation()?->name ?? '#'.$category->id])->all()" />
                     <x-ui.select name="industry_id" form="project-form" :label="__('Industry')" :value="$project->industry_id" :placeholder="__('No industry')"
                                  :options="$industries->mapWithKeys(fn ($industry) => [$industry->id => $industry->translation()?->name ?? '#'.$industry->id])->all()" />
-                    <x-ui.input name="project_date" form="project-form" type="date" :label="__('Project date')" :value="$project->project_date?->toDateString()" />
-                    <x-ui.input name="sort_order" form="project-form" type="number" min="0" max="65535" :label="__('Sort order')" :value="$project->sort_order ?? 0" :helper="__('Lower numbers appear first.')" />
+                    <x-ui.input name="project_date" form="project-form" type="date" :label="__('Project date')" :value="$project->project_date?->toDateString()" :helper="__('Lists show the newest projects first, by this date or else the publication date.')" />
                     <label class="flex items-center justify-between gap-3">
                         <span class="text-sm font-semibold text-fg">{{ __('Featured project') }}</span>
                         <input type="checkbox" name="is_featured" value="1" form="project-form" @checked(old('is_featured', $project->is_featured)) class="size-4 accent-brand">

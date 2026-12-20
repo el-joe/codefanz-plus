@@ -18,6 +18,7 @@ use App\Models\Service;
 use App\Models\Technology;
 use App\Models\TechnologyCategory;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -44,6 +45,12 @@ class PortfolioContentSeeder extends Seeder
     public const ASSET_DIRECTORY = 'seeders/content/portfolio';
 
     public const MEDIA_FOLDER = 'portfolio';
+
+    /**
+     * Publication date of the first case study in projects(); each later one is a day earlier, so lists (newest first)
+     * follow the order of projects().
+     */
+    public const NEWEST_PUBLISHED_AT = '2026-12-20 09:00:00';
 
     /**
      * Case studies replaced by newer ones (Noon Plus became MarketX, the old marketplace became Nawy).
@@ -105,7 +112,7 @@ class PortfolioContentSeeder extends Seeder
             'sort_order' => $position,
             'updated_by' => $editor->getKey(),
         ]);
-        $model->published_at ??= now();
+        $model->published_at = CarbonImmutable::parse(self::NEWEST_PUBLISHED_AT)->subDays($position);
         $model->save();
 
         $model->syncTranslations([

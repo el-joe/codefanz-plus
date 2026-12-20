@@ -46,7 +46,9 @@ class PostController extends Controller
                 ->when($filters['author'], fn (Builder $query, int $author) => $query->where('author_id', $author))
                 ->when($filters['category'], fn (Builder $query, int $category) => $query->where('post_category_id', $category))
                 ->when($filters['q'] !== '', fn (Builder $query) => $query->whereHas('translations', fn (Builder $translations) => $translations->where('title', 'like', '%'.addcslashes($filters['q'], '\\%_').'%')))
-                ->latest('updated_at')
+                // Newest first by publication date; drafts and scheduled articles by their last edit.
+                ->orderByRaw('coalesce(published_at, updated_at) desc')
+                ->orderByDesc('id')
                 ->paginate(25)
                 ->withQueryString(),
             'filters' => $filters,

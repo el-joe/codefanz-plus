@@ -42,7 +42,7 @@
                         <th scope="col" class="px-4 py-3 text-start font-semibold">{{ __('Category') }}</th>
                         <th scope="col" class="px-4 py-3 text-start font-semibold">{{ __('Languages') }}</th>
                         <th scope="col" class="px-4 py-3 text-start font-semibold">{{ __('Status') }}</th>
-                        <th scope="col" class="px-4 py-3 text-start font-semibold">{{ __('Order') }}</th>
+                        <th scope="col" class="px-4 py-3 text-start font-semibold">{{ __('Date') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -69,7 +69,7 @@
                                     <x-ui.badge tone="warning" :dot="false">{{ __('Unlisted') }}</x-ui.badge>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-fg-secondary">{{ $project->sort_order }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-fg-secondary">{{ ($project->project_date ?? $project->published_at)?->toDateString() ?? '—' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

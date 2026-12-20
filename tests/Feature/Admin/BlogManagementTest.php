@@ -441,3 +441,13 @@ test('blog admin screens render in English and Arabic', function () {
         ->assertSee('سير العمل التحريري')
         ->assertSee('قائمة التحقق التحريرية');
 });
+
+test('the admin article list shows the newest publications first, drafts by their last edit', function () {
+    $admin = User::factory()->role(Role::SuperAdmin)->withConfirmedTwoFactor()->create();
+    Post::factory()->withTranslation('en', ['title' => 'Published In October'])->create(['published_at' => '2026-10-01 09:00:00', 'updated_at' => now()]);
+    Post::factory()->withTranslation('en', ['title' => 'Published In December'])->create(['published_at' => '2026-12-01 09:00:00', 'updated_at' => '2026-12-01 09:00:00']);
+    Post::factory()->draft()->withTranslation('en', ['title' => 'Draft Edited In November'])->create(['updated_at' => '2026-11-15 09:00:00']);
+
+    $this->actingAs($admin)->get(route('admin.posts.index'))->assertOk()
+        ->assertSeeInOrder(['Published In December', 'Draft Edited In November', 'Published In October']);
+});

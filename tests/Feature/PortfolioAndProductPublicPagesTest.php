@@ -182,3 +182,11 @@ test('an old product url lands on the case study with the same slug', function (
 test('portfolio routes win over the cms page catch-all', function () {
     $this->get('/en/portfolio')->assertSuccessful();
 });
+
+test('the portfolio lists the newest projects first, by project date or else publication date', function () {
+    PortfolioProject::factory()->withTranslation('en', ['title' => 'Dated Long Ago'])->create(['project_date' => '2025-01-15', 'published_at' => now()->subDay(), 'sort_order' => 0]);
+    PortfolioProject::factory()->withTranslation('en', ['title' => 'Published Last Week'])->create(['project_date' => null, 'published_at' => now()->subWeek(), 'sort_order' => 0]);
+    PortfolioProject::factory()->withTranslation('en', ['title' => 'Published Yesterday'])->create(['project_date' => null, 'published_at' => now()->subDay(), 'sort_order' => 9]);
+
+    $this->get('/en/portfolio')->assertOk()->assertSeeInOrder(['Published Yesterday', 'Published Last Week', 'Dated Long Ago']);
+});
