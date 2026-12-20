@@ -75,3 +75,31 @@ test('the blog seeder publishes bilingual articles with a cover and is safe to r
 
     File::deleteDirectory($directory);
 });
+
+test('every listed article ships both bodies, valid metadata, a cover and known tags', function () {
+    $entries = [...BlogContentSeeder::recentPosts(), ...BlogContentSeeder::posts()];
+    $slugs = array_column($entries, 0);
+
+    expect($slugs)->toBe(array_unique($slugs))
+        ->and(array_column($entries, 1))->toBe(array_unique(array_column($entries, 1)));
+
+    foreach ($entries as [$slug]) {
+        $folder = database_path(BlogContentSeeder::ASSET_DIRECTORY."/{$slug}");
+
+        foreach (['en.md', 'ar.md', 'meta.json', 'cover.jpg'] as $file) {
+            expect(File::exists("{$folder}/{$file}"))->toBeTrue("{$slug}/{$file} is missing");
+        }
+
+        $meta = json_decode(File::get("{$folder}/meta.json"), true, flags: JSON_THROW_ON_ERROR);
+
+        expect(array_diff($meta['tags'], array_keys(BlogContentSeeder::TAGS)))->toBe([], "{$slug} uses an unknown tag")
+            ->and($meta['cover_alt']['en'])->not->toBeEmpty()
+            ->and($meta['cover_alt']['ar'])->not->toBeEmpty();
+
+        foreach (['en', 'ar'] as $locale) {
+            foreach (['title', 'excerpt', 'seo_title', 'seo_description'] as $field) {
+                expect($meta[$locale][$field] ?? '')->not->toBeEmpty("{$slug} {$locale}.{$field} is empty");
+            }
+        }
+    }
+});

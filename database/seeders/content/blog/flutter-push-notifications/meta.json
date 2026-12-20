@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "flutter",
+        "mobile",
+        "laravel"
+    ],
+    "cover_alt": {
+        "en": "A bronze bell hanging in a dark stone tower, sending rings of teal light out across a violet night sky",
+        "ar": "جرس برونزي معلّق في برج حجري مظلم يرسل حلقات من الضوء الفيروزي عبر سماء ليلية بنفسجية"
+    },
+    "en": {
+        "title": "Push Notifications in Flutter with Firebase, Done Right",
+        "excerpt": "Ask for permission at the right moment, store FCM tokens per device on Laravel, handle every app state, open the right screen on tap and send each message in the user's own language.",
+        "seo_title": "Flutter Push Notifications with Firebase (FCM)",
+        "seo_description": "Flutter push notifications with Firebase: permission timing, device tokens on Laravel, notification vs data messages, app states, deep links and testing.",
+        "focus_keyword": "Flutter push notifications"
+    },
+    "ar": {
+        "title": "الإشعارات الفورية في Flutter مع Firebase بالطريقة الصحيحة",
+        "excerpt": "اطلب الإذن في اللحظة المناسبة، وخزّن رموز FCM لكل جهاز في Laravel، وتعامل مع كل حالات التطبيق، وافتح الشاشة الصحيحة عند الضغط، وأرسل كل رسالة بلغة المستخدم نفسه.",
+        "seo_title": "الإشعارات الفورية في Flutter مع Firebase",
+        "seo_description": "دليل عملي للإشعارات الفورية في Flutter مع Firebase: توقيت طلب الإذن، ورموز الأجهزة في Laravel، وأنواع الرسائل، وحالات التطبيق، والروابط العميقة، والاختبار.",
+        "focus_keyword": "إشعارات Flutter"
+    }
+}

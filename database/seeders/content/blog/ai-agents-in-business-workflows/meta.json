@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "ai",
+        "llm",
+        "architecture",
+        "security"
+    ],
+    "cover_alt": {
+        "en": "Stepping stones lit in teal crossing a dark river towards a closed stone gate glowing violet",
+        "ar": "أحجار عبور مضاءة بالفيروزي تقطع نهرًا مظلمًا نحو بوابة حجرية مغلقة يتوهج حولها ضوء بنفسجي"
+    },
+    "en": {
+        "title": "AI Agents in Business Workflows: Tools, Approvals and Logs",
+        "excerpt": "An agent is a model calling tools in a loop. Where agents fit business workflows, where they do not, and how to design narrow tools, approval points, step logs and evaluation before rollout.",
+        "seo_title": "AI Agents in Business Workflows: A Practical Guide",
+        "seo_description": "What an AI agent really is, which business tasks suit one, and how to design least-privilege tools, human approval points, step logs and evaluation.",
+        "focus_keyword": "AI agents in business"
+    },
+    "ar": {
+        "title": "وكلاء الذكاء الاصطناعي في سير عمل الشركات: الأدوات والموافقات والسجلات",
+        "excerpt": "الوكيل نموذج يستدعي أدوات في حلقة متكررة. متى يناسب سير العمل في الشركات ومتى لا يناسبه، وكيف تصمم أدوات ضيقة ونقاط موافقة وسجلًا لكل خطوة وتقييمًا قبل الإطلاق.",
+        "seo_title": "وكلاء الذكاء الاصطناعي في سير عمل الشركات",
+        "seo_description": "ما هو وكيل الذكاء الاصطناعي فعلًا، وأي مهام الشركات تناسبه، وكيف تصمم أدوات بأقل الصلاحيات ونقاط موافقة بشرية وسجلات للخطوات وتقييمًا قبل الإطلاق.",
+        "focus_keyword": "وكلاء الذكاء الاصطناعي"
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "laravel",
+        "php",
+        "testing"
+    ],
+    "cover_alt": {
+        "en": "A brass spirit level resting on a dark stone beam, its bubble glowing teal exactly at the centre",
+        "ar": "ميزان تسوية نحاسي على عارضة حجرية داكنة، تتوهج فقاعته بالفيروزي في المنتصف تمامًا"
+    },
+    "en": {
+        "title": "What to Test in a Laravel Application (and What to Skip)",
+        "excerpt": "Test what would hurt if it broke: business rules, permissions and tenant boundaries, money and validation at trust boundaries. Feature tests, factories, fakes and a small CI setup with Pest.",
+        "seo_title": "What to Test in Laravel with Pest",
+        "seo_description": "What to test in a Laravel app with Pest: business rules, permissions, money and validation, feature tests, factory states, fakes and a small CI workflow.",
+        "focus_keyword": "Laravel testing"
+    },
+    "ar": {
+        "title": "ماذا تختبر في تطبيق Laravel وماذا تتجاوز",
+        "excerpt": "اختبر ما سيؤلمك إن انكسر: قواعد العمل والصلاحيات وحدود المستأجرين والمال والتحقق عند حدود الثقة. اختبارات الميزات والمصانع والبدائل المزيفة وإعداد CI صغير مع Pest.",
+        "seo_title": "ماذا تختبر في Laravel باستخدام Pest",
+        "seo_description": "ماذا تختبر في تطبيق Laravel مع Pest: قواعد العمل والصلاحيات والمال والتحقق، واختبارات الميزات، وحالات المصانع، والبدائل المزيفة، وإعداد CI صغير.",
+        "focus_keyword": "اختبارات Laravel"
+    }
+}

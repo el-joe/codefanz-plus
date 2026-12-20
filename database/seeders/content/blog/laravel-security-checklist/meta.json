@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "laravel",
+        "security",
+        "checklist"
+    ],
+    "cover_alt": {
+        "en": "A heavy wooden drawbridge raised over a dark moat at night, its iron chains traced with teal light",
+        "ar": "جسر متحرك خشبي ثقيل مرفوع فوق خندق مظلم ليلًا، تتتبع سلاسله الحديدية خطوط من الضوء الفيروزي"
+    },
+    "en": {
+        "title": "A Pre-Launch Security Checklist for Laravel Applications",
+        "excerpt": "Debug mode, keys, mass assignment, policies on every route, rate limits, uploads, cookies, CSP, raw queries, secrets, dependency audits, restore drills and clean logs: what we check before a Laravel app goes live.",
+        "seo_title": "Laravel Security Checklist Before Launch",
+        "seo_description": "A practical Laravel security checklist: debug and keys, mass assignment, policies, rate limiting, uploads, cookies, CSP, raw queries, secrets and backups.",
+        "focus_keyword": "Laravel security checklist"
+    },
+    "ar": {
+        "title": "قائمة تحقق أمان تطبيقات Laravel قبل الإطلاق",
+        "excerpt": "وضع التصحيح والمفاتيح والإسناد الجماعي وفحص الصلاحيات على كل مسار وتحديد المعدل ورفع الملفات وملفات الجلسة وCSP والاستعلامات الخام والأسرار والنسخ الاحتياطي: ما نراجعه قبل إطلاق أي تطبيق Laravel.",
+        "seo_title": "قائمة تحقق أمان Laravel قبل الإطلاق",
+        "seo_description": "قائمة عملية لأمان تطبيقات Laravel: وضع التصحيح والمفاتيح، والإسناد الجماعي، والسياسات، وتحديد المعدل، ورفع الملفات، وCSP، والأسرار والنسخ الاحتياطي.",
+        "focus_keyword": "أمان تطبيقات Laravel"
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "saas",
+        "security",
+        "project-management"
+    ],
+    "cover_alt": {
+        "en": "A dark wooden apothecary cabinet with rows of small drawers, one drawer half open and glowing teal",
+        "ar": "خزانة عطّار خشبية داكنة بصفوف من الأدراج الصغيرة، أحدها مفتوح نصف فتحة ويتوهج بالفيروزي"
+    },
+    "en": {
+        "title": "Requirements You Cannot Skip When Building Clinic Software",
+        "excerpt": "One patient record, signed notes that can only be amended, allergies before prescribing, critical lab values, insurer shares, read audit trails and clinic isolation. Lessons from building Kanaf.",
+        "seo_title": "Clinic Software Requirements You Cannot Skip",
+        "seo_description": "The requirements clinic management software needs: patient identity, scheduling, signed notes, allergies, lab critical values, insurance billing and audit.",
+        "focus_keyword": "clinic software requirements"
+    },
+    "ar": {
+        "title": "متطلبات لا يمكن تجاوزها عند بناء برمجيات العيادات",
+        "excerpt": "ملف واحد لكل مريض، وملاحظات موقّعة لا يُضاف إليها إلا التعديل، والحساسية قبل الوصفة، والقيم الحرجة للتحاليل، وحصة التأمين، وسجل التدقيق، وعزل العيادات. دروس من بناء منصة كنف.",
+        "seo_title": "متطلبات برمجيات العيادات التي لا تُتجاوز",
+        "seo_description": "المتطلبات التي يحتاجها نظام إدارة العيادات: هوية المريض، والمواعيد، والملاحظات الموقّعة، والحساسية، والقيم الحرجة للتحاليل، وفوترة التأمين، والتدقيق.",
+        "focus_keyword": "برمجيات العيادات"
+    }
+}

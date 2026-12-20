@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "flutter",
+        "mobile",
+        "security",
+        "laravel"
+    ],
+    "cover_alt": {
+        "en": "A small brass key resting on dark slate in front of a glowing teal keyhole cut into a black stone wall",
+        "ar": "مفتاح نحاسي صغير على لوح من الأردواز الداكن أمام ثقب مفتاح يتوهج بالضوء الفيروزي في جدار حجري أسود"
+    },
+    "en": {
+        "title": "Secure Sign-In and Token Storage in Flutter with Laravel Sanctum",
+        "excerpt": "One Sanctum token per device, stored in the Keychain or Keystore, with expiry, sign-out everywhere and two-step verification. Plus where biometrics fit, what never to log, and when pinning pays off.",
+        "seo_title": "Secure Sign-In in Flutter with Laravel Sanctum",
+        "seo_description": "Secure sign-in in Flutter: per-device Sanctum tokens, flutter_secure_storage, expiry and sign-out everywhere, two-step verification, biometrics and pinning.",
+        "focus_keyword": "secure sign-in in Flutter"
+    },
+    "ar": {
+        "title": "تسجيل دخول آمن وتخزين الرموز في Flutter مع Laravel Sanctum",
+        "excerpt": "رمز Sanctum واحد لكل جهاز، مخزّن في Keychain أو Keystore، مع انتهاء صلاحية وخروج من كل الأجهزة وتحقق بخطوتين. ومعه مكان البصمة الصحيح، وما لا يجوز تسجيله، ومتى يستحق تثبيت الشهادات تكلفته.",
+        "seo_title": "تسجيل دخول آمن في Flutter مع Laravel Sanctum",
+        "seo_description": "تسجيل دخول آمن في Flutter: رمز Sanctum لكل جهاز، وflutter_secure_storage، وانتهاء الصلاحية والخروج من كل الأجهزة، والتحقق بخطوتين، والبصمة، وتثبيت الشهادات.",
+        "focus_keyword": "تسجيل دخول آمن في Flutter"
+    }
+}

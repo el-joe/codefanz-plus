@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * CodeFanz's real blog: thirty original articles in English and Arabic, each with a ComfyUI cover.
+ * CodeFanz's real blog: fifty original articles in English and Arabic, each with a ComfyUI cover.
  *
  * Every article lives in database/seeders/content/blog/<english-slug>/: `en.md` and `ar.md` (GitHub-flavoured
  * Markdown, rendered to HTML here and then sanitized by PostTranslation like any editor save), `meta.json` (titles,
@@ -51,6 +51,43 @@ class BlogContentSeeder extends Seeder
      */
     public const NEWEST_PUBLISHED_AT = '2026-11-18 09:00:00';
 
+    /**
+     * Publication date of the newest article in the December batch (see recentPosts()); each older one is a day earlier.
+     */
+    public const RECENT_PUBLISHED_AT = '2026-12-19 09:00:00';
+
+    /**
+     * Tags the articles use: key = English slug => [English name, Arabic name, Arabic slug].
+     *
+     * @var array<string, array{0: string, 1: string, 2: string}>
+     */
+    public const TAGS = [
+        'laravel' => ['Laravel', 'Laravel', 'laravel'],
+        'php' => ['PHP', 'PHP', 'php'],
+        'api' => ['APIs', 'واجهات API', 'واجهات-api'],
+        'performance' => ['Performance', 'الأداء', 'الأداء'],
+        'seo' => ['SEO', 'السيو', 'السيو'],
+        'flutter' => ['Flutter', 'Flutter', 'flutter'],
+        'mobile' => ['Mobile apps', 'تطبيقات الجوال', 'تطبيقات-الجوال'],
+        'ai' => ['AI', 'الذكاء الاصطناعي', 'الذكاء-الاصطناعي'],
+        'llm' => ['LLMs', 'النماذج اللغوية الكبيرة', 'النماذج-اللغوية-الكبيرة'],
+        'payments' => ['Payments', 'المدفوعات', 'المدفوعات'],
+        'ecommerce' => ['E-commerce', 'التجارة الإلكترونية', 'التجارة-الإلكترونية'],
+        'rtl' => ['RTL', 'دعم RTL', 'دعم-rtl'],
+        'arabic' => ['Arabic content', 'المحتوى العربي', 'المحتوى-العربي'],
+        'ux' => ['UX design', 'تجربة المستخدم', 'تجربة-المستخدم'],
+        'accessibility' => ['Accessibility', 'سهولة الوصول', 'سهولة-الوصول'],
+        'saas' => ['SaaS', 'منتجات SaaS', 'منتجات-saas'],
+        'project-management' => ['Project management', 'إدارة المشاريع', 'إدارة-المشاريع'],
+        'security' => ['Security', 'الأمان', 'الأمان'],
+        'architecture' => ['Software architecture', 'هندسة البرمجيات', 'هندسة-البرمجيات'],
+        'checklist' => ['Checklists', 'قوائم التحقق', 'قوائم-التحقق'],
+        'mena' => ['MENA market', 'أسواق المنطقة العربية', 'أسواق-المنطقة-العربية'],
+        'nextjs' => ['Next.js', 'Next.js', 'nextjs'],
+        'testing' => ['Testing', 'الاختبارات', 'الاختبارات'],
+        'devops' => ['Deployment & DevOps', 'النشر والتشغيل', 'النشر-والتشغيل'],
+    ];
+
     public function __construct(private StoreUploadedMedia $storeMedia, private PostRevisions $revisions) {}
 
     /**
@@ -72,6 +109,16 @@ class BlogContentSeeder extends Seeder
         config(['queue.default' => 'sync']);
 
         try {
+            // The December batch has its own dates, so adding it does not move the older articles' publication dates.
+            if ($posts === null) {
+                $recent = CarbonImmutable::parse(self::RECENT_PUBLISHED_AT);
+
+                foreach (self::recentPosts() as $position => $post) {
+                    $this->seedPost($directory, $post, $recent->subDays($position), $editor, $author, $categories, $tags);
+                    $this->command?->info("Blog: {$post[0]}");
+                }
+            }
+
             foreach ($posts ?? self::posts() as $position => $post) {
                 $this->seedPost($directory, $post, $newest->subDays(9 * $position), $editor, $author, $categories, $tags);
                 $this->command?->info("Blog: {$post[0]}");
@@ -207,33 +254,10 @@ class BlogContentSeeder extends Seeder
      */
     private function tags(): array
     {
-        $catalog = [
-            'laravel' => ['Laravel', 'Laravel', 'laravel'],
-            'php' => ['PHP', 'PHP', 'php'],
-            'api' => ['APIs', 'واجهات API', 'واجهات-api'],
-            'performance' => ['Performance', 'الأداء', 'الأداء'],
-            'seo' => ['SEO', 'السيو', 'السيو'],
-            'flutter' => ['Flutter', 'Flutter', 'flutter'],
-            'mobile' => ['Mobile apps', 'تطبيقات الجوال', 'تطبيقات-الجوال'],
-            'ai' => ['AI', 'الذكاء الاصطناعي', 'الذكاء-الاصطناعي'],
-            'llm' => ['LLMs', 'النماذج اللغوية الكبيرة', 'النماذج-اللغوية-الكبيرة'],
-            'payments' => ['Payments', 'المدفوعات', 'المدفوعات'],
-            'ecommerce' => ['E-commerce', 'التجارة الإلكترونية', 'التجارة-الإلكترونية'],
-            'rtl' => ['RTL', 'دعم RTL', 'دعم-rtl'],
-            'arabic' => ['Arabic content', 'المحتوى العربي', 'المحتوى-العربي'],
-            'ux' => ['UX design', 'تجربة المستخدم', 'تجربة-المستخدم'],
-            'accessibility' => ['Accessibility', 'سهولة الوصول', 'سهولة-الوصول'],
-            'saas' => ['SaaS', 'منتجات SaaS', 'منتجات-saas'],
-            'project-management' => ['Project management', 'إدارة المشاريع', 'إدارة-المشاريع'],
-            'security' => ['Security', 'الأمان', 'الأمان'],
-            'architecture' => ['Software architecture', 'هندسة البرمجيات', 'هندسة-البرمجيات'],
-            'checklist' => ['Checklists', 'قوائم التحقق', 'قوائم-التحقق'],
-            'mena' => ['MENA market', 'أسواق المنطقة العربية', 'أسواق-المنطقة-العربية'],
-        ];
 
         $ids = [];
 
-        foreach ($catalog as $slug => [$en, $ar, $arabicSlug]) {
+        foreach (self::TAGS as $slug => [$en, $ar, $arabicSlug]) {
             $tag = $this->findBySlug(Tag::class, $slug) ?? Tag::query()->create();
             $tag->syncTranslations([
                 'en' => ['name' => $en, 'slug' => $slug],
@@ -266,6 +290,37 @@ class BlogContentSeeder extends Seeder
     }
 
     /**
+     * The December 2026 batch, newest first: [English slug, Arabic slug, category, featured].
+     *
+     * @return list<array{0: string, 1: string, 2: string, 3?: bool}>
+     */
+    public static function recentPosts(): array
+    {
+        return [
+            ['ai-agents-in-business-workflows', 'وكلاء-الذكاء-الاصطناعي-في-سير-العمل', 'ai-integration', true],
+            ['audit-trails-in-laravel', 'سجل-تدقيق-غير-قابل-للتعديل-في-لارافيل', 'web-development'],
+            ['double-entry-ledger-for-marketplaces', 'دفتر-قيد-مزدوج-للأسواق-الإلكترونية', 'ecommerce-payments'],
+            ['dates-numbers-currencies-in-arabic-ui', 'التواريخ-والأرقام-والعملات-في-الواجهات-العربية', 'bilingual-ux'],
+            ['flutter-push-notifications', 'إشعارات-فلاتر-مع-firebase', 'mobile-apps'],
+            ['requirements-for-clinic-software', 'متطلبات-برمجيات-العيادات', 'product-delivery'],
+            ['predictable-llm-costs', 'التحكم-في-تكلفة-النماذج-اللغوية', 'ai-integration'],
+            ['laravel-security-checklist', 'قائمة-تحقق-أمان-تطبيقات-لارافيل', 'web-development'],
+            ['cash-on-delivery-without-losses', 'الدفع-عند-الاستلام-دون-خسائر', 'ecommerce-payments'],
+            ['arabic-search-that-works', 'بحث-عربي-يجد-النتائج', 'bilingual-ux'],
+            ['secure-sign-in-in-flutter', 'تسجيل-دخول-آمن-في-فلاتر', 'mobile-apps'],
+            ['estimating-a-software-project', 'تقدير-مشروع-برمجي', 'product-delivery'],
+            ['arabic-support-assistant', 'مساعد-دعم-عملاء-بالعربية', 'ai-integration'],
+            ['nextjs-frontend-for-laravel-api', 'واجهة-nextjs-أمام-api-لارافيل', 'web-development'],
+            ['preventing-overselling', 'منع-بيع-مخزون-غير-موجود', 'ecommerce-payments'],
+            ['bilingual-notifications', 'إشعارات-ورسائل-ثنائية-اللغة', 'bilingual-ux'],
+            ['fast-flutter-apps', 'تطبيقات-فلاتر-سريعة', 'mobile-apps'],
+            ['after-launch-maintenance-plan', 'خطة-الصيانة-بعد-الإطلاق', 'product-delivery'],
+            ['zero-downtime-laravel-deployments', 'نشر-لارافيل-دون-توقف', 'web-development'],
+            ['what-to-test-in-laravel', 'ماذا-تختبر-في-تطبيق-لارافيل', 'web-development'],
+        ];
+    }
+
+    /**
      * Articles, newest first: [English slug, Arabic slug, category, featured].
      *
      * @return list<array{0: string, 1: string, 2: string, 3?: bool}>
@@ -273,7 +328,7 @@ class BlogContentSeeder extends Seeder
     public static function posts(): array
     {
         return [
-            ['scoping-ai-features', 'تحديد-نطاق-ميزات-الذكاء-الاصطناعي', 'ai-integration', true],
+            ['scoping-ai-features', 'تحديد-نطاق-ميزات-الذكاء-الاصطناعي', 'ai-integration'],
             ['laravel-queues-in-production', 'طوابير-لارافيل-في-بيئة-الإنتاج', 'web-development'],
             ['choosing-a-payment-gateway-egypt-gulf', 'اختيار-بوابة-الدفع-في-مصر-والخليج', 'ecommerce-payments'],
             ['rtl-design-checklist', 'قائمة-تحقق-تصميم-الواجهات-من-اليمين-لليسار', 'bilingual-ux'],

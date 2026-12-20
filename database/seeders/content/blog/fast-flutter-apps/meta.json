@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "flutter",
+        "mobile",
+        "performance"
+    ],
+    "cover_alt": {
+        "en": "A dark metal spinning top balanced on a slate surface, trailing a smooth ring of teal light",
+        "ar": "خذروف معدني داكن يدور متوازنًا على سطح من الأردواز، تحيط به حلقة ناعمة من الضوء الفيروزي"
+    },
+    "en": {
+        "title": "Making Flutter Apps Feel Fast: A Practical Performance Guide",
+        "excerpt": "Measure in profile mode first, then fix broad rebuilds, long lists, oversized images, heavy JSON parsing, slow startup and chatty networking. The order we work in when a Flutter app feels slow.",
+        "seo_title": "Flutter Performance: Making Apps Feel Fast",
+        "seo_description": "A practical Flutter performance guide: profiling with DevTools, const and rebuilds, ListView.builder, image cacheWidth, Isolate.run, startup time and network.",
+        "focus_keyword": "Flutter performance"
+    },
+    "ar": {
+        "title": "كيف تجعل تطبيقات Flutter سريعة: دليل عملي للأداء",
+        "excerpt": "قِس أولًا في وضع Profile، ثم عالج إعادة البناء الواسعة والقوائم الطويلة والصور الكبيرة وتحليل JSON الثقيل وبطء الإقلاع وكثرة طلبات الشبكة. هذا هو الترتيب الذي نعمل به حين يبدو التطبيق بطيئًا.",
+        "seo_title": "أداء تطبيقات Flutter: دليل عملي للسرعة",
+        "seo_description": "دليل عملي لأداء تطبيقات Flutter: القياس بـ DevTools، وconst وإعادة البناء، وListView.builder، وحجم الصور، وIsolate.run، وزمن الإقلاع، وطلبات الشبكة.",
+        "focus_keyword": "أداء تطبيقات Flutter"
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "ecommerce",
+        "laravel",
+        "performance"
+    ],
+    "cover_alt": {
+        "en": "A tall glass hourglass on a dark stone ledge with a single glowing teal grain about to fall through the neck",
+        "ar": "ساعة رملية زجاجية طويلة على حافة حجرية مظلمة، وحبة فيروزية مضيئة واحدة توشك أن تسقط عبر عنقها"
+    },
+    "en": {
+        "title": "Preventing Overselling in Laravel: Stock, Locks and Reservations",
+        "excerpt": "Two buyers, one item left, two confirmations. How to stop overselling in Laravel with atomic conditional updates, row locks, checkout reservations that expire, flash sale gates and real concurrency tests.",
+        "seo_title": "Preventing Overselling in Laravel Stores",
+        "seo_description": "Prevent overselling in Laravel: atomic conditional updates, lockForUpdate in transactions, expiring stock reservations, flash sales and concurrency testing.",
+        "focus_keyword": "preventing overselling"
+    },
+    "ar": {
+        "title": "منع بيع مخزون غير موجود في Laravel: المخزون والأقفال والحجز المؤقت",
+        "excerpt": "مشتريان وقطعة واحدة متبقية وتأكيدان. كيف تمنع بيع ما ليس في المخزون في Laravel بالتحديث الشرطي الذري وقفل الصفوف وحجز مؤقت ينتهي أثناء الدفع وبوابة للعروض السريعة واختبارات تزامن حقيقية.",
+        "seo_title": "منع بيع مخزون غير موجود في متاجر Laravel",
+        "seo_description": "كيف تمنع بيع مخزون غير موجود في Laravel: التحديث الشرطي الذري، وlockForUpdate داخل المعاملات، والحجز المؤقت للمخزون، والعروض السريعة، واختبار التزامن.",
+        "focus_keyword": "منع بيع مخزون غير موجود"
+    }
+}

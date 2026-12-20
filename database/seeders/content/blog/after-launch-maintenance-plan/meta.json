@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "project-management",
+        "security",
+        "saas"
+    ],
+    "cover_alt": {
+        "en": "A carefully pruned bonsai tree on a dark stone table under a single pool of teal light",
+        "ar": "شجرة بونساي مقلّمة بعناية على طاولة حجرية داكنة تحت بقعة واحدة من الضوء الفيروزي"
+    },
+    "en": {
+        "title": "What a Good Maintenance Plan Covers After Launch",
+        "excerpt": "Security patches, framework upgrades before support ends, monitoring, backups you have actually restored, bug response times by severity, a small improvement budget and running costs. A plan you can check.",
+        "seo_title": "Software Maintenance Plan After Launch",
+        "seo_description": "What a software maintenance plan should cover: dependency updates, framework support windows, monitoring, restore drills, bug severity and running costs.",
+        "focus_keyword": "software maintenance plan"
+    },
+    "ar": {
+        "title": "ما الذي تغطيه خطة الصيانة الجيدة بعد الإطلاق",
+        "excerpt": "إصلاحات أمنية، وترقية أطر العمل قبل نهاية دعمها، ومراقبة، ونسخ احتياطية جُرّبت استعادتها فعلًا، وأوقات استجابة للأخطاء حسب الخطورة، وميزانية صغيرة للتحسينات، وتكاليف التشغيل. خطة يمكن التحقق منها.",
+        "seo_title": "خطة صيانة البرمجيات بعد الإطلاق",
+        "seo_description": "ما الذي يجب أن تغطيه خطة صيانة البرمجيات بعد الإطلاق: تحديث الحزم، ونوافذ دعم أطر العمل، والمراقبة، وتجارب الاستعادة، وخطورة الأخطاء، وتكاليف التشغيل.",
+        "focus_keyword": "خطة الصيانة"
+    }
+}

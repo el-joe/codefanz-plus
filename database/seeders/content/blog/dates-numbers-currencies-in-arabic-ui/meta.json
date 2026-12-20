@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "rtl",
+        "arabic",
+        "ux",
+        "mena"
+    ],
+    "cover_alt": {
+        "en": "An antique brass astrolabe on a dark stone ledge, its engraved rings lit by teal light under a deep violet sky",
+        "ar": "إسطرلاب نحاسي عتيق على حافة حجرية داكنة، حلقاته المنقوشة مضاءة بضوء فيروزي تحت سماء بنفسجية عميقة"
+    },
+    "en": {
+        "title": "Dates, Numbers and Currencies in Arabic Interfaces",
+        "excerpt": "Arabic-Indic or Latin digits, where the currency goes, Gregorian or Hijri, time zones, and keeping phone numbers readable in RTL text. Practical formatting decisions with Intl, PHP intl and Carbon.",
+        "seo_title": "Dates, Numbers and Currencies in Arabic UI",
+        "seo_description": "How to format numbers, currencies and dates in Arabic interfaces: digit choice by market, Hijri calendars, time zones, bidi isolation, Intl and PHP intl.",
+        "focus_keyword": "Arabic number formatting"
+    },
+    "ar": {
+        "title": "التواريخ والأرقام والعملات في الواجهات العربية",
+        "excerpt": "الأرقام المشرقية أم اللاتينية، وموضع العملة، والتقويم الميلادي أو الهجري، والمناطق الزمنية، ووضوح أرقام الهواتف داخل النص العربي. قرارات تنسيق عملية مع Intl وامتداد intl في PHP وCarbon.",
+        "seo_title": "التواريخ والأرقام والعملات في الواجهات العربية",
+        "seo_description": "كيف تنسّق الأرقام والعملات والتواريخ في الواجهات العربية: اختيار الأرقام حسب السوق، والتقويم الهجري، والمناطق الزمنية، وعزل الاتجاه، وIntl وPHP intl.",
+        "focus_keyword": "تنسيق الأرقام في الواجهات العربية"
+    }
+}

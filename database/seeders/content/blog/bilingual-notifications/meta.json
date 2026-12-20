@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "arabic",
+        "ux",
+        "laravel"
+    ],
+    "cover_alt": {
+        "en": "A wax-sealed envelope resting on a dark stone windowsill at night, its seal glowing teal against a violet sky",
+        "ar": "ظرف مختوم بالشمع على حافة نافذة حجرية داكنة ليلًا، يتوهج ختمه بالفيروزي أمام سماء بنفسجية"
+    },
+    "en": {
+        "title": "Bilingual Emails, SMS and Push Notifications in Laravel",
+        "excerpt": "Send every notification in the language each user chose, not the language of the current request. Locale preferences in Laravel, RTL-safe HTML email, Arabic SMS length and push titles that match.",
+        "seo_title": "Bilingual Notifications in Laravel: Email, SMS, Push",
+        "seo_description": "How to send bilingual email, SMS and push notifications in Laravel: HasLocalePreference, RTL-safe email templates, Arabic SMS segments and testing both.",
+        "focus_keyword": "bilingual notifications"
+    },
+    "ar": {
+        "title": "إشعارات ورسائل ثنائية اللغة في Laravel: البريد والرسائل القصيرة والجوال",
+        "excerpt": "أرسل كل إشعار باللغة التي اختارها المستخدم لا بلغة الطلب الحالي. تفضيل اللغة في Laravel، وبريد HTML يصمد مع الاتجاه من اليمين لليسار، وطول الرسائل القصيرة العربية، وعناوين إشعارات الجوال.",
+        "seo_title": "إشعارات ثنائية اللغة في Laravel",
+        "seo_description": "كيف ترسل البريد والرسائل القصيرة وإشعارات الجوال بلغتين في Laravel: تفضيل اللغة، وقوالب بريد تدعم العربية، ومقاطع الرسائل العربية، واختبار اللغتين.",
+        "focus_keyword": "إشعارات ثنائية اللغة"
+    }
+}

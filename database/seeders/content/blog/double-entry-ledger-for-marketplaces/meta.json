@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "payments",
+        "ecommerce",
+        "architecture",
+        "laravel"
+    ],
+    "cover_alt": {
+        "en": "An open ledger book with blank pages on a dark stone lectern, lit from above by a single teal beam",
+        "ar": "دفتر حسابات مفتوح بصفحات فارغة على منصة حجرية داكنة، يضيئه من الأعلى شعاع فيروزي واحد"
+    },
+    "en": {
+        "title": "A Double-Entry Ledger for Marketplaces in Laravel",
+        "excerpt": "Why a balance column fails, and how accounts, journal entries and zero-sum lines fix it. Integer money, immutable corrections, idempotency keys, two-person payouts and reconciliation, with a Laravel schema.",
+        "seo_title": "Double-Entry Ledger for Marketplaces in Laravel",
+        "seo_description": "Build a double-entry ledger for a marketplace in Laravel: zero-sum entries, integer money, reversals, idempotency keys, two-person payouts and reconciliation.",
+        "focus_keyword": "double-entry ledger"
+    },
+    "ar": {
+        "title": "دفتر قيد مزدوج للأسواق الإلكترونية في Laravel",
+        "excerpt": "لماذا ينهار عمود الرصيد، وكيف تحل الحسابات والقيود والأسطر متوازنة المجموع المشكلة: المال بأعداد صحيحة، والتصحيح بقيود جديدة، ومفاتيح منع التكرار، والدفعات بشخصين، والمطابقة، مع بنية جداول في Laravel.",
+        "seo_title": "دفتر القيد المزدوج للأسواق الإلكترونية في Laravel",
+        "seo_description": "كيف تبني دفتر قيد مزدوج لسوق إلكتروني في Laravel: قيود مجموعها صفر، ومبالغ بأعداد صحيحة، وقيود عكسية، ومفاتيح منع التكرار، ودفعات بشخصين، ومطابقة.",
+        "focus_keyword": "دفتر القيد المزدوج"
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "ai",
+        "llm",
+        "saas"
+    ],
+    "cover_alt": {
+        "en": "A brass water clock on a dark stone plinth, its glass vessel releasing teal drops at a steady measured rate",
+        "ar": "ساعة مائية نحاسية على قاعدة حجرية داكنة، يقطر وعاؤها الزجاجي قطرات فيروزية بمعدل ثابت ومحسوب"
+    },
+    "en": {
+        "title": "Keeping LLM Costs Predictable in Production",
+        "excerpt": "Where LLM costs really come from, and how to keep them predictable: smaller models per task, prompt caching, batch work, output limits, answer caching, tenant budgets with reservations, and alerts.",
+        "seo_title": "Keeping LLM Costs Predictable in Production",
+        "seo_description": "How to control LLM costs in production: token drivers, model choice, prompt caching, batching, output limits, per-tenant budgets, reservations and alerts.",
+        "focus_keyword": "LLM costs"
+    },
+    "ar": {
+        "title": "كيف تبقي تكلفة النماذج اللغوية متوقعة في بيئة الإنتاج",
+        "excerpt": "من أين تأتي تكلفة النماذج اللغوية فعلًا، وكيف تبقيها متوقعة: نموذج أصغر لكل مهمة، والتخزين المؤقت للتعليمات، والدفعات، وحدود المخرجات، وميزانيات المستأجرين مع الحجز المسبق، والتنبيهات.",
+        "seo_title": "التحكم في تكلفة النماذج اللغوية في الإنتاج",
+        "seo_description": "كيف تتحكم في تكلفة النماذج اللغوية: مصادر استهلاك الرموز، واختيار النموذج، والتخزين المؤقت، والدفعات، وحدود المخرجات، وميزانيات المستأجرين والتنبيهات.",
+        "focus_keyword": "تكلفة النماذج اللغوية"
+    }
+}

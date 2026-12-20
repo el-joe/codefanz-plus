@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "arabic",
+        "laravel",
+        "ux"
+    ],
+    "cover_alt": {
+        "en": "A single glowing teal pearl among dark river pebbles, picked out by a narrow beam of light",
+        "ar": "لؤلؤة واحدة تتوهج بالضوء الفيروزي بين حصى نهري داكن، يلتقطها شعاع ضوء ضيق"
+    },
+    "en": {
+        "title": "Arabic Search That Finds Things: Normalisation, Scout and Synonyms",
+        "excerpt": "Why Arabic search misses products and how to fix it: normalising alef, ta marbuta, ya and digits, the limits of MySQL full-text, Laravel Scout with Meilisearch, synonyms and real queries.",
+        "seo_title": "Arabic Search in Laravel: Normalisation and Scout",
+        "seo_description": "Make Arabic search find products: normalise letters and digits, know MySQL FULLTEXT limits, use Laravel Scout with Meilisearch, synonyms and real-query tests.",
+        "focus_keyword": "Arabic search"
+    },
+    "ar": {
+        "title": "بحث عربي يجد النتائج: توحيد النص وScout والمرادفات",
+        "excerpt": "لماذا يفوّت البحث العربي المنتجات وكيف تصلحه: توحيد الألف والتاء المربوطة والياء والأرقام، وحدود بحث النص الكامل في MySQL، وLaravel Scout مع Meilisearch، والمرادفات، وعمليات البحث الحقيقية.",
+        "seo_title": "البحث العربي في Laravel: توحيد النص وScout",
+        "seo_description": "اجعل البحث العربي يجد المنتجات: وحّد الحروف والأرقام، واعرف حدود FULLTEXT في MySQL، واستخدم Laravel Scout مع Meilisearch والمرادفات واختبر ببحث حقيقي.",
+        "focus_keyword": "البحث العربي"
+    }
+}

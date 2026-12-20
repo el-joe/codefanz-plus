@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "laravel",
+        "nextjs",
+        "api",
+        "architecture"
+    ],
+    "cover_alt": {
+        "en": "A covered glass walkway linking two dark buildings at night, lit along its length in teal",
+        "ar": "ممر زجاجي مسقوف يصل بين مبنيين مظلمين ليلًا، يضيئه الفيروزي على امتداده"
+    },
+    "en": {
+        "title": "A Next.js Front End for a Laravel API: Auth, Locales and Caching",
+        "excerpt": "Proxy the API through Next.js so Sanctum cookies and CSRF just work, forward the session from server components, route /ar and /en, keep personal data out of caches and handle 401s in one place.",
+        "seo_title": "Next.js Front End for a Laravel API",
+        "seo_description": "How to put Next.js App Router in front of a Laravel API: a same-origin proxy for Sanctum, tokens for mobile, server components, locales, caching and errors.",
+        "focus_keyword": "Next.js with Laravel API"
+    },
+    "ar": {
+        "title": "واجهة Next.js أمام API في Laravel: المصادقة واللغات والتخزين المؤقت",
+        "excerpt": "مرّر الواجهة البرمجية عبر Next.js لتعمل ملفات Sanctum وحماية CSRF دون عناء، ومرّر الجلسة من مكوّنات الخادم، ووجّه المسارات بين /ar و/en، وأبعد البيانات الشخصية عن التخزين المؤقت.",
+        "seo_title": "واجهة Next.js أمام API مبنية بـ Laravel",
+        "seo_description": "كيف تضع App Router في Next.js أمام API في Laravel: وسيط على الأصل نفسه لـ Sanctum، ورموز للجوال، ومكوّنات الخادم، واللغات، والتخزين المؤقت والأخطاء.",
+        "focus_keyword": "Next.js مع Laravel"
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "ai",
+        "llm",
+        "arabic",
+        "ux"
+    ],
+    "cover_alt": {
+        "en": "A brass hand bell resting on a dark wooden reception counter under a single beam of teal light",
+        "ar": "جرس يدوي نحاسي على مكتب استقبال خشبي داكن تحت شعاع واحد من الضوء الفيروزي"
+    },
+    "en": {
+        "title": "Building an Arabic Customer-Support Assistant That Customers Trust",
+        "excerpt": "Dialects in questions, clear Arabic in answers, replies grounded in your own help content, honest refusals, handover to a human with full context, privacy, and testing on real customer questions.",
+        "seo_title": "Building an Arabic Customer-Support AI Assistant",
+        "seo_description": "How to build an Arabic customer-support assistant: dialects and MSA, answers from your help content, scope and refusals, human handover, privacy and evaluation.",
+        "focus_keyword": "Arabic customer support assistant"
+    },
+    "ar": {
+        "title": "بناء مساعد عربي لخدمة العملاء يثق به العملاء",
+        "excerpt": "لهجات في الأسئلة وعربية واضحة في الإجابات، وردود مبنية على محتوى المساعدة الخاص بك، ورفض صريح، وتحويل إلى موظف مع السياق كاملًا، وخصوصية، واختبار بأسئلة عملاء حقيقية.",
+        "seo_title": "بناء مساعد ذكاء اصطناعي عربي لخدمة العملاء",
+        "seo_description": "كيف تبني مساعدًا عربيًا لخدمة العملاء: اللهجات والفصحى، والإجابة من محتوى المساعدة، والنطاق والرفض، والتحويل إلى موظف بشري، والخصوصية، والتقييم.",
+        "focus_keyword": "مساعد خدمة العملاء بالعربية"
+    }
+}

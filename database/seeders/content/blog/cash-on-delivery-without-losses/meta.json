@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "ecommerce",
+        "payments",
+        "mena"
+    ],
+    "cover_alt": {
+        "en": "A locked steel cash box on a dark warehouse loading dock, its edges caught by a thin line of teal light",
+        "ar": "صندوق نقود فولاذي مقفل على رصيف تحميل مظلم في مستودع، تلتقط حوافه خطًا رفيعًا من الضوء الفيروزي"
+    },
+    "en": {
+        "title": "Cash on Delivery in Egypt and the Gulf Without Losing Money",
+        "excerpt": "Confirm orders before shipping, set limits for new customers, take a deposit or delivery fee upfront, track refusals, reconcile courier cash daily and make online payment the easier choice.",
+        "seo_title": "Cash on Delivery Without Losses: Egypt and the Gulf",
+        "seo_description": "How to run cash on delivery in Egypt and the Gulf without losses: order confirmation, limits, prepayment, refusals, courier cash reconciliation, risk signals.",
+        "focus_keyword": "cash on delivery"
+    },
+    "ar": {
+        "title": "الدفع عند الاستلام في مصر والخليج دون خسائر",
+        "excerpt": "أكّد الطلبات قبل الشحن، وضع حدودًا للعملاء الجدد، واطلب عربونًا أو رسوم التوصيل مقدمًا، وتابع الرفض، وطابق نقود شركات الشحن يوميًا، واجعل الدفع الإلكتروني الخيار الأسهل.",
+        "seo_title": "الدفع عند الاستلام دون خسائر في مصر والخليج",
+        "seo_description": "كيف تدير الدفع عند الاستلام في مصر والخليج دون خسائر: تأكيد الطلبات، والحدود، والدفع المسبق، والرفض، ومطابقة نقود شركات الشحن، وإشارات الخطر.",
+        "focus_keyword": "الدفع عند الاستلام"
+    }
+}

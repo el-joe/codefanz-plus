@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "laravel",
+        "security",
+        "architecture"
+    ],
+    "cover_alt": {
+        "en": "A tall, smooth black stone obelisk in a dark courtyard, a single line of teal light running down one edge",
+        "ar": "مسلة حجرية سوداء ملساء في فناء مظلم، يمتد خط واحد من الضوء الفيروزي على إحدى حوافها"
+    },
+    "en": {
+        "title": "Building an Append-Only Audit Trail in Laravel",
+        "excerpt": "Record who opened a record, not only who changed it. What to store, how to make the table refuse edits, why the entry belongs in the same transaction, break-glass access and the tests that prove it.",
+        "seo_title": "Append-Only Audit Trail in Laravel",
+        "seo_description": "Build an append-only audit trail in Laravel: record reads and changes, keep secrets out of diffs, block updates in the database, and test the guarantees.",
+        "focus_keyword": "audit trail in Laravel"
+    },
+    "ar": {
+        "title": "بناء سجل تدقيق غير قابل للتعديل في Laravel",
+        "excerpt": "سجّل من فتح السجل لا من عدّله فقط. ماذا تخزّن، وكيف تجعل الجدول يرفض التعديل، ولماذا يُكتب القيد داخل المعاملة نفسها، والوصول الطارئ، والاختبارات التي تثبت ذلك.",
+        "seo_title": "سجل تدقيق غير قابل للتعديل في Laravel",
+        "seo_description": "كيف تبني سجل تدقيق في Laravel يسجّل القراءة والتعديل، ويستبعد الأسرار من الفروق، ويمنع التحديث والحذف في قاعدة البيانات، مع اختبارات تثبت ذلك.",
+        "focus_keyword": "سجل التدقيق في Laravel"
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "project-management",
+        "checklist",
+        "architecture"
+    ],
+    "cover_alt": {
+        "en": "A brass surveyor's theodolite on a tripod at the edge of a dark hill, aimed across a misty valley toward distant peaks lit in teal",
+        "ar": "جهاز مساحة نحاسي على حامل ثلاثي عند حافة تل مظلم، موجّه عبر وادٍ ضبابي نحو قمم بعيدة مضاءة بالفيروزي"
+    },
+    "en": {
+        "title": "How We Estimate a Software Project",
+        "excerpt": "Break the scope into screens, estimate in ranges, write down assumptions, spike the risky parts and add the work people forget. How an estimate becomes a fixed price or a time-and-materials plan.",
+        "seo_title": "How to Estimate a Software Project Honestly",
+        "seo_description": "How we estimate software projects: scope breakdown, ranges instead of single numbers, assumptions, spikes, hidden work, contingency and change requests.",
+        "focus_keyword": "software project estimate"
+    },
+    "ar": {
+        "title": "كيف نقدّر مشروعًا برمجيًا",
+        "excerpt": "قسّم النطاق إلى شاشات، وقدّر بنطاقات، واكتب الافتراضات، واختبر الأجزاء الخطرة أولًا، وأضف العمل الذي ينساه الناس. وكيف يتحول التقدير إلى سعر ثابت أو خطة بنظام الوقت والمواد.",
+        "seo_title": "كيف تقدّر تكلفة ومدة مشروع برمجي",
+        "seo_description": "كيف نقدّر المشاريع البرمجية: تقسيم النطاق، والنطاقات بدل الأرقام المفردة، والافتراضات، والتجارب الاستكشافية، والعمل الخفي، وهامش الطوارئ، وطلبات التغيير.",
+        "focus_keyword": "تقدير مشروع برمجي"
+    }
+}

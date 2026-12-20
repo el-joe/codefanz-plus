@@ -1,0 +1,25 @@
+{
+    "tags": [
+        "laravel",
+        "devops",
+        "checklist"
+    ],
+    "cover_alt": {
+        "en": "A railway switch on dark tracks at night, the rail of the new route glowing teal",
+        "ar": "محوّل سكة حديدية على قضبان مظلمة ليلًا، يتوهج قضيب المسار الجديد بالفيروزي"
+    },
+    "en": {
+        "title": "Zero-Downtime Laravel Deployments: A Practical Sequence",
+        "excerpt": "Release directories and an atomic symlink switch, dependencies built off to the side, expand-and-contract migrations, OPcache reloads, queue restarts, a health check and a rollback that leaves the database alone.",
+        "seo_title": "Zero-Downtime Laravel Deployments",
+        "seo_description": "Deploy Laravel without downtime: release directories, atomic symlink switch, expand and contract migrations, PHP-FPM reloads, queue restarts and safe rollback.",
+        "focus_keyword": "zero-downtime Laravel deployment"
+    },
+    "ar": {
+        "title": "نشر تطبيقات Laravel دون توقف: تسلسل عملي",
+        "excerpt": "مجلدات إصدارات وانتقال ذرّي عبر رابط رمزي، وبناء الاعتماديات جانبًا، وترحيلات على مراحل التوسيع والتقليص، وإعادة تحميل OPcache والطابور، وفحص سلامة، وتراجع لا يلمس قاعدة البيانات.",
+        "seo_title": "نشر تطبيقات Laravel دون توقف",
+        "seo_description": "كيف تنشر تطبيق Laravel دون توقف: مجلدات الإصدارات، والانتقال الذرّي، وترحيلات التوسيع والتقليص، وإعادة تحميل PHP-FPM، والطابور، والتراجع الآمن.",
+        "focus_keyword": "نشر Laravel دون توقف"
+    }
+}
