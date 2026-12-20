@@ -1,0 +1,25 @@
+<?php
+
+test('URLs of the previous website redirect permanently to the pages that replaced them', function (string $old, string $new) {
+    $this->get($old)->assertStatus(301)->assertRedirect($new);
+})->with([
+    ['/blogs', '/en/blog'],
+    ['/blogs/some-old-article', '/en/blog'],
+    ['/projects', '/en/portfolio'],
+    ['/projects/mohaasebcom-1767026626', '/en/portfolio/mohaaseb'],
+    ['/projects/another-old-project', '/en/portfolio'],
+    ['/services', '/en/services'],
+    ['/services/technical-support', '/en/services/maintenance-support'],
+    ['/services/digital-marketing-seo', '/en/services'],
+    ['/services/web-development', '/en/services/web-development'],
+    ['/jobs', '/en/careers'],
+    ['/faqs', '/en/faq'],
+    ['/contact-us', '/en/contact'],
+    ['/about-us', '/en/about'],
+    ['/team', '/en/about'],
+]);
+
+test('localized pages are not caught by the old-site redirects', function () {
+    $this->get('/en/services')->assertStatus(200);
+    $this->get('/ar/blog')->assertStatus(200);
+});

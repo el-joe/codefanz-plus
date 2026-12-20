@@ -31,6 +31,23 @@ Route::get('/', function (Request $request) {
     return redirect()->route('home', ['locale' => in_array($locale, $available, true) ? $locale : Language::defaultCode()]);
 });
 
+// URLs of the previous website that Google and old links still point to: send them, permanently, to the English page
+// that replaced them, so they stop failing as 404s and keep their link value.
+Route::permanentRedirect('/blogs', '/en/blog');
+Route::permanentRedirect('/blogs/{any}', '/en/blog')->where('any', '.*');
+Route::permanentRedirect('/projects', '/en/portfolio');
+Route::permanentRedirect('/projects/{project}', '/en/portfolio/mohaaseb')->where('project', 'mohaaseb[a-z0-9-]*');
+Route::permanentRedirect('/projects/{any}', '/en/portfolio')->where('any', '.*');
+Route::permanentRedirect('/services', '/en/services');
+Route::permanentRedirect('/services/technical-support', '/en/services/maintenance-support');
+Route::permanentRedirect('/services/digital-marketing-seo', '/en/services');
+Route::permanentRedirect('/services/{slug}', '/en/services/{slug}')->where('slug', '[a-z0-9-]+');
+Route::permanentRedirect('/jobs', '/en/careers');
+Route::permanentRedirect('/faqs', '/en/faq');
+Route::permanentRedirect('/contact-us', '/en/contact');
+Route::permanentRedirect('/about-us', '/en/about');
+Route::permanentRedirect('/team', '/en/about');
+
 Route::post('/locale/{code}', LocaleController::class)
     ->where('code', '[a-z]{2}')
     ->middleware('throttle:30,1')
