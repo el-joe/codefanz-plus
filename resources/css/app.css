@@ -1034,7 +1034,8 @@
     }
 
     .prose-article :not(pre) > code {
-        @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-fg;
+        /* Long identifiers wrap instead of pushing the page wider than a phone screen. */
+        @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-fg wrap-anywhere;
     }
 
     .prose-article pre {
@@ -1069,6 +1070,13 @@
 
     .prose-article table {
         @apply w-full border-collapse text-sm;
+    }
+
+    /* On phones a wide table scrolls inside its own box instead of widening the whole page. */
+    @media (width < 48rem) {
+        .prose-article table {
+            @apply block max-w-full overflow-x-auto;
+        }
     }
 
     .prose-article th,
