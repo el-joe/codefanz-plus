@@ -48,6 +48,14 @@ Route::permanentRedirect('/contact-us', '/en/contact');
 Route::permanentRedirect('/about-us', '/en/about');
 Route::permanentRedirect('/team', '/en/about');
 
+// Case studies that were replaced by newer ones (PortfolioContentSeeder::RETIRED_SLUGS).
+Route::permanentRedirect('/en/portfolio/noon-plus', '/en/portfolio/marketx');
+Route::permanentRedirect('/ar/portfolio/نون-بلس', '/ar/portfolio/ماركت-إكس');
+Route::permanentRedirect('/en/portfolio/multi-country-marketplace', '/en/portfolio/nawy-marketplace');
+Route::permanentRedirect('/ar/portfolio/سوق-إلكتروني-متعدد-الدول', '/ar/portfolio/ناوي-سوق-إلكتروني-متعدد-البائعين');
+Route::permanentRedirect('/en/portfolio/removed-project', '/en/portfolio/removed-project');
+Route::permanentRedirect('/ar/portfolio/منصة-removed-project-لإنشاء-المتاجر', '/ar/portfolio/منصة-removed-project');
+
 Route::post('/locale/{code}', LocaleController::class)
     ->where('code', '[a-z]{2}')
     ->middleware('throttle:30,1')
