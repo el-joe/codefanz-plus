@@ -1,0 +1,26 @@
+{
+    "tags": [
+        "payments",
+        "laravel",
+        "api",
+        "mena"
+    ],
+    "cover_alt": {
+        "en": "A brass pipe meeting the mouth of a copper tube on a dark stone floor, a ring of teal light glowing where they connect",
+        "ar": "أنبوب نحاسي أصفر يلتقي بفوهة أنبوب نحاسي على أرضية حجرية داكنة، وحلقة من الضوء الفيروزي تتوهج عند نقطة الاتصال"
+    },
+    "en": {
+        "title": "Integrating Paymob with Laravel: A Practical Guide",
+        "excerpt": "Create payments with Paymob's Intention API, choose redirect or embedded checkout, verify the HMAC on callbacks, keep order states idempotent, then test, refund and go live from a Laravel app.",
+        "seo_title": "Paymob Laravel Integration: A Practical Guide",
+        "seo_description": "Integrate Paymob with Laravel: the Intention API, unified checkout, HMAC-SHA512 callback verification, idempotent webhooks, test mode, refunds and going live.",
+        "focus_keyword": "Paymob Laravel integration"
+    },
+    "ar": {
+        "title": "ربط Paymob مع Laravel: دليل عملي",
+        "excerpt": "أنشئ عمليات الدفع عبر Intention API من Paymob، واختر بين التحويل والدفع المضمّن، وتحقق من الـ HMAC في ردود الاستدعاء، واحمِ حالات الطلب من التكرار، ثم اختبر واسترد وانطلق من تطبيق Laravel.",
+        "seo_title": "ربط Paymob مع Laravel: دليل عملي للمطورين",
+        "seo_description": "كيف تربط Paymob مع Laravel: إنشاء الدفع عبر Intention API وصفحة الدفع الموحّدة والتحقق من HMAC-SHA512 ومنع التكرار ووضع الاختبار والاسترداد والإطلاق.",
+        "focus_keyword": "ربط Paymob مع Laravel"
+    }
+}

@@ -10,17 +10,17 @@
         "ar": "شريط من الحرير الداكن ينساب كضربة فرشاة، مضاء بالنيلي والفيروزي بحافة كهرمانية رفيعة"
     },
     "en": {
-        "title": "Arabic Typography on the Web: Fonts, Sizes and Spacing",
-        "excerpt": "How to choose an Arabic web font, pair it with Latin, set size and line height per language, avoid letter-spacing and fake italics, and load fonts efficiently with unicode-range.",
-        "seo_title": "Arabic Typography on the Web: A Practical Guide",
-        "seo_description": "Choose Arabic web fonts, pair them with Latin, tune size and line height with :lang(ar), avoid clipped diacritics and split fonts with unicode-range.",
-        "focus_keyword": "Arabic typography"
+        "title": "Arabic Fonts for Websites: Choosing, Pairing and Loading Them",
+        "excerpt": "The best Arabic fonts for websites and what each suits, how to pair Arabic with Latin, set size and line height per language, avoid letter-spacing and fake italics, and load fonts with unicode-range.",
+        "seo_title": "Best Arabic Fonts for Websites: A Practical Guide",
+        "seo_description": "The best free Arabic fonts for websites, from Noto and IBM Plex to Cairo, Tajawal and Readex Pro, and how to pair, size and load them with :lang(ar).",
+        "focus_keyword": "Arabic fonts for websites"
     },
     "ar": {
-        "title": "الخطوط العربية على الويب: الاختيار والأحجام والتباعد",
-        "excerpt": "كيف تختار خطًا عربيًا للويب، وتزاوجه مع خط لاتيني، وتضبط الحجم وارتفاع السطر لكل لغة، وتتجنب تباعد الحروف والمائل المزيف، وتحمّل الخطوط بكفاءة عبر unicode-range.",
-        "seo_title": "الخطوط العربية على الويب: دليل عملي",
-        "seo_description": "دليل عملي لاختيار الخطوط العربية على الويب ومزاوجتها مع اللاتينية، وضبط الحجم وارتفاع السطر، وتجنب قص الحركات، وتحميل الخطوط بكفاءة.",
-        "focus_keyword": "الخطوط العربية على الويب"
+        "title": "الخطوط العربية للمواقع: الاختيار والمزاوجة والتحميل",
+        "excerpt": "أفضل الخطوط العربية للمواقع وما يناسبه كل منها، وكيف تزاوج العربي مع اللاتيني، وتضبط الحجم وارتفاع السطر لكل لغة، وتتجنب تباعد الحروف والمائل المزيف، وتحمّل الخطوط بكفاءة عبر unicode-range.",
+        "seo_title": "أفضل الخطوط العربية للمواقع: دليل عملي",
+        "seo_description": "أفضل الخطوط العربية المجانية للمواقع مثل Noto وIBM Plex وCairo وTajawal وAlmarai، وكيف تزاوجها وتضبط أحجامها وتحمّلها بكفاءة عبر :lang(ar) وunicode-range.",
+        "focus_keyword": "الخطوط العربية للمواقع"
     }
 }

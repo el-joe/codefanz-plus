@@ -9,17 +9,17 @@
         "ar": "صف من الكرات الزجاجية يسير على مسار معدني منحنٍ، وإحداها تلمع بضوء كهرماني دافئ"
     },
     "en": {
-        "title": "Running Laravel Queues Reliably in Production",
-        "excerpt": "Drivers, supervised workers, timeouts, idempotent jobs and failure handling: the practical decisions that keep Laravel queues reliable once real customers depend on them.",
-        "seo_title": "Running Laravel Queues in Production",
-        "seo_description": "A practical guide to Laravel queues in production: drivers, Supervisor, worker flags, retry_after vs timeout, idempotent jobs and failed jobs.",
+        "title": "Laravel Queues in Production: Workers, Restarts and Retries",
+        "excerpt": "How Laravel queues work (ShouldQueue and Queueable), choosing a driver, supervised workers, php artisan queue:restart on deploy, retry_after vs timeout, idempotent jobs and failed jobs.",
+        "seo_title": "Laravel Queues in Production: A Practical Guide",
+        "seo_description": "Laravel queues in production: ShouldQueue and Queueable, drivers, Supervisor, queue:restart on every deploy, retry_after vs timeout and idempotent jobs.",
         "focus_keyword": "Laravel queues"
     },
     "ar": {
-        "title": "تشغيل طوابير Laravel بموثوقية في بيئة الإنتاج",
-        "excerpt": "اختيار المشغّل، وإدارة العمّال، وضبط المهلات، وكتابة مهام آمنة عند التكرار، والتعامل مع الفشل: قرارات عملية تجعل طوابير Laravel موثوقة حين يعتمد عليها عملاؤك.",
-        "seo_title": "طوابير Laravel في بيئة الإنتاج",
-        "seo_description": "دليل عملي لتشغيل طوابير Laravel في بيئة الإنتاج: المشغّلات وSupervisor وخيارات العامل وretry_after والمهام الآمنة عند التكرار.",
+        "title": "طوابير Laravel في بيئة الإنتاج: العمّال وإعادة التشغيل وإعادة المحاولة",
+        "excerpt": "كيف تعمل طوابير Laravel (ShouldQueue وQueueable)، واختيار المشغّل، وإدارة العمّال، وتشغيل php artisan queue:restart مع كل نشر، وretry_after والمهلة، والمهام الآمنة عند التكرار.",
+        "seo_title": "طوابير Laravel في بيئة الإنتاج: دليل عملي",
+        "seo_description": "طوابير Laravel في بيئة الإنتاج: ShouldQueue وQueueable والمشغّلات وSupervisor وqueue:restart مع كل نشر وretry_after والمهام الآمنة عند تكرار التنفيذ.",
         "focus_keyword": "طوابير Laravel"
     }
 }

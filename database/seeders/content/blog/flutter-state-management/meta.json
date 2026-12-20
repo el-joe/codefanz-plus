@@ -9,17 +9,17 @@
         "ar": "مكعبات زجاجية تطفو في الظلام وتتصل بخيوط ضوئية بمكعب نيلي مضيء"
     },
     "en": {
-        "title": "Flutter State Management: Provider, Riverpod or Bloc?",
-        "excerpt": "Provider, Riverpod or Bloc? A practical comparison of Flutter state management options by concept, team fit, testability and boilerplate, with short Cubit and Riverpod examples.",
-        "seo_title": "Flutter State Management: Provider vs Riverpod vs Bloc",
-        "seo_description": "Compare setState, Provider, Riverpod and Bloc/Cubit for Flutter apps: when each fits, how to test it, and how to keep business logic out of widgets.",
+        "title": "Flutter State Management: BLoC vs Provider vs Riverpod",
+        "excerpt": "BLoC vs Provider vs Riverpod: a practical comparison of Flutter state management by concept, team fit, testability and boilerplate, with a side-by-side table and short Cubit and Riverpod examples.",
+        "seo_title": "Flutter BLoC vs Provider vs Riverpod: How to Choose",
+        "seo_description": "Flutter BLoC vs Provider vs Riverpod compared side by side: how each manages state, boilerplate, testing, team fit, and when to choose Bloc over Provider.",
         "focus_keyword": "Flutter state management"
     },
     "ar": {
-        "title": "إدارة الحالة في Flutter: Provider أم Riverpod أم Bloc؟",
-        "excerpt": "Provider أم Riverpod أم Bloc؟ مقارنة عملية بين أساليب إدارة الحالة في Flutter من حيث الفكرة وملاءمتها للفريق وسهولة الاختبار، مع أمثلة قصيرة على Cubit وRiverpod.",
-        "seo_title": "إدارة الحالة في Flutter: Provider وRiverpod وBloc",
-        "seo_description": "مقارنة بين setState وProvider وRiverpod وBloc في تطبيقات Flutter: متى يناسب كل منها، وكيف تختبره، وكيف تُبعد منطق العمل عن الواجهات.",
+        "title": "إدارة الحالة في Flutter: مقارنة BLoC وProvider وRiverpod",
+        "excerpt": "مقارنة عملية بين BLoC وProvider وRiverpod لإدارة الحالة في Flutter من حيث الفكرة وملاءمتها للفريق وسهولة الاختبار والشيفرة المتكررة، مع جدول مقارنة وأمثلة قصيرة على Cubit وRiverpod.",
+        "seo_title": "BLoC أم Provider أم Riverpod؟ إدارة الحالة في Flutter",
+        "seo_description": "مقارنة BLoC وProvider وRiverpod في Flutter جنبًا إلى جنب: كيف يدير كل منها الحالة، والشيفرة المتكررة، والاختبار، ومتى تختار Bloc بدل Provider لفريقك.",
         "focus_keyword": "إدارة الحالة"
     }
 }

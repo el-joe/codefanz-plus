@@ -109,7 +109,7 @@ Multi-country support touches almost every table, which is why it belongs in the
 | Catalogue | Can a vendor sell in one country but not another? |
 | Payments | Which gateways and methods are available per market |
 
-Our [multi-country marketplace](/en/portfolio/multi-country-marketplace) project for the Gulf, Egypt and Jordan splits orders by vendor across these markets, and [Noon Plus](/en/portfolio/noon-plus) is a commerce and services platform spanning eight countries. Both rely on treating the country as a first-class dimension rather than a filter added later.
+Our [Nawy Marketplace](/en/portfolio/nawy-marketplace) project is a multi-vendor, multi-country marketplace, and [MarketX](/en/portfolio/marketx) is a commerce and services platform spanning eight countries. Both rely on treating the country as a first-class dimension rather than a filter added later.
 
 ## Search, roles and reporting
 

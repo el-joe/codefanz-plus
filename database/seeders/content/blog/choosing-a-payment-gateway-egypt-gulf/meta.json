@@ -10,17 +10,17 @@
         "ar": "ثلاثة أقواس حجرية في الصحراء ليلًا، يضيء كلٌّ منها بلون مختلف"
     },
     "en": {
-        "title": "Choosing a Payment Gateway in Egypt and the Gulf",
-        "excerpt": "The right gateway is the one that can onboard your company, settle in your currency and accept the methods your customers actually use. Here are the questions to ask before you sign.",
-        "seo_title": "Choosing a Payment Gateway in Egypt and the Gulf",
-        "seo_description": "A practical guide to choosing a payment gateway in Egypt and the Gulf: entity, methods, integration style, refunds, webhooks and onboarding.",
-        "focus_keyword": "payment gateway"
+        "title": "Payment Gateways in Egypt and the Gulf: How to Choose",
+        "excerpt": "Paymob, Fawry, Kashier, Geidea, PayTabs and the Gulf options compared: which payment gateway in Egypt fits your entity, your customers' payment methods and your integration, plus a checklist.",
+        "seo_title": "Payment Gateways in Egypt and the Gulf: How to Choose",
+        "seo_description": "Compare payment gateway providers in Egypt and the Gulf: Paymob, Fawry, Kashier, Geidea, PayTabs, Tap, Moyasar and Stripe, plus a checklist to choose the best.",
+        "focus_keyword": "payment gateway egypt"
     },
     "ar": {
-        "title": "اختيار بوابة الدفع المناسبة في مصر والخليج",
-        "excerpt": "البوابة المناسبة هي التي تقبل شركتك وتسوّي الأموال بعملتك وتدعم وسائل الدفع التي يستخدمها عملاؤك فعلًا. إليك الأسئلة التي يجب طرحها قبل التوقيع.",
-        "seo_title": "اختيار بوابة الدفع المناسبة في مصر والخليج",
-        "seo_description": "دليل عملي لاختيار بوابة الدفع في مصر والخليج: الكيان القانوني ووسائل الدفع وأسلوب الربط والاسترداد والإشعارات ومتطلبات التسجيل.",
-        "focus_keyword": "بوابة الدفع"
+        "title": "بوابات الدفع في مصر والخليج: كيف تختار الأنسب",
+        "excerpt": "مقارنة بين Paymob وفوري وKashier وGeidea وPayTabs وخيارات الخليج: أي بوابة دفع في مصر تناسب كيانك القانوني ووسائل الدفع لدى عملائك وأسلوب الربط، مع قائمة تحقق للاختيار.",
+        "seo_title": "بوابات الدفع في مصر والخليج: مقارنة ودليل اختيار",
+        "seo_description": "مقارنة بين بوابات الدفع في مصر والخليج: Paymob وفوري وKashier وGeidea وPayTabs وTap وMoyasar وStripe، مع قائمة تحقق لاختيار البوابة الأنسب لمتجرك.",
+        "focus_keyword": "بوابات الدفع في مصر"
     }
 }

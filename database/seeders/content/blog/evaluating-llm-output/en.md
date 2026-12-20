@@ -1,4 +1,4 @@
-Every team that ships an AI feature goes through the same moment: someone tries a few prompts, reads the answers, and says "it looks good". That is a demo, not an evaluation. Evaluating LLM output means running the same fixed set of realistic inputs through your feature, checking the results against criteria you wrote down in advance, and doing it again every time something changes.
+Every team that ships an AI feature goes through the same moment: someone tries a few prompts, reads the answers, and says "it looks good". That is a demo, not an evaluation. To verify LLM outputs, you check each answer in layers: first its structure, then its facts against your own data, then its quality against a written rubric, with a person reviewing what is risky. Evaluating LLM output means running those checks over the same fixed set of realistic inputs, against criteria you wrote down in advance, and doing it again every time something changes.
 
 This article walks through building a test set that reflects your real traffic, including Arabic, English and mixed text, deciding what "correct" means, automating the checks you can, and keeping humans on the parts you cannot. It assumes you already know what the feature should do; if not, start with [how to scope an AI feature before writing code](/en/blog/scoping-ai-features).
 
@@ -7,6 +7,18 @@ This article walks through building a test set that reflects your real traffic, 
 Spot-checking fails for predictable reasons. The person testing usually writes clean, well-formed inputs, while real users send typos, voice-note transcripts and half-finished sentences. They remember the impressive answers and forget the odd ones. And nobody reruns the same checks after a prompt tweak, so a fix for one problem quietly breaks another.
 
 Language models are also non-deterministic and sensitive to small changes. A reworded instruction, a new model version or a different temperature can change behaviour in places you did not touch. Without a fixed test set, you have no way to tell whether a change made things better or worse.
+
+## How to verify LLM outputs, layer by layer
+
+The same checks work in two places: offline, on a test set before you ship, and at runtime, on each answer before a user or a downstream system relies on it. Order them from cheapest and most reliable to most expensive:
+
+1. **Structure.** Is the output valid JSON, with the fields you expect, in the right language and within the length limit? Reject or retry anything that fails; never pass unparsed text to your code.
+2. **Facts against your own data.** Every order number, price, date or product the model mentions should exist in your database or in the source documents you gave it. This is a lookup, not a judgement, and it catches most invented details.
+3. **Grounding.** For answers built on retrieved content, check that each claim can be traced to a passage you supplied. An answer that cites nothing it was given is a warning sign.
+4. **Quality against a rubric.** Tone, completeness and helpfulness need a written rubric, scored by a second model call or a person.
+5. **Human review for high-stakes output.** Anything that sends money, changes a record or reaches a customer unedited should pass a person until the numbers show it is safe.
+
+Log the input, the output and the result of each check. Failures in production become your next test cases. The rest of this article shows how to build that test set and automate the first layers.
 
 ## Build a test set from real inputs
 

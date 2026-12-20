@@ -1,6 +1,6 @@
 Flutter state management is the topic that starts the longest debates in any Flutter team. Provider, Riverpod, Bloc, plain `setState`: each has passionate supporters, and the official docs list even more. The good news is that all the mainstream options work. The real risk isn't picking the "wrong" library but mixing three of them and putting business logic inside widgets.
 
-This article compares the common approaches by concept, fit, testability and boilerplate, with short examples, so you can pick one deliberately and then stick with it.
+This article compares the common approaches by concept, fit, testability and boilerplate, with short examples and a side-by-side table of BLoC vs Provider vs Riverpod, so you can pick one deliberately and then stick with it.
 
 ## What "state" means in a Flutter app
 
@@ -119,14 +119,24 @@ void main() {
 
 Riverpod is just as direct with a `ProviderContainer`: create it, call `container.read(counterProvider.notifier).increment()`, and assert on `container.read(counterProvider)`. Overrides let you swap a real repository for a fake one. Provider's `ChangeNotifier` classes are also plain objects you can instantiate in a test.
 
-## Boilerplate trade-offs
+## BLoC vs Provider vs Riverpod: side by side
 
-| Approach | Setup cost | Boilerplate per feature | Scales to large teams |
+"Bloc vs Provider" is the comparison teams ask us about most, and Riverpod is usually the third option on the table. They are less opposed than the debate suggests: `flutter_bloc` itself uses Provider under the hood to make blocs available to the widget tree. The real difference is how much structure each one imposes on your state changes.
+
+| | Provider | Riverpod | Bloc / Cubit |
 | --- | --- | --- | --- |
-| setState | None | Very low | Not for shared state |
-| Provider | Low | Low | Workable with discipline |
-| Riverpod | Medium | Low to medium | Good |
-| Bloc / Cubit | Medium | Medium to high | Good, very explicit |
+| Core idea | Expose objects to the widget tree | Global, tree-independent provider definitions | UI sends events or calls methods; the bloc emits new states |
+| How state changes | `notifyListeners()` on a `ChangeNotifier` | `state = ...` in a `Notifier` | `emit()` new immutable states |
+| Reading in widgets | `context.watch` / `context.read` | `ref.watch` / `ref.read` | `BlocBuilder`, `BlocListener`, `context.read` |
+| Missing dependency | Runtime error | Caught much earlier | Runtime error, like Provider |
+| Async data | By hand | Built in with `AsyncValue` | States you design (loading, success, error) |
+| Traceability | Low | Medium | High: every transition can be observed |
+| Setup cost | Low | Medium | Medium |
+| Boilerplate per feature | Low | Low to medium | Medium to high |
+| Best for | Small to medium apps, new teams | Async-heavy apps, compile-time safety | Large teams, complex flows, strict reviews |
+| Shared state at scale | Workable with discipline | Good | Good, very explicit |
+
+When to choose Bloc over Provider: when several developers touch the same features, when flows have many steps and failure states (checkout, onboarding, bookings), or when you need to answer "how did the app get into this state?" from logs. When to choose Provider over Bloc: when the app is small, the team is new to Flutter, and speed of delivery matters more than ceremony. Riverpod sits between them for teams that want less boilerplate than Bloc but stronger guarantees than Provider.
 
 More boilerplate isn't automatically bad. On a team of eight, explicit states and events make reviews easier. For a solo developer on an MVP, they can just slow you down.
 

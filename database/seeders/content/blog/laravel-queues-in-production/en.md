@@ -1,6 +1,20 @@
 Laravel queues look simple on a laptop: dispatch a job, run `php artisan queue:work`, watch it finish. Running Laravel queues in production is a different job. Workers die, deploys ship new code to old processes, a slow API call keeps a job alive longer than you expected, and suddenly an invoice goes out twice or an order sits unprocessed overnight.
 
-This guide walks through the decisions that make queues boring in production: picking a driver, supervising workers, tuning the worker flags, getting timeouts right, writing idempotent jobs, and knowing what to do when something fails.
+This guide walks through the decisions that make queues boring in production: what makes a class queued in the first place, picking a driver, supervising workers, tuning the worker flags, getting timeouts right, restarting workers with `php artisan queue:restart`, writing idempotent jobs, and knowing what to do when something fails.
+
+## How a job gets queued: ShouldQueue and Queueable
+
+A Laravel queue job is an ordinary class with a `handle()` method. Two pieces turn it into queued work:
+
+- **The `ShouldQueue` interface** (`Illuminate\Contracts\Queue\ShouldQueue`) is the signal. When you dispatch a class that implements it, Laravel pushes it onto the queue. Without it, the same `dispatch()` call runs the job immediately, inside the web request. The same interface queues notifications, mailables and event listeners.
+- **The `Queueable` trait** (`Illuminate\Foundation\Queue\Queueable`, added by `php artisan make:job`) gives the class its queue behaviour: the static `dispatch()` method, `onQueue()`, `onConnection()` and `delay()`, access to the underlying job for `release()` and `attempts()`, and model serialisation. If you pass an Eloquent model to the constructor, only its ID goes onto the queue, and the worker loads a fresh copy from the database when it runs the job.
+
+```php
+// Runs on the "high" queue, not inside the request.
+SendOrderInvoice::dispatch($order)->onQueue('high');
+```
+
+Two consequences matter in production. Because the model is reloaded, the job sees the data as it is when the worker runs, not as it was when you dispatched it. And if the `QUEUE_CONNECTION` environment variable is set to `sync`, every `ShouldQueue` job runs inline, which is handy in local development and a nasty surprise if it leaks into production.
 
 ## Choose a queue driver
 
@@ -57,15 +71,27 @@ If a job is allowed to run longer than `retry_after`, a second worker can pick u
 
 </aside>
 
-## Restart workers on every deploy
+## Restart workers on every deploy with queue:restart
 
-Workers load your application once and keep it in memory. After a deploy they keep running the old code until they restart. Add this to your deploy script after migrations:
+Workers load your application once and keep it in memory. After a deploy they keep running the old code, the old config and the old `.env` values until they restart. That is how a fixed bug keeps happening in background jobs while the website looks fine.
 
 ```bash
 php artisan queue:restart
 ```
 
-It tells each worker to finish its current job and exit gracefully; the supervisor then starts new workers on the new code. The restart signal is stored in the cache, so make sure your cache driver is shared and persistent across deploys.
+What `php artisan queue:restart` does:
+
+- It does not kill or start anything itself. It writes a restart signal to the cache.
+- Each `queue:work` process checks that signal between jobs. When it sees it, it finishes the job it is running and exits gracefully, so no job is cut off halfway.
+- Your process manager (Supervisor or systemd) then starts fresh workers, which load the new code. Without a process manager, the workers simply stop.
+
+When to run it:
+
+- On every deploy, after `composer install`, migrations and `config:cache`, as the last step.
+- After any change to `.env` or cached config that jobs depend on, such as API keys or mail settings.
+- When you want workers to pick up a fix without restarting the whole server.
+
+Because the signal lives in the cache, the cache store must be shared by all servers that run workers and must survive the deploy. If you have disabled interruption polling with `Queue::withoutInterruptionPolling()`, workers ignore the signal. If you run Horizon, use `php artisan horizon:terminate` instead. `queue:listen` reloads the application for every job and does not need a restart, but it is slower and not meant for production. For a full deploy script that includes this step, see [zero-downtime Laravel deployments](/en/blog/zero-downtime-laravel-deployments).
 
 ## Write idempotent jobs
 

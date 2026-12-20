@@ -1,4 +1,6 @@
-Launch day is when a software project stops being the vendor's work in progress and becomes the client's business asset. Whether that transfer is real depends on the handover. This software handover checklist lists what you, as the client, should receive and verify before you sign off the final milestone.
+A software project handover is the point where the vendor transfers everything needed to own, run and change the product to the client. It includes the source code with its history, every account and domain in the client's name, credentials passed on securely, environment and deployment documentation, tested backups, a list of third-party services, and training for the people who will use and support the system.
+
+Launch day is when the project stops being the vendor's work in progress and becomes your business asset, and the handover decides whether that transfer is real. This software project handover checklist lists what you, as the client, should receive and verify before you sign off the final milestone.
 
 None of it is exotic. The problems come from items that were never written down: a domain registered on a developer's personal account, a payment gateway tied to the agency's email, a database that has backups nobody has ever tried to restore. Each of these is easy to fix during the project and painful to fix a year later.
 

@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * CodeFanz's real blog: fifty original articles in English and Arabic, each with a ComfyUI cover.
+ * CodeFanz's real blog: fifty-one original articles in English and Arabic, each with a ComfyUI cover.
  *
  * Every article lives in database/seeders/content/blog/<english-slug>/: `en.md` and `ar.md` (GitHub-flavoured
  * Markdown, rendered to HTML here and then sanitized by PostTranslation like any editor save), `meta.json` (titles,
@@ -54,7 +54,7 @@ class BlogContentSeeder extends Seeder
     /**
      * Publication date of the newest article in the December batch (see recentPosts()); each older one is a day earlier.
      */
-    public const RECENT_PUBLISHED_AT = '2026-12-19 09:00:00';
+    public const RECENT_PUBLISHED_AT = '2026-12-20 09:00:00';
 
     /**
      * Tags the articles use: key = English slug => [English name, Arabic name, Arabic slug].
@@ -297,7 +297,8 @@ class BlogContentSeeder extends Seeder
     public static function recentPosts(): array
     {
         return [
-            ['ai-agents-in-business-workflows', 'وكلاء-الذكاء-الاصطناعي-في-سير-العمل', 'ai-integration', true],
+            ['paymob-integration-in-laravel', 'ربط-paymob-مع-لارافيل', 'ecommerce-payments', true],
+            ['ai-agents-in-business-workflows', 'وكلاء-الذكاء-الاصطناعي-في-سير-العمل', 'ai-integration'],
             ['audit-trails-in-laravel', 'سجل-تدقيق-غير-قابل-للتعديل-في-لارافيل', 'web-development'],
             ['double-entry-ledger-for-marketplaces', 'دفتر-قيد-مزدوج-للأسواق-الإلكترونية', 'ecommerce-payments'],
             ['dates-numbers-currencies-in-arabic-ui', 'التواريخ-والأرقام-والعملات-في-الواجهات-العربية', 'bilingual-ux'],
