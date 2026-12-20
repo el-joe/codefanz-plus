@@ -47,10 +47,11 @@ class SeoTargets
         'blog.index' => 'Blog',
         'careers.index' => 'Careers',
         'faq.index' => 'FAQ',
+        'pricing' => 'Pricing',
         'testimonials.index' => 'Testimonials',
         'contact' => 'Contact',
         'quote' => 'Request a Quote',
-        'assistant' => 'AI Project Assistant',
+        'assistant' => 'Project planner',
     ];
 
     /**

@@ -25,6 +25,9 @@
     <div class="flex flex-col items-start gap-3 p-6 lg:p-7">
         <p class="flex flex-wrap items-center gap-2">
             <x-ui.badge tone="brand" :dot="false">{{ $project->type->label() }}</x-ui.badge>
+            @if ($project->live_url)
+                <x-ui.badge tone="success">{{ __('Live') }}</x-ui.badge>
+            @endif
             @if ($industryName = $project->industry?->exactTranslation(app()->getLocale())?->name)
                 <span class="type-body-xs text-fg-secondary">{{ $industryName }}</span>
             @endif

@@ -52,6 +52,21 @@ class Page extends Model implements Approvable
         return $this->translations->firstWhere('locale', $locale ?? app()->getLocale());
     }
 
+    /**
+     * The published Privacy Policy (English slug "privacy-policy") in the current language, for the forms' consent links.
+     */
+    public static function privacyPolicyUrl(): ?string
+    {
+        $locale = app()->getLocale();
+        $slug = PageTranslation::query()
+            ->where('locale', $locale)
+            ->whereHas('page', fn ($query) => $query->where('status', PageStatus::Published)
+                ->whereHas('translations', fn ($english) => $english->where('locale', 'en')->where('slug', 'privacy-policy')))
+            ->value('slug');
+
+        return $slug !== null ? route('pages.show', ['locale' => $locale, 'slug' => $slug]) : null;
+    }
+
     public function approvableVersion(): int
     {
         return (int) $this->lock_version;

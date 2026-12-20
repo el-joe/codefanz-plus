@@ -220,6 +220,8 @@ return [
     */
 
     'assistant' => [
+        // Off: the project planner is a tap-through questionnaire with no AI. On: an AI interview that falls back to it.
+        'ai' => (bool) env('ASSISTANT_AI', false),
         // Off on a server too slow to chat with a local model: when the other providers are unavailable, visitors get
         // the guided questionnaire at once.
         'use_local_model' => (bool) env('ASSISTANT_USE_LOCAL_MODEL', true),

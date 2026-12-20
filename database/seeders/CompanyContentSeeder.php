@@ -400,8 +400,8 @@ class CompanyContentSeeder extends Seeder
     }
 
     /**
-     * Privacy Policy, Terms and Cookie Policy, written from what the site actually does. They stay drafts until a
-     * lawyer reviews them (the bodies say so and contain bracketed gaps for the legal entity).
+     * Privacy Policy, Terms and Cookie Policy, written from what the site actually does, published (the forms link to
+     * the Privacy Policy). A legal review is still advised.
      */
     private function legalPages(): void
     {
@@ -416,7 +416,7 @@ class CompanyContentSeeder extends Seeder
             $page = $this->findBySlug(Page::class, $slug) ?? Page::create(['template' => 'legal', 'status' => PageStatus::Draft, 'created_by' => $this->editor->getKey()]);
 
             if ($page->status !== PageStatus::Published) {
-                $page->forceFill(['template' => 'legal', 'status' => PageStatus::Draft, 'published_at' => null])->save();
+                $page->forceFill(['template' => 'legal', 'status' => PageStatus::Published, 'published_at' => now()])->save();
             }
 
             foreach (['en' => [$titles[0], $slug], 'ar' => [$titles[1], $arSlug]] as $locale => [$title, $localeSlug]) {
@@ -479,18 +479,27 @@ class CompanyContentSeeder extends Seeder
     }
 
     /**
-     * Only the contact email from the config default; phone, WhatsApp and address need the owner's real values.
+     * The contact email from the config default, and the owner's WhatsApp and phone number. Values already set in
+     * Settings → Contact are kept.
      */
     private function contactSettings(): void
     {
-        if (! $this->settings->has('contact', 'email')) {
-            $this->settings->set('contact', 'email', (string) config('codefanz.support_email'), user: $this->editor);
+        $defaults = [
+            'email' => (string) config('codefanz.support_email'),
+            'whatsapp' => '+201558099183',
+            'phone' => '+20 155 809 9183',
+        ];
+
+        foreach ($defaults as $key => $value) {
+            if (! $this->settings->has('contact', $key)) {
+                $this->settings->set('contact', $key, $value, user: $this->editor);
+            }
         }
     }
 
     /**
      * Header and footer menus pointing at published content only (rebuilt on every run). The legal menu stays
-     * empty: it falls back to published legal pages, and they are drafts until reviewed.
+     * empty: it falls back to the published legal pages.
      */
     private function menus(): void
     {
@@ -505,13 +514,16 @@ class CompanyContentSeeder extends Seeder
             MenuLocation::Header->value => array_values(array_filter([
                 [...$route('services.index', 'Services', 'الخدمات'), 'children' => $core->map($serviceLink)->all()],
                 $route('portfolio.index', 'Portfolio', 'أعمالنا'),
+                $route('pricing', 'Pricing', 'الأسعار'),
                 $route('blog.index', 'Blog', 'المدونة'),
                 $route('about', 'About', 'من نحن'),
+                $route('contact', 'Contact', 'تواصل معنا'),
             ])),
             MenuLocation::FooterServices->value => [...$core->map($serviceLink)->all(), $route('services.index', 'All services', 'كل الخدمات')],
             MenuLocation::FooterCompany->value => [
                 $route('about', 'About Us', 'من نحن'),
                 $route('portfolio.index', 'Portfolio', 'أعمالنا'),
+                $route('pricing', 'Pricing', 'الأسعار'),
                 $route('careers.index', 'Careers', 'الوظائف'),
                 $route('contact', 'Contact', 'تواصل معنا'),
             ],

@@ -98,6 +98,7 @@ Route::prefix('{locale}')
         Route::get('/careers', [CareerController::class, 'index'])->name('careers.index');
         Route::get('/careers/{slug}', [CareerController::class, 'show'])->where('slug', '[^/]+')->name('careers.show');
         Route::get('/faq', FaqController::class)->name('faq.index');
+        Route::view('/pricing', 'pricing.show')->name('pricing');
         Route::get('/testimonials', TestimonialController::class)->name('testimonials.index');
         Route::get('/about', AboutController::class)->name('about');
         Route::get('/contact', [ContactController::class, 'show'])->name('contact');

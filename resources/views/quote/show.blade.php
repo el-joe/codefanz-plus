@@ -1,4 +1,4 @@
-{{-- Request a Quote (Figma "14 · Request a Quote"): four steps in the browser, one long form without JavaScript. --}}
+{{-- Request a Quote (Figma "14 · Request a Quote"): two steps in the browser, one form without JavaScript. --}}
 @php
     use App\Http\Requests\QuoteRequest;
 
@@ -15,7 +15,10 @@
             break;
         }
     }
-    $steps = [1 => __('About you'), 2 => __('Your project'), 3 => __('Budget & timeline'), 4 => __('Files & preferences')];
+    $steps = [1 => __('Your project'), 2 => __('How can we reach you?')];
+    $privacyUrl = \App\Models\Page::privacyPolicyUrl();
+    $pricingUrl = \Illuminate\Support\Facades\Route::has('pricing') ? route('pricing') : null;
+    $whatsapp = app(\App\Services\Settings::class)->get('contact', 'whatsapp');
     $oldServices = array_map('intval', (array) old('services', $selectedServices));
     $oldPlatforms = (array) old('platforms', []);
     $oldTechnologies = array_map('intval', (array) old('technologies', []));
@@ -31,16 +34,24 @@
 
 <x-layouts.public
     :title="__('Request a quote for your software project')"
-    :description="__('Tell us about your project in four short steps. We reply within one business day with next steps.')"
+    :description="__('Tell us about your project in two short steps. We reply within one business day with next steps.')"
     :alternates="$languages->keys()->mapWithKeys(fn ($code) => [$code => route('quote', ['locale' => $code])])->all()">
     <x-site.page-hero :eyebrow="__('Start your project')" :title="__('Tell us what you want to build')"
-                      :lead="__('Takes about 5 minutes. You’ll receive a free preliminary estimate — no payment or commitment required.')"
+                      :lead="__('Takes about 2 minutes. You’ll receive a free preliminary estimate — no payment or commitment required.')"
                       :crumbs="[__('Request a Quote') => null]" size="sm">
-        <a href="{{ route('assistant') }}" class="inline-flex w-fit items-center gap-2 rounded-sm type-label-md text-fg-brand hover:underline">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M8 14h.01M16 14h.01M9 18h6"/></svg>
-            {{ __('Prefer chatting? Use the AI Project Assistant') }}
-            <x-ui.arrow :size="16" />
-        </a>
+        <div class="flex flex-wrap gap-x-6 gap-y-2">
+            @if (is_string($whatsapp) && $whatsapp !== '')
+                <a href="{{ \App\Services\ContactChannels::whatsappUrl($whatsapp) }}?text={{ rawurlencode(__('Hello CodeFanz, I would like to discuss a project.')) }}" target="_blank" rel="noopener" data-contact-click="whatsapp"
+                   class="inline-flex w-fit items-center gap-2 rounded-sm type-label-md text-fg-brand hover:underline">
+                    {{ __('Prefer WhatsApp? Message us') }}
+                    <x-ui.arrow :size="16" />
+                </a>
+            @endif
+            <a href="{{ route('assistant') }}" class="inline-flex w-fit items-center gap-2 rounded-sm type-label-md text-fg-brand hover:underline">
+                {{ __('Or just tap your answers in the project planner') }}
+                <x-ui.arrow :size="16" />
+            </a>
+        </div>
     </x-site.page-hero>
 
     <x-site.section tone="canvas" inner="grid items-start gap-8 lg:grid-cols-[minmax(0,43.25rem)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,43.25rem)_20rem] xl:justify-between">
@@ -85,29 +96,12 @@
                     </ol>
                     <p class="sr-only" aria-live="polite" data-stepper-status></p>
 
-                    {{-- Step 1 --}}
+                    {{-- Step 1: the project. Only the services and a short description are required. --}}
                     <fieldset class="{{ $stepCard }}" data-step="1">
                         <legend class="contents">
                             <span class="{{ $stepTitle }}">
                                 <span class="{{ $stepNumber }}" aria-hidden="true">1</span>
                                 {{ $steps[1] }}
-                            </span>
-                        </legend>
-                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                            <x-ui.input name="name" size="lg" icon="user" :label="__('Full name').' *'" required maxlength="120" autocomplete="name" :placeholder="__('Your name')" />
-                            <x-ui.input name="email" size="lg" icon="mail" type="email" :label="__('Email').' *'" required maxlength="255" autocomplete="email" dir="ltr" placeholder="you@company.com" />
-                            <x-ui.input name="phone" size="lg" icon="phone" type="tel" :label="__('Phone').' *'" required maxlength="30" autocomplete="tel" dir="ltr" placeholder="+20 …" pattern="\+?[0-9 ()\-]{6,30}" />
-                            <x-ui.select name="country" size="lg" :label="__('Country').' *'" :options="$countries" :placeholder="__('Choose a country')" required autocomplete="country" />
-                        </div>
-                        <x-ui.input name="company" size="lg" :label="__('Company name')" maxlength="160" autocomplete="organization" :placeholder="__('Optional')" />
-                    </fieldset>
-
-                    {{-- Step 2 --}}
-                    <fieldset class="{{ $stepCard }}" data-step="2">
-                        <legend class="contents">
-                            <span class="{{ $stepTitle }}">
-                                <span class="{{ $stepNumber }}" aria-hidden="true">2</span>
-                                {{ $steps[2] }}
                             </span>
                         </legend>
 
@@ -127,134 +121,156 @@
                             </fieldset>
                         @endif
 
-                        <fieldset class="flex flex-col gap-2" data-required-group data-required-message="{{ __('Choose at least one option.') }}">
-                            <legend class="mb-2 {{ $fieldLabel }}">{{ __('Required platforms') }} *</legend>
-                            <div class="flex flex-wrap gap-x-6 gap-y-2">
-                                @foreach (\App\Enums\ProjectPlatform::options() as $value => $label)
-                                    <label class="{{ $checkboxInline }}">
-                                        <input type="checkbox" name="platforms[]" value="{{ $value }}" @checked(in_array($value, $oldPlatforms, true))>
-                                        {{ $label }}
-                                    </label>
-                                @endforeach
+                        <div class="flex flex-col gap-1.5">
+                            <label for="description" class="{{ $fieldLabel }}">{{ __('Tell us about your idea') }} *</label>
+                            <textarea id="description" name="description" rows="4" maxlength="2000" required minlength="20"
+                                      aria-describedby="description-help" @error('description') aria-invalid="true" @enderror
+                                      data-char-count="2000" placeholder="{{ __('e.g. An online store for our clothing brand with card and cash-on-delivery payments, in Arabic and English.') }}" class="{{ $textareaClass('description') }}">{{ old('description', $reference !== '' ? $reference.":\n\n" : '') }}</textarea>
+                            <div class="flex items-start justify-between gap-4">
+                                @error('description')
+                                    <p id="description-help" class="text-sm text-fg-danger">{{ $message }}</p>
+                                @else
+                                    <p id="description-help" class="type-body-xs text-fg-secondary">{{ __('A few sentences are enough. Please don’t share passwords or payment details.') }}</p>
+                                @enderror
+                                <span class="shrink-0 type-body-xs text-fg-tertiary tabular-nums" dir="ltr" data-char-count-output data-char-count-quiet aria-hidden="true"></span>
                             </div>
-                            @error('platforms')<p class="text-sm text-fg-danger">{{ $message }}</p>@enderror
-                        </fieldset>
+                        </div>
 
                         @foreach ([
-                            'description' => [__('Project description').' *', __('What problem does it solve, and for whom?'), __('At least 30 characters. Please don’t share passwords or payment details.'), true, $reference !== '' ? $reference.":\n\n" : ''],
-                            'features' => [__('Main features').' *', __('e.g. booking, payments, admin dashboard, reports…'), __('One per line works best.'), true, ''],
-                            'goals' => [__('Business goals'), __('What should this project achieve? e.g. fewer phone bookings, new revenue…'), __('Optional'), false, ''],
-                        ] as $field => [$label, $placeholder, $help, $required, $default])
-                            <div class="flex flex-col gap-1.5">
-                                <label for="{{ $field }}" class="{{ $fieldLabel }}">{{ $label }}</label>
-                                <textarea id="{{ $field }}" name="{{ $field }}" rows="4" maxlength="2000" @if ($required) required @endif
-                                          @if ($field === 'description') minlength="30" @endif
-                                          aria-describedby="{{ $field }}-help" @error($field) aria-invalid="true" @enderror
-                                          data-char-count="2000" placeholder="{{ $placeholder }}" class="{{ $textareaClass($field) }}">{{ old($field, $default) }}</textarea>
-                                <div class="flex items-start justify-between gap-4">
-                                    @error($field)
-                                        <p id="{{ $field }}-help" class="text-sm text-fg-danger">{{ $message }}</p>
-                                    @else
-                                        <p id="{{ $field }}-help" class="type-body-xs text-fg-secondary">{{ $help }}</p>
-                                    @enderror
-                                    <span class="shrink-0 type-body-xs text-fg-tertiary tabular-nums" dir="ltr" data-char-count-output data-char-count-quiet aria-hidden="true"></span>
-                                </div>
-                            </div>
-                        @endforeach
-
-                        @if ($technologies->isNotEmpty())
-                            <details class="group rounded-md border border-line bg-surface open:border-line-brand" @if ($oldTechnologies) open @endif>
-                                <summary class="flex h-12 cursor-pointer list-none items-center gap-3 rounded-md px-3 type-body-md text-fg [&::-webkit-details-marker]:hidden">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-icon-secondary"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>
-                                    <span class="flex-1">{{ __('Preferred technologies') }} <span class="text-fg-tertiary">({{ __('Optional') }})</span></span>
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-icon-secondary transition-transform group-open:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
-                                </summary>
-                                <div class="flex flex-wrap gap-2 px-3 pb-3">
-                                    @foreach ($technologies as $technology)
+                            'budget_range' => [__('Estimated budget'), \App\Enums\BudgetRange::options()],
+                            'timeline' => [__('When do you need it?'), \App\Enums\ProjectTimeline::options()],
+                        ] as $field => [$legend, $options])
+                            <fieldset class="flex flex-col gap-2">
+                                <legend class="mb-2 {{ $fieldLabel }}">{{ $legend }} <span class="text-fg-tertiary">({{ __('Optional') }})</span></legend>
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach ($options as $value => $label)
                                         <label class="{{ $checkboxCard }}">
-                                            <input type="checkbox" name="technologies[]" value="{{ $technology->id }}" @checked(in_array($technology->id, $oldTechnologies, true))>
-                                            <span dir="auto">{{ $technology->translation()?->name }}</span>
+                                            <input type="radio" name="{{ $field }}" value="{{ $value }}" @checked(old($field) === $value)>
+                                            {{ $label }}
                                         </label>
                                     @endforeach
                                 </div>
-                                @error('technologies.*')<p class="mt-2 text-sm text-fg-danger">{{ $message }}</p>@enderror
-                            </details>
+                                @error($field)<p class="text-sm text-fg-danger">{{ $message }}</p>@enderror
+                            </fieldset>
+                        @endforeach
+                        @if ($pricingUrl)
+                            <p class="type-body-sm text-fg-secondary">{{ __('Not sure about the budget?') }} <a href="{{ $pricingUrl }}" class="type-label-sm text-fg-brand hover:underline">{{ __('See our typical prices') }}</a></p>
                         @endif
 
-                        <x-ui.input name="existing_url" size="lg" icon="globe" type="url" autocomplete="url" :label="__('Existing website')" maxlength="500" dir="ltr" placeholder="https://" :helper="__('Optional')" />
-                    </fieldset>
+                        @php($moreOpen = $errors->hasAny(['platforms', 'features', 'goals', 'existing_url', 'deadline', 'attachments', 'attachments.*', 'technologies.*']) || old('features') || old('goals') || $oldPlatforms || $oldTechnologies)
+                        <details class="group rounded-cine-control border border-cine-hairline-strong bg-cine-surface/60 open:border-cine-indigo-300/50" @if ($moreOpen) open @endif>
+                            <summary class="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-cine-control px-4 py-3 type-label-md text-fg [&::-webkit-details-marker]:hidden">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" class="shrink-0 text-icon-brand"><path d="M12 5v14M5 12h14"/></svg>
+                                <span class="flex-1">{{ __('Add more details') }} <span class="type-body-sm text-fg-tertiary">({{ __('optional: platforms, features, files…') }})</span></span>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-icon-secondary transition-transform group-open:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
+                            </summary>
+                            <div class="flex flex-col gap-5 px-4 pt-1 pb-5">
+                                <fieldset class="flex flex-col gap-2">
+                                    <legend class="mb-2 {{ $fieldLabel }}">{{ __('Required platforms') }}</legend>
+                                    <div class="flex flex-wrap gap-x-6 gap-y-2">
+                                        @foreach (\App\Enums\ProjectPlatform::options() as $value => $label)
+                                            <label class="{{ $checkboxInline }}">
+                                                <input type="checkbox" name="platforms[]" value="{{ $value }}" @checked(in_array($value, $oldPlatforms, true))>
+                                                {{ $label }}
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                    @error('platforms')<p class="text-sm text-fg-danger">{{ $message }}</p>@enderror
+                                </fieldset>
 
-                    {{-- Step 3 --}}
-                    <fieldset class="{{ $stepCard }}" data-step="3">
-                        <legend class="contents">
-                            <span class="{{ $stepTitle }}">
-                                <span class="{{ $stepNumber }}" aria-hidden="true">3</span>
-                                {{ $steps[3] }}
-                            </span>
-                        </legend>
-                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                            <x-ui.select name="budget_range" size="lg" :label="__('Estimated budget')" :options="\App\Enums\BudgetRange::options()" :placeholder="__('Optional')" />
-                            <x-ui.select name="timeline" size="lg" :label="__('Timeline')" :options="\App\Enums\ProjectTimeline::options()" :placeholder="__('Optional')" />
-                            <x-ui.input name="deadline" size="lg" icon="calendar" type="date" :label="__('Expected deadline')" :min="now()->addDay()->toDateString()" :helper="__('Optional')" />
-                        </div>
-                        <p class="type-body-sm text-fg-secondary">{{ __('Budgets are only a guide. Every estimate we send is preliminary until the scope is confirmed in writing.') }}</p>
-                    </fieldset>
+                                @foreach ([
+                                    'features' => [__('Main features'), __('e.g. booking, payments, admin dashboard, reports…')],
+                                    'goals' => [__('Business goals'), __('What should this project achieve? e.g. fewer phone bookings, new revenue…')],
+                                ] as $field => [$label, $placeholder])
+                                    <div class="flex flex-col gap-1.5">
+                                        <label for="{{ $field }}" class="{{ $fieldLabel }}">{{ $label }}</label>
+                                        <textarea id="{{ $field }}" name="{{ $field }}" rows="3" maxlength="2000" @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror
+                                                  placeholder="{{ $placeholder }}" class="{{ $textareaClass($field) }}">{{ old($field) }}</textarea>
+                                        @error($field)<p id="{{ $field }}-error" class="text-sm text-fg-danger">{{ $message }}</p>@enderror
+                                    </div>
+                                @endforeach
 
-                    {{-- Step 4 --}}
-                    <fieldset class="{{ $stepCard }}" data-step="4">
-                        <legend class="contents">
-                            <span class="{{ $stepTitle }}">
-                                <span class="{{ $stepNumber }}" aria-hidden="true">4</span>
-                                {{ $steps[4] }}
-                            </span>
-                        </legend>
-
-                        <div class="flex flex-col gap-1.5">
-                            <span class="{{ $fieldLabel }}" id="attachments-label">{{ __('Attachments') }}</span>
-                            <div class="relative flex flex-col items-center gap-2 px-4 py-8 text-center transition-colors" data-dropzone>
-                                <span class="flex size-11 items-center justify-center rounded-cine-control tile-v2 text-icon-brand" aria-hidden="true">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m-4 4 4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-                                </span>
-                                <p class="type-body-sm text-fg-secondary" aria-hidden="true"><span class="type-label-md text-fg-brand">{{ __('Click to upload') }}</span> {{ __('or drag and drop') }}</p>
-                                <input type="file" id="attachments" name="attachments[]" multiple accept="{{ $acceptedExtensions }}" aria-labelledby="attachments-label" aria-describedby="attachments-help"
-                                       data-max-files="{{ $attachmentRules['max_files'] }}" data-max-files-message="{{ __('You can attach up to :count files.', ['count' => $attachmentRules['max_files']]) }}" data-file-list="attachments-list"
-                                       class="absolute inset-0 size-full cursor-pointer opacity-0">
-                                @if ($errors->has('attachments') || $errors->has('attachments.*'))
-                                    <p id="attachments-help" class="type-body-xs text-fg-danger">{{ $errors->first('attachments') ?: collect($errors->get('attachments.*'))->flatten()->first() }}</p>
-                                @else
-                                    <p id="attachments-help" class="type-body-xs text-fg-tertiary">{{ __('PDF, Word, Excel, PowerPoint, PNG, JPG or ZIP — up to :size MB each, max :count files.', ['size' => $maxMb, 'count' => $attachmentRules['max_files']]) }}</p>
+                                @if ($technologies->isNotEmpty())
+                                    <fieldset class="flex flex-col gap-2">
+                                        <legend class="mb-2 {{ $fieldLabel }}">{{ __('Preferred technologies') }}</legend>
+                                        <div class="flex flex-wrap gap-2">
+                                            @foreach ($technologies as $technology)
+                                                <label class="{{ $checkboxCard }}">
+                                                    <input type="checkbox" name="technologies[]" value="{{ $technology->id }}" @checked(in_array($technology->id, $oldTechnologies, true))>
+                                                    <span dir="auto">{{ $technology->translation()?->name }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                        @error('technologies.*')<p class="text-sm text-fg-danger">{{ $message }}</p>@enderror
+                                    </fieldset>
                                 @endif
-                                <ul id="attachments-list" hidden class="relative z-10 flex flex-wrap justify-center gap-2 type-label-sm text-fg [&>li]:rounded-full [&>li]:border [&>li]:border-cine-hairline-strong [&>li]:bg-cine-surface-2 [&>li]:px-3 [&>li]:py-1" aria-live="polite"></ul>
+
+                                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                    <x-ui.input name="existing_url" size="lg" icon="globe" type="url" autocomplete="url" :label="__('Existing website')" maxlength="500" dir="ltr" placeholder="https://" />
+                                    <x-ui.input name="deadline" size="lg" icon="calendar" type="date" :label="__('Expected deadline')" :min="now()->addDay()->toDateString()" />
+                                </div>
+
+                                <div class="flex flex-col gap-1.5">
+                                    <span class="{{ $fieldLabel }}" id="attachments-label">{{ __('Attachments') }}</span>
+                                    <div class="relative flex flex-col items-center gap-2 px-4 py-6 text-center transition-colors" data-dropzone>
+                                        <span class="flex size-11 items-center justify-center rounded-cine-control tile-v2 text-icon-brand" aria-hidden="true">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m-4 4 4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+                                        </span>
+                                        <p class="type-body-sm text-fg-secondary" aria-hidden="true"><span class="type-label-md text-fg-brand">{{ __('Click to upload') }}</span> {{ __('or drag and drop') }}</p>
+                                        <input type="file" id="attachments" name="attachments[]" multiple accept="{{ $acceptedExtensions }}" aria-labelledby="attachments-label" aria-describedby="attachments-help"
+                                               data-max-files="{{ $attachmentRules['max_files'] }}" data-max-files-message="{{ __('You can attach up to :count files.', ['count' => $attachmentRules['max_files']]) }}" data-file-list="attachments-list"
+                                               class="absolute inset-0 size-full cursor-pointer opacity-0">
+                                        @if ($errors->has('attachments') || $errors->has('attachments.*'))
+                                            <p id="attachments-help" class="type-body-xs text-fg-danger">{{ $errors->first('attachments') ?: collect($errors->get('attachments.*'))->flatten()->first() }}</p>
+                                        @else
+                                            <p id="attachments-help" class="type-body-xs text-fg-tertiary">{{ __('PDF, Word, Excel, PowerPoint, PNG, JPG or ZIP — up to :size MB each, max :count files.', ['size' => $maxMb, 'count' => $attachmentRules['max_files']]) }}</p>
+                                        @endif
+                                        <ul id="attachments-list" hidden class="relative z-10 flex flex-wrap justify-center gap-2 type-label-sm text-fg [&>li]:rounded-full [&>li]:border [&>li]:border-cine-hairline-strong [&>li]:bg-cine-surface-2 [&>li]:px-3 [&>li]:py-1" aria-live="polite"></ul>
+                                    </div>
+                                </div>
                             </div>
+                        </details>
+                    </fieldset>
+
+                    {{-- Step 2: how to reach you. --}}
+                    <fieldset class="{{ $stepCard }}" data-step="2">
+                        <legend class="contents">
+                            <span class="{{ $stepTitle }}">
+                                <span class="{{ $stepNumber }}" aria-hidden="true">2</span>
+                                {{ $steps[2] }}
+                            </span>
+                        </legend>
+                        <input type="hidden" name="preferred_locale" value="{{ old('preferred_locale', app()->getLocale()) }}">
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <x-ui.input name="name" size="lg" icon="user" :label="__('Full name').' *'" required maxlength="120" autocomplete="name" :placeholder="__('Your name')" />
+                            <x-ui.input name="email" size="lg" icon="mail" type="email" :label="__('Email').' *'" required maxlength="255" autocomplete="email" dir="ltr" placeholder="you@company.com" />
+                            <x-ui.input name="phone" size="lg" icon="phone" type="tel" :label="__('WhatsApp or phone')" maxlength="30" autocomplete="tel" dir="ltr" placeholder="+20 …" pattern="\+?[0-9 ()\-]{6,30}" :helper="__('Optional, but the fastest way to reach you')" />
+                            <x-ui.input name="company" size="lg" :label="__('Company name')" maxlength="160" autocomplete="organization" :placeholder="__('Optional')" />
                         </div>
 
-                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                            <fieldset class="flex flex-col gap-2">
-                                <legend class="mb-2 {{ $fieldLabel }}">{{ __('Preferred contact method') }} *</legend>
+                        <fieldset class="flex flex-col gap-2">
+                            <legend class="mb-2 {{ $fieldLabel }}">{{ __('How should we reply?') }}</legend>
+                            <div class="flex flex-wrap gap-2">
                                 @foreach (\App\Enums\ContactMethod::options() as $value => $label)
-                                    <label class="{{ $checkboxInline }}">
+                                    <label class="{{ $checkboxCard }}">
                                         <input type="radio" name="preferred_contact" value="{{ $value }}" required @checked(old('preferred_contact', 'email') === $value)>
                                         {{ $label }}
                                     </label>
                                 @endforeach
-                                @error('preferred_contact')<p class="text-sm text-fg-danger">{{ $message }}</p>@enderror
-                            </fieldset>
-                            <fieldset class="flex flex-col gap-2">
-                                <legend class="mb-2 {{ $fieldLabel }}">{{ __('Preferred language') }} *</legend>
-                                @foreach ($languages as $code => $language)
-                                    <label class="{{ $checkboxInline }}">
-                                        <input type="radio" name="preferred_locale" value="{{ $code }}" required @checked(old('preferred_locale', app()->getLocale()) === $code)>
-                                        <span lang="{{ $code }}">{{ $language['native_name'] }}</span>
-                                    </label>
-                                @endforeach
-                                @error('preferred_locale')<p class="text-sm text-fg-danger">{{ $message }}</p>@enderror
-                            </fieldset>
-                        </div>
+                            </div>
+                            @error('preferred_contact')<p class="text-sm text-fg-danger">{{ $message }}</p>@enderror
+                        </fieldset>
 
                         <div class="flex flex-col gap-1.5">
                             <label class="flex items-start gap-3 type-body-md text-fg">
                                 <input type="checkbox" name="consent" value="1" required @checked(old('consent')) @error('consent') aria-invalid="true" aria-describedby="consent-error" @enderror class="mt-0.5">
-                                <span>{{ __('I agree to the Privacy Policy and consent to CodeFanz storing my request.') }}</span>
+                                <span>
+                                    @if ($privacyUrl)
+                                        {{ __('I agree to the') }} <a href="{{ $privacyUrl }}" target="_blank" class="text-fg-brand underline">{{ __('Privacy Policy') }}</a> {{ __('and consent to CodeFanz storing my request.') }}
+                                    @else
+                                        {{ __('I agree to the Privacy Policy and consent to CodeFanz storing my request.') }}
+                                    @endif
+                                </span>
                             </label>
                             @error('consent')
                                 <p id="consent-error" class="text-sm text-fg-danger">{{ $message }}</p>

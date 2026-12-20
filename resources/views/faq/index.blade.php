@@ -38,5 +38,5 @@
 
     @include('faq._schema', ['faqs' => $faqs])
 
-    <x-site.cta-band :title="__('Still have questions?')" :lead="__('Talk to our team or describe your idea to the AI Project Assistant.')" :action="__('Contact us')" :href="route('contact')" />
+    <x-site.cta-band :title="__('Still have questions?')" :lead="__('Talk to our team on WhatsApp or plan your project in two minutes.')" :action="__('Contact us')" :href="route('contact')" />
 </x-layouts.public>

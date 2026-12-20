@@ -35,6 +35,8 @@ use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
+    // These tests cover the optional AI interview; the default planner without AI has its own tests at the end.
+    config(['codefanz.assistant.ai' => true]);
     Sleep::fake();
     Http::preventStrayRequests();
     Notification::fake();
@@ -468,4 +470,24 @@ test('with the local model off, a visitor gets the questionnaire and can finish 
 
     expect($project->answers()['description'])->toBe(__('A mobile app'))
         ->and($features->answers()['features'])->toBe(__('Online payment')."\nLoyalty points");
+});
+
+test('by default the planner is a tap-through questionnaire that never calls an AI provider', function () {
+    config(['codefanz.assistant.ai' => false]);
+    AiModel::factory()->provider(AiProviderName::Ollama, 'local-model')->create();
+
+    $this->get('/en/assistant')
+        ->assertSuccessful()
+        ->assertSee('Project planner')
+        ->assertSee('data-mode="guided"', false)
+        ->assertDontSee('AI Project Assistant')
+        ->assertDontSee('is not available right now');
+
+    $response = test()->postJson('/en/assistant/sessions', [StartAssistantRequest::TIMESTAMP => StartAssistantRequest::timestampToken()])
+        ->assertCreated();
+
+    expect($response->json('mode'))->toBe('guided')
+        ->and($response->json('notice'))->toBeNull()
+        ->and($response->json('step'))->toBe('project');
+    Http::assertNothingSent();
 });

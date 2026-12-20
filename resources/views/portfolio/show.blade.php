@@ -11,7 +11,7 @@
         'github' => '<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/>',
     ];
     $links = array_filter([
-        'live' => $project->live_url ? [__('Live demo'), $project->live_url, 'primary'] : null,
+        'live' => $project->live_url ? [__('Visit the live site'), $project->live_url, 'primary'] : null,
         'android' => $project->android_url ? [__('Google Play'), $project->android_url, 'secondary'] : null,
         'ios' => $project->ios_url ? [__('App Store'), $project->ios_url, 'secondary'] : null,
         'github' => $project->github_url ? [__('Source code'), $project->github_url, 'secondary'] : null,

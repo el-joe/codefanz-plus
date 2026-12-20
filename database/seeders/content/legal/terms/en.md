@@ -1,20 +1,20 @@
-**Draft for legal review. Not published.** The legal entity, governing law and dispute resolution must be completed and the text reviewed by a lawyer. Project-specific terms always go in the signed proposal or contract.
+Effective date: 21 December 2026. These terms are offered by CodeFanz, a software development studio based in Giza, Egypt.
 
 ## Scope
 
-These terms cover your use of this website, the AI project assistant, the client portal and payment links. The services we deliver for a client are governed by the proposal or contract signed for that project, which takes precedence over these terms.
+These terms cover your use of this website, the project planner, the client portal and payment links. The services we deliver for a client are governed by the proposal or contract signed for that project, which takes precedence over these terms.
 
 ## Estimates and proposals
 
-Estimates given on the website, by the AI assistant or before a scope is agreed are preliminary and not binding offers. A price and timeline become binding only in a written proposal or contract accepted by both sides.
+Prices on the pricing page, estimates given on the website or before a scope is agreed are preliminary and not binding offers. A price and timeline become binding only in a written proposal or contract accepted by both sides.
 
 ## Using the website
 
 You agree not to misuse the website: no attempts to break its security, overload it, scrape it at scale or submit false or harmful content. Information on the website is general and may change without notice.
 
-## AI project assistant
+## Project planner
 
-The assistant is an automated tool. Its answers can be incomplete or wrong and are not professional advice or a commitment from CodeFanz. Usage limits apply.
+The planner collects your answers so we can prepare a proposal. Sending a brief does not create a contract or a commitment on either side.
 
 ## Client portal
 
@@ -30,8 +30,12 @@ The website content and design belong to CodeFanz unless stated otherwise. Owner
 
 ## Liability
 
-[Limitation of liability clause to be drafted by counsel.]
+To the extent the law allows, CodeFanz is not liable for indirect or consequential losses such as lost profits or data, and our total liability for a project is limited to the amount you paid for that project. Nothing in these terms limits liability that cannot be limited by law.
 
 ## Changes to these terms
 
-We may update these terms and will post the new version on this page with its effective date. [Effective date and governing law to be completed.]
+We may update these terms and will post the new version on this page with its effective date.
+
+## Governing law
+
+These terms are governed by the laws of the Arab Republic of Egypt. We will try to settle any dispute amicably first; if that fails, the competent courts of Giza have jurisdiction, unless a project contract says otherwise.

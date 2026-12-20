@@ -289,7 +289,7 @@
     @endif
 
     @unless (request()->routeIs('assistant'))
-        <aside aria-label="{{ __('AI Project Assistant') }}">
+        <aside aria-label="{{ __('Contact') }}">
             <x-site.assistant-launcher />
         </aside>
     @endunless

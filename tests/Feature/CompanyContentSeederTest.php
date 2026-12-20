@@ -106,7 +106,7 @@ test('the company content seeder publishes bilingual default content, unpublishe
         ->and(Faq::query()->published()->count())->toBe(1)
         ->and(Product::query()->published()->sole()->pricing_models)->toBeEmpty()
         ->and(Career::query()->sole()->status)->toBe(ContentStatus::Draft)
-        ->and(Page::query()->where('template', 'legal')->pluck('status')->unique()->all())->toEqual([PageStatus::Draft])
+        ->and(Page::query()->where('template', 'legal')->pluck('status')->unique()->all())->toEqual([PageStatus::Published])
         ->and(Page::query()->count())->toBe(3)
         ->and($sampleQuote->refresh()->status)->toBe(ContentStatus::Draft)
         ->and($sampleStatistic->refresh()->status)->toBe(ContentStatus::Draft)
@@ -116,7 +116,8 @@ test('the company content seeder publishes bilingual default content, unpublishe
         ->and($author->is_active)->toBeFalse()
         ->and($author->roles()->count())->toBe(0)
         ->and($author->authorName('ar'))->toBe('فريق كود فانز')
-        ->and(app(Settings::class)->get('contact', 'email'))->toBe(config('codefanz.support_email'));
+        ->and(app(Settings::class)->get('contact', 'email'))->toBe(config('codefanz.support_email'))
+        ->and(app(Settings::class)->get('contact', 'whatsapp'))->toBe('+201558099183');
 
     $this->get('/en/services/web-development')->assertSuccessful()->assertSee('Web Development')->assertSee('Admin dashboard');
     $this->get('/ar/faq')->assertSuccessful()->assertSee('من يملك الكود؟');

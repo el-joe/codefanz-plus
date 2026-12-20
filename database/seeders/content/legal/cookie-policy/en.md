@@ -1,4 +1,4 @@
-**Draft for legal review. Not published.** Check the cookie list against the production configuration before publishing.
+Effective date: 21 December 2026.
 
 ## What cookies are
 
@@ -26,4 +26,4 @@ Use "Cookie settings" in the website footer at any time to accept or withdraw an
 
 ## Contact
 
-Questions about cookies: hello@codefanz.com.
+Questions about cookies: contact us by WhatsApp or phone on +20 155 809 9183, or through the contact form on this website.

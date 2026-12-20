@@ -1,5 +1,6 @@
-{{-- AI Project Assistant (Figma "15 · AI Project Assistant"). The chat is driven by resources/js/modules/assistant.js;
-     model output is always rendered with textContent. When AI is unavailable the same page runs a guided questionnaire. --}}
+{{-- Project planner (Figma "15 · AI Project Assistant"), driven by resources/js/modules/assistant.js. By default
+     (codefanz.assistant.ai off) it is a tap-through questionnaire; with AI on it is a chat that falls back to it.
+     Model output is always rendered with textContent. --}}
 @php
     use App\Http\Requests\Assistant\StartAssistantRequest;
 
@@ -7,13 +8,16 @@
     // Field skin from the public form styles in app.css (§4.9); choices are dark controls that light up when checked.
     $field = 'w-full px-3 py-2.5 text-base';
     $choice = 'flex cursor-pointer items-center gap-2.5 rounded-cine-control border border-cine-hairline-strong bg-cine-surface px-3 py-2 text-sm text-fg transition-colors hover:border-white/24 has-checked:border-cine-indigo-300/60 has-checked:bg-cine-indigo/15';
-    $botIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M8 14h.01M16 14h.01M9 18h6"/></svg>';
+    $botIcon = $aiEnabled
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M8 14h.01M16 14h.01M9 18h6"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11l1.5 1.5L13 10M9 16h6"/></svg>';
+    $pageTitle = $aiEnabled ? __('AI Project Assistant') : __('Project planner');
     $initialQuickReplies = [__('A website'), __('A mobile app'), __('An online store'), __('Something else')];
 @endphp
 
 <x-layouts.public
-    :title="__('AI Project Assistant')"
-    :description="__('Describe your idea to our free AI project assistant and get a structured project brief to our team — no payment needed.')"
+    :title="$pageTitle"
+    :description="$aiEnabled ? __('Describe your idea to our free AI project assistant and get a structured project brief to our team — no payment needed.') : __('Plan your software project in about two minutes: tap your answers and our team receives a clear brief. Free, no commitment.')"
     :alternates="$languages->keys()->mapWithKeys(fn ($code) => [$code => route('assistant', ['locale' => $code])])->all()">
     {{-- Cinematic stage: void with the title-card light leaks behind the glass chat panel. --}}
     <div class="relative isolate overflow-hidden bg-cine-void">
@@ -42,7 +46,7 @@
                 <header class="flex items-center gap-3 border-b border-cine-hairline px-4 py-3 sm:px-6 sm:py-4">
                     <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-fg-on-brand shadow-cine-glow sm:size-11">{!! $botIcon !!}</span>
                     <div class="min-w-0 flex-1">
-                        <h1 id="assistant-title" class="truncate type-label-lg text-fg">{{ __('AI Project Assistant') }}</h1>
+                        <h1 id="assistant-title" class="truncate type-label-lg text-fg">{{ $pageTitle }}</h1>
                         <p class="flex items-center gap-1.5 truncate type-body-xs text-fg-tertiary">
                             <span class="size-2 shrink-0 rounded-full bg-cine-teal" aria-hidden="true"></span>
                             <span data-assistant-status data-ai-text="{{ __('Online · replies instantly') }}" data-guided-text="{{ __('Guided questionnaire') }}">{{ $aiAvailable ? __('Online · replies instantly') : __('Guided questionnaire') }}</span>
@@ -61,7 +65,7 @@
                 </details>
 
                 {{-- Guided mode renders its notice server-side, so assistant.js does not push the conversation down (CLS). --}}
-                @php($initialNotice = $aiAvailable ? null : \App\Services\Assistant\ProjectAssistant::fallbackNotice(null))
+                @php($initialNotice = $aiEnabled && ! $aiAvailable ? \App\Services\Assistant\ProjectAssistant::fallbackNotice(null) : null)
                 <div @class(['border-b border-line-warning bg-warning-subtle px-4 py-3 text-sm text-fg sm:px-5', 'hidden' => ! $initialNotice]) role="status" data-assistant-notice
                      @if ($initialNotice) data-initial-notice="{{ $initialNotice }}" @endif>{{ $initialNotice }}</div>
 
@@ -71,13 +75,13 @@
                             <li class="flex items-end gap-2" data-assistant-intro>
                                 <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-fg-on-brand">{!! $botIcon !!}</span>
                                 <div class="max-w-[85%] rounded-xl rounded-es-sm bg-subtle px-3 py-2.5 type-body-sm text-fg sm:max-w-[60%] sm:type-body-md">
-                                    {{ __("Hi! I'm the CodeFanz project assistant. I'll ask a few questions about your idea and prepare a project brief for our team. It's free — no payment needed.") }}
+                                    {{ $aiEnabled ? __("Hi! I'm the CodeFanz project assistant. I'll ask a few questions about your idea and prepare a project brief for our team. It's free — no payment needed.") : \App\Services\Assistant\ProjectAssistant::plannerGreeting() }}
                                 </div>
                             </li>
                             <li class="flex items-end gap-2" data-assistant-intro>
                                 <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-fg-on-brand">{!! $botIcon !!}</span>
                                 <div class="max-w-[85%] rounded-xl rounded-es-sm bg-subtle px-3 py-2.5 type-body-sm text-fg sm:max-w-[60%] sm:type-body-md">
-                                    {{ $aiAvailable ? __('What would you like to build?') : __('What would you like to build? Give it a short name and tell us about your business.') }}
+                                    {{ $aiAvailable ? __('What would you like to build?') : __('What would you like to build? Choose one below.') }}
                                 </div>
                             </li>
                         </ol>
@@ -99,7 +103,7 @@
                                 <label class="flex flex-col gap-1 text-sm text-fg">{{ __('Email') }} *
                                     <input name="email" type="email" required maxlength="255" autocomplete="email" dir="ltr" class="{{ $field }}">
                                 </label>
-                                <label class="flex flex-col gap-1 text-sm text-fg">{{ __('Phone') }}
+                                <label class="flex flex-col gap-1 text-sm text-fg">{{ __('WhatsApp or phone') }}
                                     <input name="phone" type="tel" maxlength="30" autocomplete="tel" dir="ltr" class="{{ $field }}">
                                 </label>
                                 <label class="flex flex-col gap-1 text-sm text-fg">{{ __('Company name') }}

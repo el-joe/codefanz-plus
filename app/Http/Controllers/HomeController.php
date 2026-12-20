@@ -75,7 +75,8 @@ class HomeController extends Controller
             PageSectionType::FeaturedProjects => PortfolioProject::query()
                 ->publiclyListed()->translatedIn()
                 ->with(PortfolioController::cardRelations())
-                ->orderByDesc('is_featured')->ordered()->limit($limit)->get(),
+                // Launched work with a live link leads, so visitors can check it for themselves.
+                ->orderByDesc('is_featured')->orderByRaw('live_url is null')->ordered()->limit($limit)->get(),
             PageSectionType::Industries => Industry::query()->published()->translatedIn()->with('translations')->ordered()->limit($limit)->get(),
             PageSectionType::Statistics => Statistic::query()->published()->translatedIn()->with('translations')->ordered()->limit($limit)->get(),
             PageSectionType::Testimonials => Testimonial::query()

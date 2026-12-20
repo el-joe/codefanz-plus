@@ -107,6 +107,7 @@ class PortfolioContentSeeder extends Seeder
             'client_name' => $project['client'] ?? null,
             'is_client_public' => isset($project['client']),
             'is_featured' => $project['featured'] ?? false,
+            ...(isset($project['live_url']) ? ['live_url' => $project['live_url']] : []),
             'visibility' => ProjectVisibility::Public,
             'status' => ContentStatus::Published,
             'sort_order' => $position,
@@ -410,7 +411,6 @@ class PortfolioContentSeeder extends Seeder
                 'industry' => 'healthcare',
                 'type' => ProjectType::Saas,
                 'client' => 'Kanaf',
-                'featured' => true,
                 'technologies' => ['php', 'laravel', 'mysql', 'redis', 'nextjs', 'react', 'typescript', 'tailwindcss', 'flutter'],
                 'services' => ['saas-development', 'web-development', 'mobile-app-development', 'api-development', 'ui-ux-design'],
                 'pages' => [
@@ -460,7 +460,6 @@ class PortfolioContentSeeder extends Seeder
                 'industry' => 'education',
                 'type' => ProjectType::Saas,
                 'client' => 'Daraja',
-                'featured' => true,
                 'technologies' => ['php', 'laravel', 'mysql', 'redis', 'nextjs', 'react', 'typescript', 'tailwindcss'],
                 'services' => ['saas-development', 'web-development', 'api-development', 'ui-ux-design'],
                 'pages' => [
@@ -510,7 +509,6 @@ class PortfolioContentSeeder extends Seeder
                 'industry' => 'logistics-mobility',
                 'type' => ProjectType::Saas,
                 'client' => 'Uhda',
-                'featured' => true,
                 'technologies' => ['php', 'laravel', 'mysql', 'redis', 'nextjs', 'react', 'typescript', 'tailwindcss', 'flutter'],
                 'services' => ['saas-development', 'web-development', 'mobile-app-development', 'api-development', 'ui-ux-design'],
                 'pages' => [
@@ -560,7 +558,6 @@ class PortfolioContentSeeder extends Seeder
                 'industry' => 'retail-ecommerce',
                 'type' => ProjectType::Ai,
                 'client' => 'Luqento',
-                'featured' => true,
                 'technologies' => ['php', 'laravel', 'mysql', 'redis', 'python', 'nextjs', 'react', 'typescript', 'tailwindcss', 'flutter'],
                 'services' => ['saas-development', 'ai-integration', 'web-development', 'mobile-app-development', 'api-development', 'ui-ux-design'],
                 'pages' => [
@@ -644,6 +641,8 @@ class PortfolioContentSeeder extends Seeder
             ],
             [
                 'slug' => '3alraf',
+                'featured' => true,
+                'live_url' => 'https://3alraf.com',
                 'ar_slug' => 'متجر-ع-الرف',
                 'category' => 'e-commerce',
                 'industry' => 'retail-ecommerce',
@@ -724,6 +723,7 @@ class PortfolioContentSeeder extends Seeder
             ],
             [
                 'slug' => 'hrm-plus',
+                'featured' => true,
                 'ar_slug' => 'منصة-hrm-plus-للموارد-البشرية',
                 'category' => 'business-systems',
                 'industry' => 'human-resources',
@@ -764,6 +764,8 @@ class PortfolioContentSeeder extends Seeder
             ],
             [
                 'slug' => 'coupixeg',
+                'featured' => true,
+                'live_url' => 'https://coupixeg.com',
                 'ar_slug' => 'كوبيكسيج',
                 'category' => 'e-commerce',
                 'industry' => 'marketing-affiliates',

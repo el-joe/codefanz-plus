@@ -35,12 +35,13 @@ class ProjectAssistant
     public function start(string $locale, ?string $ip, ?string $userAgent): array
     {
         $token = Str::random(48);
-        $reason = $this->gateway->unavailableReason(AiFeature::ProjectAssistant);
+        $reason = config('codefanz.assistant.ai') ? $this->gateway->unavailableReason(AiFeature::ProjectAssistant) : null;
+        $useAi = config('codefanz.assistant.ai') && $reason === null;
 
         $session = ChatSession::create([
             'token_hash' => hash('sha256', $token),
             'locale' => $locale,
-            'mode' => $reason === null ? ChatMode::Ai : ChatMode::Guided,
+            'mode' => $useAi ? ChatMode::Ai : ChatMode::Guided,
             'fallback_reason' => $reason?->value,
             'brief' => [],
             'ip_hash' => $ip !== null ? hash_hmac('sha256', $ip, (string) config('app.key')) : null,
@@ -48,7 +49,9 @@ class ProjectAssistant
             'last_activity_at' => now(),
         ]);
 
-        $this->say($session, __("Hi! I'm the CodeFanz project assistant. I'll ask a few questions about your idea and prepare a project brief for our team. It's free — no payment needed."));
+        $this->say($session, $session->mode === ChatMode::Guided && $session->fallback_reason === null
+            ? self::plannerGreeting()
+            : __("Hi! I'm the CodeFanz project assistant. I'll ask a few questions about your idea and prepare a project brief for our team. It's free — no payment needed."));
 
         if ($session->mode === ChatMode::Guided) {
             $this->say($session, $this->guidedQuestion('project'));
@@ -166,6 +169,11 @@ class ProjectAssistant
         }
 
         return $new;
+    }
+
+    public static function plannerGreeting(): string
+    {
+        return __('Hi! Answer a few quick questions about your idea — mostly just tap your choices — and our team receives a clear project brief. It’s free, with no commitment.');
     }
 
     public static function fallbackNotice(?AiUnavailableReason $reason): string

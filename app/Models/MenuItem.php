@@ -42,6 +42,7 @@ class MenuItem extends Model
         'about' => 'About Us',
         'contact' => 'Contact',
         'quote' => 'Request a Quote',
+        'pricing' => 'Pricing',
     ];
 
     /**

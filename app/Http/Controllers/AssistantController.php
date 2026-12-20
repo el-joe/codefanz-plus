@@ -32,10 +32,9 @@ class AssistantController extends Controller
 
     public function show(AiGateway $gateway): View
     {
-        $reason = $gateway->unavailableReason(AiFeature::ProjectAssistant);
-
         return view('assistant.show', [
-            'aiAvailable' => $reason === null,
+            'aiAvailable' => config('codefanz.assistant.ai') && $gateway->unavailableReason(AiFeature::ProjectAssistant) === null,
+            'aiEnabled' => (bool) config('codefanz.assistant.ai'),
             'formToken' => StartAssistantRequest::timestampToken(),
             'services' => Service::query()->published()->translatedIn()->with('translations')->ordered()->get(),
             'progress' => $this->progress->progress([]),
@@ -142,7 +141,7 @@ class AssistantController extends Controller
 
         return [
             'mode' => $session->mode->value,
-            'notice' => $guided ? ProjectAssistant::fallbackNotice(AiUnavailableReason::tryFrom((string) $session->fallback_reason)) : null,
+            'notice' => $guided && $session->fallback_reason !== null ? ProjectAssistant::fallbackNotice(AiUnavailableReason::tryFrom((string) $session->fallback_reason)) : null,
             'messages' => array_map(fn (ChatMessage $message): array => [
                 'role' => $message->role->value,
                 'content' => $message->content,

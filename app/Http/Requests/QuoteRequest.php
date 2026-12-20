@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
- * Request a Quote (four steps in the browser, validated as one form here). Same bot checks as the contact form.
+ * Request a Quote (two steps in the browser, validated as one form here). Same bot checks as the contact form.
  */
 class QuoteRequest extends FormRequest
 {
@@ -30,10 +30,8 @@ class QuoteRequest extends FormRequest
      * @var array<int, list<string>>
      */
     public const STEPS = [
-        1 => ['name', 'email', 'phone', 'country', 'company'],
-        2 => ['services', 'platforms', 'description', 'features', 'goals', 'technologies', 'existing_url'],
-        3 => ['budget_range', 'timeline', 'deadline'],
-        4 => ['attachments', 'preferred_contact', 'preferred_locale', 'consent', 'form'],
+        1 => ['services', 'description', 'budget_range', 'timeline', 'platforms', 'features', 'goals', 'technologies', 'existing_url', 'deadline', 'attachments'],
+        2 => ['name', 'email', 'phone', 'country', 'company', 'preferred_contact', 'preferred_locale', 'consent', 'form'],
     ];
 
     public function authorize(): bool
@@ -52,16 +50,16 @@ class QuoteRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
-            'phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{6,30}$/'],
-            'country' => ['required', 'string', Rule::in(Countries::CODES)],
+            'phone' => ['nullable', 'required_if:preferred_contact,whatsapp,phone', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{6,30}$/'],
+            'country' => ['nullable', 'string', Rule::in(Countries::CODES)],
             'company' => ['nullable', 'string', 'max:160'],
 
             'services' => [$servicesOffered ? 'required' : 'nullable', 'array', 'max:10'],
             'services.*' => ['integer', 'distinct', Rule::exists('services', 'id')->where('status', 'published')->whereNull('deleted_at')],
-            'platforms' => ['required', 'array', 'min:1'],
+            'platforms' => ['nullable', 'array'],
             'platforms.*' => ['distinct', Rule::enum(ProjectPlatform::class)],
-            'description' => ['required', 'string', 'min:30', 'max:2000'],
-            'features' => ['required', 'string', 'min:5', 'max:2000'],
+            'description' => ['required', 'string', 'min:20', 'max:2000'],
+            'features' => ['nullable', 'string', 'max:2000'],
             'goals' => ['nullable', 'string', 'max:2000'],
             'technologies' => ['nullable', 'array', 'max:20'],
             'technologies.*' => ['integer', 'distinct', Rule::exists('technologies', 'id')->where('is_visible', true)->whereNull('deleted_at')],
@@ -107,13 +105,13 @@ class QuoteRequest extends FormRequest
         return [
             'name' => $data['name'],
             'email' => $data['email'],
-            'phone' => trim($data['phone']),
+            'phone' => $clean($data['phone'] ?? null),
             'company' => $clean($data['company'] ?? null),
-            'country' => $data['country'],
+            'country' => $data['country'] ?? null,
             'services' => $data['services'] ?? [],
-            'platforms' => array_values($data['platforms']),
+            'platforms' => array_values($data['platforms'] ?? []) ?: null,
             'description' => trim($data['description']),
-            'features' => trim($data['features']),
+            'features' => $clean($data['features'] ?? null),
             'goals' => $clean($data['goals'] ?? null),
             'technologies' => $data['technologies'] ?? [],
             'existing_url' => $clean($data['existing_url'] ?? null),
@@ -142,7 +140,7 @@ class QuoteRequest extends FormRequest
         return [
             'name' => __('Full name'),
             'email' => __('Email'),
-            'phone' => __('Phone'),
+            'phone' => __('WhatsApp or phone'),
             'country' => __('Country'),
             'company' => __('Company name'),
             'services' => __('Services'),
@@ -174,7 +172,7 @@ class QuoteRequest extends FormRequest
         return [
             'consent.accepted' => __('Please agree to the Privacy Policy so we can reply to you.'),
             'services.required' => __('Choose at least one service.'),
-            'platforms.required' => __('Choose at least one platform.'),
+            'phone.required_if' => __('Add a WhatsApp or phone number so we can reach you there.'),
             self::TIMESTAMP.'.required' => __('This form has expired. Please review your message and send it again.'),
         ];
     }

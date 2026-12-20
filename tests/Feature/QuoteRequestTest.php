@@ -71,13 +71,14 @@ function realUpload(string $name, string $content): UploadedFile
     return new UploadedFile($path, $name, null, null, true);
 }
 
-test('the quote form renders four steps in english and arabic with the service prefilled', function (string $locale, string $dir, string $slug, string $heading) {
+test('the quote form renders two steps in english and arabic with the service prefilled', function (string $locale, string $dir, string $slug, string $heading) {
     $this->get("/{$locale}/quote?service=".urlencode($slug).'&utm_source=ads')
         ->assertSuccessful()
         ->assertSee('dir="'.$dir.'"', false)
         ->assertSee($heading)
         ->assertSee('data-stepper', false)
-        ->assertSee('data-step="4"', false)
+        ->assertSee('data-step="2"', false)
+        ->assertDontSee('data-step="3"', false)
         ->assertSee('name="services[]" value="'.$this->service->id.'" checked', false)
         ->assertSee('name="utm_source" value="ads"', false)
         ->assertSee('enctype="multipart/form-data"', false);
@@ -156,28 +157,49 @@ test('each step’s fields are validated on the final submit', function (array $
 
     expect(Lead::query()->count())->toBe(0);
 })->with([
-    'step 1: missing name' => [['name' => ''], 'name'],
-    'step 1: invalid email' => [['email' => 'nope'], 'email'],
-    'step 1: missing phone' => [['phone' => ''], 'phone'],
-    'step 1: unknown country' => [['country' => 'XX'], 'country'],
-    'step 2: no service' => [['services' => []], 'services'],
-    'step 2: unpublished service' => [fn () => ['services' => [Service::factory()->draft()->create()->id]], 'services.0'],
-    'step 2: no platform' => [['platforms' => []], 'platforms'],
-    'step 2: unknown platform' => [['platforms' => ['fridge']], 'platforms.0'],
-    'step 2: short description' => [['description' => 'Too short'], 'description'],
-    'step 2: missing features' => [['features' => ''], 'features'],
-    'step 2: bad website' => [['existing_url' => 'javascript:alert(1)'], 'existing_url'],
-    'step 3: unknown budget' => [['budget_range' => 'millions'], 'budget_range'],
-    'step 3: past deadline' => [['deadline' => '2020-01-01'], 'deadline'],
-    'step 4: no contact method' => [['preferred_contact' => 'pigeon'], 'preferred_contact'],
-    'step 4: unsupported language' => [['preferred_locale' => 'fr'], 'preferred_locale'],
-    'step 4: no consent' => [['consent' => null], 'consent'],
+    'step 1: no service' => [['services' => []], 'services'],
+    'step 1: unpublished service' => [fn () => ['services' => [Service::factory()->draft()->create()->id]], 'services.0'],
+    'step 1: unknown platform' => [['platforms' => ['fridge']], 'platforms.0'],
+    'step 1: short description' => [['description' => 'Too short'], 'description'],
+    'step 1: bad website' => [['existing_url' => 'javascript:alert(1)'], 'existing_url'],
+    'step 1: unknown budget' => [['budget_range' => 'millions'], 'budget_range'],
+    'step 1: past deadline' => [['deadline' => '2020-01-01'], 'deadline'],
+    'step 2: missing name' => [['name' => ''], 'name'],
+    'step 2: invalid email' => [['email' => 'nope'], 'email'],
+    'step 2: invalid phone' => [['phone' => 'call me'], 'phone'],
+    'step 2: whatsapp reply without a number' => [['preferred_contact' => 'whatsapp', 'phone' => ''], 'phone'],
+    'step 2: unknown country' => [['country' => 'XX'], 'country'],
+    'step 2: no contact method' => [['preferred_contact' => 'pigeon'], 'preferred_contact'],
+    'step 2: unsupported language' => [['preferred_locale' => 'fr'], 'preferred_locale'],
+    'step 2: no consent' => [['consent' => null], 'consent'],
 ]);
 
 test('the form reopens on the first step that has an error', function () {
-    $this->from('/en/quote')->post('/en/quote', quotePayload(['budget_range' => 'millions']));
+    $this->from('/en/quote')->post('/en/quote', quotePayload(['consent' => null]));
 
-    $this->get('/en/quote')->assertSee('data-initial-step="3"', false);
+    $this->get('/en/quote')->assertSee('data-initial-step="2"', false);
+});
+
+test('a quote needs only the services, a short description, a name, an email and consent', function () {
+    Event::fake([LeadCreated::class]);
+
+    $this->post('/en/quote', [
+        QuoteRequest::TIMESTAMP => Crypt::encryptString((string) now()->subMinute()->getTimestamp()),
+        'services' => [Service::query()->value('id')],
+        'description' => 'An online store for our brand.',
+        'name' => 'Mona Adel',
+        'email' => 'mona@example.com',
+        'preferred_contact' => 'email',
+        'preferred_locale' => 'en',
+        'consent' => '1',
+    ])->assertRedirect(route('quote', ['locale' => 'en']))->assertSessionHas('quote_reference');
+
+    $lead = Lead::query()->sole();
+
+    expect($lead->phone)->toBeNull()
+        ->and($lead->country)->toBeNull()
+        ->and($lead->platforms)->toBeNull()
+        ->and($lead->features)->toBeNull();
 });
 
 test('attachments are limited by count, type and size', function (array $files, string $field) {

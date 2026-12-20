@@ -39,8 +39,7 @@ class ContactChannels
             $channels[] = ['key' => 'meeting', 'label' => __('Book a meeting'), 'value' => __('Video call'), 'hint' => __('Pick a time that works for you'), 'href' => $meeting, 'external' => true, 'icon' => 'calendar'];
         }
 
-        // Always available: it falls back to a guided questionnaire when AI is not configured or paused.
-        $channels[] = ['key' => 'assistant', 'label' => __('AI Project Assistant'), 'value' => __('Free · no payment needed'), 'hint' => __('Describe your idea step by step'), 'href' => route('assistant', ['locale' => $locale]), 'external' => false, 'icon' => 'bot'];
+        $channels[] = ['key' => 'assistant', 'label' => __('Project planner'), 'value' => __('2 minutes · just tap your answers'), 'hint' => __('Answer a few quick questions about your idea'), 'href' => route('assistant', ['locale' => $locale]), 'external' => false, 'icon' => 'bot'];
 
         return $channels;
     }
