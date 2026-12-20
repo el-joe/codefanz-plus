@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\File;
 use RuntimeException;
 
 /**
- * CodeFanz's real portfolio: fifteen case studies (EN + AR), each with presentation mockups of the running product
+ * CodeFanz's real portfolio: sixteen case studies (EN + AR), each with presentation mockups of the running product
  * built from a private demo environment (fictional data and brands).
  *
  * Runs through SiteContentSeeder (DatabaseSeeder calls that once, on the first deploy) or explicitly, after a super
@@ -309,6 +309,9 @@ class PortfolioContentSeeder extends Seeder
             'education' => ['graduation-cap', ['Education', 'التعليم'], 'التعليم',
                 ['Learning platforms and school management systems.', 'منصات التعلم وأنظمة إدارة المدارس.'],
                 [['LMS', 'School ERP'], ['منصات التعلم', 'أنظمة المدارس']]],
+            'healthcare' => ['heart-pulse', ['Healthcare', 'الرعاية الصحية'], 'الرعاية-الصحية',
+                ['Clinic booking, patient apps and healthcare operations.', 'حجز العيادات وتطبيقات المرضى وعمليات الرعاية الصحية.'],
+                [['Clinic management', 'Patient apps'], ['إدارة العيادات', 'تطبيقات المرضى']]],
         ];
 
         $ids = [];
@@ -324,8 +327,8 @@ class PortfolioContentSeeder extends Seeder
                     'en' => ['name' => $names[0], 'slug' => $slug, 'summary' => $summaries[0], 'typical_solutions' => $solutions[0]],
                     'ar' => ['name' => $names[1], 'slug' => $arSlug, 'summary' => $summaries[1], 'typical_solutions' => $solutions[1]],
                 ], Industry::TRANSLATED_FIELDS, 'name');
-            } elseif ($slug === 'education' && $industry->status === ContentStatus::Draft) {
-                // CompanyContentSeeder hid it while no case study stood behind it. Daraja does now.
+            } elseif (in_array($slug, ['education', 'healthcare'], true) && $industry->status === ContentStatus::Draft) {
+                // Hidden while no case study stood behind them. Daraja (education) and Kanaf (healthcare) do now.
                 $industry->forceFill(['status' => ContentStatus::Published])->save();
             }
 
@@ -393,6 +396,56 @@ class PortfolioContentSeeder extends Seeder
     public static function projects(): array
     {
         return [
+            [
+                'slug' => 'kanaf',
+                'ar_slug' => 'كنف-نظام-إدارة-العيادات',
+                'category' => 'saas',
+                'industry' => 'healthcare',
+                'type' => ProjectType::Saas,
+                'client' => 'Kanaf',
+                'featured' => true,
+                'technologies' => ['php', 'laravel', 'mysql', 'redis', 'nextjs', 'react', 'typescript', 'tailwindcss', 'flutter'],
+                'services' => ['saas-development', 'web-development', 'mobile-app-development', 'api-development', 'ui-ux-design'],
+                'pages' => [
+                    'home' => ["the day's appointments", 'مواعيد اليوم'],
+                    'visit' => ['signed visit note', 'ملاحظة زيارة موقّعة'],
+                    'lab' => ['lab order with a critical result', 'طلب تحاليل بنتيجة حرجة'],
+                    'billing' => ['invoice split between insurer and patient', 'فاتورة مقسّمة بين التأمين والمريض'],
+                    'reports' => ['owner reports', 'تقارير صاحب العيادة'],
+                    'patient' => ['patient app', 'تطبيق المريض'],
+                    'languages' => ['patient app in English and Arabic', 'تطبيق المريض بالإنجليزية والعربية'],
+                ],
+                'en' => [
+                    'title' => 'Kanaf',
+                    'summary' => 'An Arabic-first clinic management platform: reception, doctors, laboratory, billing and insurance work on one system, and patients follow their care on the web or an Android app.',
+                    'challenge' => "Private clinics run on paper files, spreadsheets and WhatsApp. The front desk cannot see a doctor's free time, the doctor cannot find the last visit's note, the cashier re-types what reception already typed, and insurance paperwork is done twice. Medical records also need strict rules: one clinic must never see another clinic's patients, every look at a record must leave a trace, and the software must record what clinicians decide without pretending to advise them.",
+                    'solution' => "- **One record per patient**: registered once, with duplicate detection, allergies and consent.\n- **Front desk**: bookings, walk-ins, check-in and a live waiting queue for each branch, with every doctor's hours and slots.\n- **Visit notes**: vital signs, history, examination, coded diagnoses and plan. A signed note can only be amended. Prescriptions print in Arabic or English, after an allergy warning.\n- **Laboratory**: orders, specimen collection, results against reference ranges, and critical values the doctor must acknowledge.\n- **Billing and insurance**: invoices, receipts, refunds and voids with a reason; cover checks, pre-authorization, claims and remittance on the same invoice.\n- **Patient portal and Flutter app**: appointments, booking, prescriptions, released results and bills.\n- **Isolation and audit**: each clinic's data is separated in the data layer, and every view of a patient record goes into an audit trail that cannot be edited.\n- **Platform**: subscription plans with limits and modules, free trials, and two-step sign-in.",
+                    'results' => "### What was built\n- A Laravel API, a Next.js web app with a public landing page, and a Flutter patient app\n- Arabic and English on every screen, with true right-to-left layouts\n- 78 automated backend tests, type, lint and translation checks for the web app, and 13 tests for the mobile app\n- Every main journey walked through in the browser, in Arabic and English\n- The patient app run on an Android emulator, with release builds\n\n### Status\nThe platform is built and tested locally, and is not launched yet. It has not been deployed to a public server, security-tested or load-tested, and it makes no regulatory or compliance claim. The insurer and card-payment connections are simulated.\n\nThe screenshots come from the running platform with a demo clinic and invented patients. The backdrops are AI-made.",
+                    'key_facts' => [
+                        ['label' => 'Idea', 'value' => 'One clinic day, one system'],
+                        ['label' => 'Languages', 'value' => 'Arabic first, and English'],
+                        ['label' => 'Platform', 'value' => 'Web app + patient portal + Flutter app'],
+                        ['label' => 'Stack', 'value' => 'Laravel 13 · Next.js 16 · Flutter · MySQL'],
+                    ],
+                    'seo_title' => 'Kanaf: clinic management software | Case study',
+                    'seo_description' => 'How CodeFanz built an Arabic-first clinic management platform for reception, doctors, laboratory, billing and insurance, with a Flutter patient app.',
+                ],
+                'ar' => [
+                    'title' => 'كنف Kanaf',
+                    'summary' => 'منصة عربية لإدارة العيادات: يعمل الاستقبال والأطباء والمعمل والحسابات والتأمين على نظام واحد، ويتابع المريض رعايته من الويب أو تطبيق أندرويد.',
+                    'challenge' => 'تعمل العيادات الخاصة بملفات ورقية وجداول وواتساب. لا يرى الاستقبال أوقات الطبيب المتاحة، ولا يجد الطبيب ملاحظة الزيارة السابقة، ويعيد موظف الحسابات كتابة ما كتبه الاستقبال، وتُنجز أوراق التأمين مرتين. والسجلات الطبية تحتاج قواعد صارمة: لا يجوز أن ترى عيادة مرضى عيادة أخرى، ويجب أن يترك كل اطّلاع على ملف أثرًا، وأن يسجّل البرنامج ما يقرره الأطباء دون أن يدّعي تقديم النصيحة الطبية.',
+                    'solution' => "- **ملف واحد لكل مريض**: يُسجَّل مرة واحدة، مع كشف التكرار والحساسية والموافقة.\n- **الاستقبال**: حجز وحضور بدون موعد وتسجيل وصول وقائمة انتظار مباشرة لكل فرع، مع مواعيد عمل وفترات كل طبيب.\n- **ملاحظة الزيارة**: العلامات الحيوية والتاريخ المرضي والفحص والتشخيص بأكواده والخطة. الملاحظة الموقّعة يُضاف إليها تعديل فقط، والوصفة تُطبع بالعربية أو الإنجليزية بعد تنبيه الحساسية.\n- **المعمل**: طلبات وسحب عينات ونتائج مقابل المدى المرجعي، وقيم حرجة يجب أن يؤكد الطبيب اطّلاعه عليها.\n- **الحسابات والتأمين**: فواتير وإيصالات واسترداد وإلغاء بسبب مكتوب، والتحقق من التغطية والموافقة المسبقة والمطالبة والسداد على الفاتورة نفسها.\n- **بوابة المريض وتطبيق Flutter**: المواعيد والحجز والوصفات والنتائج المعتمدة والفواتير.\n- **العزل والتدقيق**: بيانات كل عيادة مفصولة في طبقة البيانات، وكل اطّلاع على ملف مريض يُسجَّل في سجل تدقيق لا يمكن تعديله.\n- **المنصة**: خطط اشتراك بحدود ووحدات، وفترات تجربة، وتسجيل دخول بخطوتين.",
+                    'results' => "### ما تم بناؤه\n- واجهة Laravel، وتطبيق ويب بـ Next.js مع صفحة تعريفية عامة، وتطبيق Flutter للمريض\n- العربية والإنجليزية في كل شاشة، مع اتجاه حقيقي من اليمين لليسار\n- 78 اختبارًا آليًا للخادم، وفحص الأنواع والكود والترجمة لتطبيق الويب، و13 اختبارًا لتطبيق الجوال\n- كل الرحلات الرئيسية جُرّبت في المتصفح بالعربية والإنجليزية\n- تطبيق المريض جُرّب على محاكي أندرويد مع نسخ إصدار\n\n### حالة المشروع\nالمنصة مكتملة ومختبرة محليًا ولم تُطلق بعد. لم تُنشر على خادم عام، ولم تخضع لاختبار اختراق أو ضغط، ولا تدّعي أي اعتماد تنظيمي. والربط مع شركات التأمين والدفع بالبطاقة تجريبي.\n\nاللقطات من المنصة نفسها بعيادة تجريبية ومرضى افتراضيين، والخلفيات مولّدة بالذكاء الاصطناعي.",
+                    'key_facts' => [
+                        ['label' => 'الفكرة', 'value' => 'يوم العيادة كله في نظام واحد'],
+                        ['label' => 'اللغات', 'value' => 'العربية أولًا، والإنجليزية'],
+                        ['label' => 'المنصة', 'value' => 'تطبيق ويب وبوابة للمريض وتطبيق Flutter'],
+                        ['label' => 'التقنيات', 'value' => 'Laravel 13 · Next.js 16 · Flutter · MySQL'],
+                    ],
+                    'seo_title' => 'كنف: برنامج إدارة العيادات | دراسة حالة',
+                    'seo_description' => 'كيف بنت CodeFanz منصة عربية لإدارة العيادات تجمع الاستقبال والأطباء والمعمل والحسابات والتأمين، مع تطبيق Flutter للمريض.',
+                ],
+            ],
             [
                 'slug' => 'daraja',
                 'ar_slug' => 'درجة-منصة-دورات-ومحاضرات-مباشرة',

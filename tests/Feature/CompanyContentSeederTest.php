@@ -125,7 +125,7 @@ test('the company content seeder publishes bilingual default content, unpublishe
     File::deleteDirectory($directory);
 });
 
-test('the company content seeder hides healthcare but keeps education, replacing the sample copy of both', function () {
+test('the company content seeder keeps healthcare and education published, replacing the sample copy of both', function () {
     Storage::fake('local');
     Storage::fake('public');
     User::factory()->role(Role::SuperAdmin)->create();
@@ -139,7 +139,8 @@ test('the company content seeder hides healthcare but keeps education, replacing
 
     $industry = fn (string $slug): Industry => Industry::query()->whereHas('translations', fn ($query) => $query->where('slug', $slug))->firstOrFail();
 
-    expect($industry('healthcare')->status)->toBe(ContentStatus::Draft)
+    expect($industry('healthcare')->status)->toBe(ContentStatus::Published)
+        ->and($industry('healthcare')->exactTranslation('en')->summary)->toBe('Clinic booking, patient apps and healthcare operations.')
         ->and($industry('education')->status)->toBe(ContentStatus::Published)
         ->and($industry('education')->exactTranslation('en')->summary)->toBe('Learning platforms and school management systems.');
 

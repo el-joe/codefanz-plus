@@ -222,8 +222,8 @@ class CompanyContentSeeder extends Seeder
     }
 
     /**
-     * Neutral copy for the two DemoContentSeeder industries. Healthcare has no case study behind it, so it goes back
-     * to draft; education has Daraja (see PortfolioContentSeeder).
+     * Neutral copy for the two DemoContentSeeder industries. Both stay published: education has Daraja and healthcare
+     * has Kanaf (see PortfolioContentSeeder).
      */
     private function industries(): void
     {
@@ -237,10 +237,6 @@ class CompanyContentSeeder extends Seeder
 
             if ($industry === null) {
                 continue;
-            }
-
-            if ($slug === 'healthcare') {
-                $industry->forceFill(['status' => ContentStatus::Draft])->save();
             }
 
             $industry->translations()->where('locale', 'en')->update(['summary' => $en]);
