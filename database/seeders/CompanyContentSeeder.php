@@ -245,8 +245,7 @@ class CompanyContentSeeder extends Seeder
     }
 
     /**
-     * CodeFanz's own SaaS products. Only removed-project is published: the portfolio copy calls the store builder "our"
-     * product. removed-project (its predecessor), Mohaaseb and HRM Plus stay drafts until the owner confirms them.
+     * CodeFanz's own SaaS products. Mohaaseb and HRM Plus stay drafts until the owner confirms them.
      * No prices or licensing models are stored (the licensing block would promise hosting terms nobody has set);
      * images are the portfolio mockups (same files, so the media is shared).
      *

@@ -174,9 +174,9 @@ test('the old products pages permanently redirect into the portfolio', function 
 });
 
 test('an old product url lands on the case study with the same slug', function () {
-    PortfolioProject::factory()->withTranslation('en', ['title' => 'removed-project', 'slug' => 'removed-project'])->create();
+    PortfolioProject::factory()->withTranslation('en', ['title' => 'Mohaaseb', 'slug' => 'mohaaseb'])->create();
 
-    $this->get('/en/products/removed-project')->assertRedirect(route('portfolio.show', ['locale' => 'en', 'slug' => 'removed-project']))->assertStatus(301);
+    $this->get('/en/products/mohaaseb')->assertRedirect(route('portfolio.show', ['locale' => 'en', 'slug' => 'mohaaseb']))->assertStatus(301);
 });
 
 test('portfolio routes win over the cms page catch-all', function () {

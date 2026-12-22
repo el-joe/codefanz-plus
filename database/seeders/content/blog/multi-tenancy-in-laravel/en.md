@@ -151,7 +151,7 @@ Add HTTP-level tests too: log in as a user of tenant B and request tenant A's re
 
 Mature community packages exist, such as `stancl/tenancy` and `spatie/laravel-multitenancy`, and they cover tenant identification, database switching and queue awareness in different ways. Read their documentation and compare how each fits your chosen strategy. For shared tables, a small in-house trait like the one above is often enough; for database-per-tenant, a package can save real effort. Either way, the design decision comes first.
 
-Products such as [Mohaaseb](/en/portfolio/mohaaseb), a multi-tenant cloud ERP, and [removed-project](/en/portfolio/removed-project), a multi-tenant e-commerce SaaS, show how central this choice is once tenants depend on the platform daily. Tenancy also interacts with plans and limits, which we cover in [subscription billing for SaaS](/en/blog/subscription-billing-for-saas).
+Products such as [Mohaaseb](/en/portfolio/mohaaseb), a multi-tenant cloud ERP, show how central this choice is once tenants depend on the platform daily. Tenancy also interacts with plans and limits, which we cover in [subscription billing for SaaS](/en/blog/subscription-billing-for-saas).
 
 ## Where to start
 

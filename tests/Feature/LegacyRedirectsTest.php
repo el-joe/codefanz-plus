@@ -26,8 +26,6 @@ test('retired case studies redirect permanently to the projects that replaced th
     ['/ar/portfolio/'.rawurlencode('نون-بلس'), '/ar/portfolio/'.rawurlencode('ماركت-إكس')],
     ['/en/portfolio/multi-country-marketplace', '/en/portfolio/nawy-marketplace'],
     ['/ar/portfolio/'.rawurlencode('سوق-إلكتروني-متعدد-الدول'), '/ar/portfolio/'.rawurlencode('ناوي-سوق-إلكتروني-متعدد-البائعين')],
-    ['/en/portfolio/removed-project', '/en/portfolio/removed-project'],
-    ['/ar/portfolio/'.rawurlencode('منصة-removed-project-لإنشاء-المتاجر'), '/ar/portfolio/'.rawurlencode('منصة-removed-project')],
 ]);
 
 test('localized pages are not caught by the old-site redirects', function () {

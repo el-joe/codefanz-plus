@@ -125,7 +125,7 @@ Schema::create('subscriptions', function (Blueprint $table) {
 
 Cast `status` to the enum on the model, change it only in one place (a service or action class), and log every transition. In a multi-tenant product the subscription usually belongs to the tenant, not the user; see [multi-tenancy in Laravel](/en/blog/multi-tenancy-in-laravel).
 
-Products like [removed-project](/en/portfolio/removed-project), where merchants subscribe to a plan to launch a store, and [Mohaaseb](/en/portfolio/mohaaseb), a multi-tenant cloud ERP, are examples of where this model sits at the centre of the product.
+Products like [Mohaaseb](/en/portfolio/mohaaseb), a multi-tenant cloud ERP, are examples of where this model sits at the centre of the product.
 
 ## Where to start
 

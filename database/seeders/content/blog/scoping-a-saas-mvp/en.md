@@ -98,7 +98,7 @@ That one column is what makes [multi-tenancy in Laravel](/en/blog/multi-tenancy-
 
 Attach limits and capabilities to a plan on the account rather than checking for specific customers in code. When you introduce more plans, trials or upgrades, the logic is already in one place; our guide to [subscription billing for SaaS](/en/blog/subscription-billing-for-saas) goes deeper.
 
-Products such as [removed-project](/en/portfolio/removed-project), a multi-tenant e-commerce SaaS where merchants choose a template and subscribe to a plan, show how central accounts and plans become as a platform grows.
+Products such as [Mohaaseb](/en/portfolio/mohaaseb), a multi-tenant cloud ERP, show how central accounts and plans become as a platform grows.
 
 ## Measure learning after launch
 

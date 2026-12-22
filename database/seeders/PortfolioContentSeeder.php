@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\File;
 use RuntimeException;
 
 /**
- * CodeFanz's real portfolio: sixteen case studies (EN + AR), each with presentation mockups of the running product
+ * CodeFanz's real portfolio: fifteen case studies (EN + AR), each with presentation mockups of the running product
  * built from a private demo environment (fictional data and brands).
  *
  * Runs through SiteContentSeeder (DatabaseSeeder calls that once, on the first deploy) or explicitly, after a super
@@ -53,11 +53,12 @@ class PortfolioContentSeeder extends Seeder
     public const NEWEST_PUBLISHED_AT = '2026-12-20 09:00:00';
 
     /**
-     * Case studies replaced by newer ones (Noon Plus became MarketX, the old marketplace became Nawy).
+     * Case studies replaced by newer ones (Noon Plus became MarketX, the old marketplace became Nawy), and the store
+     * builder (removed-project, then removed-project), which is no longer part of the portfolio.
      *
      * @var list<string>
      */
-    public const RETIRED_SLUGS = ['removed-project', 'multi-country-marketplace', 'noon-plus'];
+    public const RETIRED_SLUGS = ['removed-project', 'multi-country-marketplace', 'noon-plus', 'removed-project'];
 
     public function __construct(private StoreUploadedMedia $storeMedia) {}
 
@@ -802,46 +803,6 @@ class PortfolioContentSeeder extends Seeder
                     ],
                     'seo_title' => 'كوبيكسيج: موقع كوبونات وعروض | دراسة حالة',
                     'seo_description' => 'منصة كوبونات وعروض في مصر تزامن شبكات التسويق بالعمولة وتتتبع النقرات وتتيح التصويت على الأكواد مع تحليلات SEO مدمجة، من تطوير CodeFanz.',
-                ],
-            ],
-            [
-                'slug' => 'removed-project',
-                'ar_slug' => 'منصة-removed-project',
-                'category' => 'saas',
-                'industry' => 'retail-ecommerce',
-                'type' => ProjectType::Saas,
-                'technologies' => ['php', 'laravel', 'mysql', 'tailwindcss', 'javascript'],
-                'services' => ['web-development', 'saas-development', 'ecommerce-development'],
-                'pages' => ['templates' => ['store templates', 'قوالب المتاجر']],
-                'en' => [
-                    'title' => 'removed-project',
-                    'summary' => 'A multi-tenant e-commerce SaaS rebuilt from the ground up: merchants pick a ready-made template, subscribe to a plan and launch a branded store on their own domain. Currently in active development.',
-                    'challenge' => 'The first generation of the platform proved the idea but had become hard to extend. The rebuild had to keep the designs merchants already know, isolate every store\'s data, and be organised so new modules can be added without touching the rest.',
-                    'solution' => "- **Modular Laravel 13 codebase**: catalogue, commerce, inventory, shipping, billing, affiliates, after-sales, storefront, notifications and reporting as separate modules.\n- **A database per store** with stancl/tenancy.\n- **Central website** with a template gallery, pricing and a guided registration: plan, payment, verification and domain availability.\n- **Owner dashboard** with store switching and custom domains with DNS instructions.\n- A bilingual Arabic and English interface with a lightweight JavaScript front end.",
-                    'results' => "### Status\nThe central site, registration flow and owner dashboard are built. Storefront themes, AI features and the white-label app are next on the roadmap.",
-                    'key_facts' => [
-                        ['label' => 'Model', 'value' => 'Multi-tenant SaaS'],
-                        ['label' => 'Status', 'value' => 'In active development'],
-                        ['label' => 'Languages', 'value' => 'Arabic & English'],
-                        ['label' => 'Stack', 'value' => 'Laravel 13 · Tailwind CSS 4 · MySQL'],
-                    ],
-                    'seo_title' => 'removed-project: multi-tenant store builder | Case study',
-                    'seo_description' => 'A modular, multi-tenant e-commerce SaaS where merchants choose a template, subscribe and launch a branded store on their own domain. Built with Laravel 13.',
-                ],
-                'ar' => [
-                    'title' => 'منصة removed-project',
-                    'summary' => 'منصة تجارة إلكترونية متعددة المستأجرين أُعيد بناؤها من الصفر: يختار التاجر قالبًا جاهزًا ويشترك في باقة ويطلق متجرًا بعلامته التجارية على نطاقه الخاص. المشروع قيد التطوير حاليًا.',
-                    'challenge' => 'أثبت الجيل الأول من المنصة جدوى الفكرة، لكنه أصبح صعب التوسعة. وكان على إعادة البناء أن تحافظ على التصاميم التي اعتادها التجار، وأن تعزل بيانات كل متجر، وأن تُنظَّم بحيث تُضاف الوحدات الجديدة دون المساس بالباقي.',
-                    'solution' => "- **كود Laravel 13 مقسّم إلى وحدات**: الكتالوج، والتجارة، والمخزون، والشحن، والفوترة، والتسويق بالعمولة، وخدمات ما بعد البيع، وواجهة المتجر، والإشعارات، والتقارير.\n- **قاعدة بيانات مستقلة لكل متجر** باستخدام stancl/tenancy.\n- **موقع مركزي** يضم معرض القوالب والأسعار وتسجيلًا موجّهًا: الباقة، ثم الدفع، ثم التحقق، ثم التأكد من توفر النطاق.\n- **لوحة للمالك** للتنقل بين المتاجر وربط النطاقات الخاصة مع تعليمات DNS.\n- واجهة ثنائية اللغة بالعربية والإنجليزية مبنية بـ JavaScript خفيف.",
-                    'results' => "### حالة المشروع\nاكتمل بناء الموقع المركزي ومسار التسجيل ولوحة المالك، وتأتي قوالب المتاجر وميزات الذكاء الاصطناعي والتطبيق بعلامة التاجر في المراحل التالية.",
-                    'key_facts' => [
-                        ['label' => 'النموذج', 'value' => 'SaaS متعدد المستأجرين'],
-                        ['label' => 'الحالة', 'value' => 'قيد التطوير'],
-                        ['label' => 'اللغات', 'value' => 'العربية والإنجليزية'],
-                        ['label' => 'التقنيات', 'value' => 'Laravel 13 · Tailwind CSS 4 · MySQL'],
-                    ],
-                    'seo_title' => 'منصة removed-project لإنشاء المتاجر الإلكترونية | دراسة حالة',
-                    'seo_description' => 'منصة تجارة إلكترونية متعددة المستأجرين يختار فيها التاجر قالبًا ويشترك ويطلق متجره على نطاقه الخاص، مبنية بوحدات منفصلة على Laravel 13.',
                 ],
             ],
             [
