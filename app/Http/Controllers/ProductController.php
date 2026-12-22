@@ -6,7 +6,8 @@ use App\Models\PortfolioProjectTranslation;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Products were merged into the portfolio: the old public URLs keep working and permanently redirect to it.
+ * Products were merged into the portfolio: an old product URL permanently redirects to its case study, and is not
+ * found when there is none.
  */
 class ProductController extends Controller
 {
@@ -19,8 +20,9 @@ class ProductController extends Controller
     {
         $hasCaseStudy = PortfolioProjectTranslation::query()->where('locale', app()->getLocale())->where('slug', $slug)->exists();
 
-        return $hasCaseStudy
-            ? redirect()->route('portfolio.show', ['slug' => $slug], 301)
-            : redirect()->route('portfolio.index', status: 301);
+        // A product with no case study was removed: it answers 404 rather than pointing anywhere.
+        abort_unless($hasCaseStudy, 404);
+
+        return redirect()->route('portfolio.show', ['slug' => $slug], 301);
     }
 }

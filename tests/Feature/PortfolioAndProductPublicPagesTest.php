@@ -167,10 +167,10 @@ test('service and industry pages list related public projects', function () {
         ->assertSee(route('portfolio.index', ['locale' => 'en', 'industry' => 'healthcare']), false);
 });
 
-test('the old products pages permanently redirect into the portfolio', function () {
+test('the old products list redirects into the portfolio and unknown products are not found', function () {
     $this->get('/en/products')->assertRedirect(route('portfolio.index', ['locale' => 'en']))->assertStatus(301);
     $this->get('/ar/products')->assertRedirect(route('portfolio.index', ['locale' => 'ar']))->assertStatus(301);
-    $this->get('/en/products/unknown')->assertRedirect(route('portfolio.index', ['locale' => 'en']))->assertStatus(301);
+    $this->get('/en/products/unknown')->assertNotFound();
 });
 
 test('an old product url lands on the case study with the same slug', function () {

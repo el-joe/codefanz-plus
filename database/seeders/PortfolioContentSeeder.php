@@ -53,12 +53,11 @@ class PortfolioContentSeeder extends Seeder
     public const NEWEST_PUBLISHED_AT = '2026-12-21 09:00:00';
 
     /**
-     * Case studies replaced by newer ones (Noon Plus became MarketX, the old marketplace became Nawy), and the store
-     * builder (removed-project, then removed-project), which is no longer part of the portfolio.
+     * Case studies that were retired (Noon Plus became MarketX, the old marketplace became Nawy) or removed.
      *
      * @var list<string>
      */
-    public const RETIRED_SLUGS = ['removed-project', 'multi-country-marketplace', 'noon-plus', 'removed-project'];
+    public const RETIRED_SLUGS = ['multi-country-marketplace', 'noon-plus'];
 
     public function __construct(private StoreUploadedMedia $storeMedia) {}
 
