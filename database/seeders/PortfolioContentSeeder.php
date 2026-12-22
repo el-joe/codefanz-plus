@@ -50,7 +50,7 @@ class PortfolioContentSeeder extends Seeder
      * Publication date of the first case study in projects(); each later one is a day earlier, so lists (newest first)
      * follow the order of projects().
      */
-    public const NEWEST_PUBLISHED_AT = '2026-12-20 09:00:00';
+    public const NEWEST_PUBLISHED_AT = '2026-12-21 09:00:00';
 
     /**
      * Case studies replaced by newer ones (Noon Plus became MarketX, the old marketplace became Nawy), and the store
@@ -318,6 +318,9 @@ class PortfolioContentSeeder extends Seeder
             'education' => ['graduation-cap', ['Education', 'التعليم'], 'التعليم',
                 ['Learning platforms and school management systems.', 'منصات التعلم وأنظمة إدارة المدارس.'],
                 [['LMS', 'School ERP'], ['منصات التعلم', 'أنظمة المدارس']]],
+            'media-entertainment' => ['video', ['Media & entertainment', 'الإعلام والترفيه'], 'الإعلام-والترفيه',
+                ['Video, live streaming and creator platforms with virtual gifts and creator earnings.', 'منصات الفيديو والبث المباشر وصنّاع المحتوى، مع الهدايا الافتراضية وأرباح المبدعين.'],
+                [['Short-video and live streaming app', 'Creator economy with virtual gifts'], ['تطبيق فيديو قصير وبث مباشر', 'اقتصاد مبدعين بهدايا افتراضية']]],
             'healthcare' => ['heart-pulse', ['Healthcare', 'الرعاية الصحية'], 'الرعاية-الصحية',
                 ['Clinic booking, patient apps and healthcare operations.', 'حجز العيادات وتطبيقات المرضى وعمليات الرعاية الصحية.'],
                 [['Clinic management', 'Patient apps'], ['إدارة العيادات', 'تطبيقات المرضى']]],
@@ -405,6 +408,35 @@ class PortfolioContentSeeder extends Seeder
     public static function projects(): array
     {
         return [
+            [
+                'slug' => 'zahw',
+                'ar_slug' => 'زهو-منصة-فيديو-قصير-وبث-مباشر',
+                'category' => 'saas',
+                'industry' => 'media-entertainment',
+                'type' => ProjectType::Mobile,
+                'technologies' => ['php', 'laravel', 'mysql', 'redis', 'nextjs', 'react', 'typescript', 'tailwindcss', 'flutter'],
+                'services' => ['web-development', 'mobile-app-development', 'api-development', 'ui-ux-design'],
+                'pages' => [
+                    'live' => ['a live room with chat and gifts', 'غرفة بث مباشر بدردشة وهدايا'],
+                    'admin' => ['admin dashboard', 'لوحة الإدارة'],
+                    'money' => ['double-entry ledger', 'دفتر القيد المزدوج'],
+                    'studio' => ['Creator Studio', 'استوديو المبدع'],
+                    'viewer' => ['explore, feed and live room', 'الاستكشاف والخلاصة وغرفة البث'],
+                    'gifts' => ['gifts, a gift in a live room and the wallet', 'الهدايا وهدية داخل البث والمحفظة'],
+                ],
+                'en' => ['title' => 'Zahw', 'summary' => 'An Arabic-first social platform for short video and live streaming: a ranked feed, live rooms with real-time chat and virtual gifts, and a coin wallet on a double-entry ledger, with a Flutter app, a website and an admin dashboard.',
+                    'challenge' => 'A short-video and live streaming app is three hard problems in one product. Video has to start at once on a phone and keep playing on a weak connection. A live room has to carry real video, chat and gifts to everyone in the same moment. And the gifts are money: a viewer buys coins, sends a gift, and the creator earns from it, so one double tap, one replayed request or one price sent by the phone must never create or lose value.',
+                    'solution' => "- **A feed that plays at once**: uploads are converted to adaptive streaming, the next video is loaded ahead, and a ranker orders the feed by engagement and freshness.\n- **Live rooms**: video and audio go through LiveKit, a media server made for it. Chat, viewer count and gifts travel on a separate real-time channel, so the two never slow each other down.\n- **Virtual gifts**: 14 gifts in four tiers with animations, a gift sheet with the live balance, and a top supporters list for every live.\n- **A ledger that cannot be edited**: coins and creator gems are double-entry records. Prices and the creator share are read on the server only, every send carries a key so a repeat is not charged twice, and gifts are limited to adults.\n- **Creator earnings**: gems wait through a hold period, then the creator requests a payout that a team member approves or rejects.\n- **Safety**: reports, blocking, suspension, rate limits and an audit log of every admin action.\n- **Admin dashboard**: users, videos, live rooms, reports, gifts, coin packages, economy settings, ledger, payments and payout requests.\n- **Arabic first**: Arabic is the default language with true right-to-left layouts, and English is one tap away, in the app and on the website.",
+                    'results' => "### What was built\n- A Laravel API with 69 routes, a Next.js website with Creator Studio and an admin dashboard, and a Flutter app\n- Live streaming from the browser and from the app, watched on both, with chat and gifts arriving in real time\n- 46 automated API tests, 8 app tests and a 26-step browser test that hosts a live, watches it, chats, sends a gift and checks the wallet\n- The app was run on an Android emulator: feed playback, upload, going live, gifts and both languages\n\n### Status\nThe platform is built and tested locally, and is not launched yet. Coin purchases run through a test provider: app-store billing and a payment gateway are not connected yet, and no real money has moved. Payout approval is a ledger decision only. Live streaming was tested on one machine with a development media server, and the iOS app has not been built. \"Zahw\" is a working name.\n\nThe screenshots come from the running platform with invented data. The creators, clips, gift art, logo and backdrops are AI-made.",
+                    'key_facts' => [['label' => 'Idea', 'value' => 'Watch, go live, send a gift'], ['label' => 'Languages', 'value' => 'Arabic first, and English'], ['label' => 'Platform', 'value' => 'Flutter app + website + admin dashboard'], ['label' => 'Stack', 'value' => 'Laravel 13 · Next.js 16 · Flutter · LiveKit · MySQL']],
+                    'seo_title' => 'Zahw: short video and live streaming platform | Case study', 'seo_description' => 'How CodeFanz built an Arabic-first short-video and live streaming platform: LiveKit live rooms, virtual gifts on a double-entry ledger and a Flutter app.'],
+                'ar' => ['title' => 'زهو Zahw', 'summary' => 'منصة اجتماعية عربية للفيديو القصير والبث المباشر: خلاصة مرتّبة، وغرف بث بدردشة وهدايا افتراضية لحظية، ومحفظة عملات بدفتر قيد مزدوج، مع تطبيق Flutter وموقع ولوحة إدارة.',
+                    'challenge' => 'تطبيق الفيديو القصير والبث المباشر ثلاث مشكلات صعبة في منتج واحد. يجب أن يبدأ الفيديو فورًا على الهاتف وأن يستمر على اتصال ضعيف. ويجب أن تنقل غرفة البث الفيديو والدردشة والهدايا إلى الجميع في اللحظة نفسها. والهدايا مال: يشتري المشاهد عملات ويرسل هدية ويربح منها المبدع، فلا يجوز أن تُنشئ ضغطة مكررة أو طلب معاد أو سعر مرسل من الهاتف قيمةً أو تُضيعها.',
+                    'solution' => "- **خلاصة تعمل فورًا**: يُحوَّل كل فيديو مرفوع إلى بث متكيف الجودة، ويُحمَّل الفيديو التالي مسبقًا، وترتّب الخلاصة حسب التفاعل والحداثة.\n- **غرف البث**: الصوت والصورة يمران عبر LiveKit، وهو خادم وسائط مخصص لذلك. أما الدردشة وعدد المشاهدين والهدايا فتسير على قناة لحظية منفصلة، فلا يُبطئ أحدهما الآخر.\n- **الهدايا الافتراضية**: 14 هدية في أربعة مستويات بحركات، وقائمة هدايا تعرض الرصيد لحظيًا، وقائمة أكبر الداعمين لكل بث.\n- **دفتر حسابات لا يمكن تعديله**: العملات وجواهر المبدعين قيود مزدوجة. الأسعار ونسبة المبدع تُقرأ من الخادم فقط، ولكل إرسال مفتاح يمنع الخصم مرتين، والهدايا للبالغين فقط.\n- **أرباح المبدعين**: تنتظر الجواهر فترة حجز، ثم يطلب المبدع السحب فيعتمده أحد أفراد الفريق أو يرفضه.\n- **الأمان**: بلاغات وحظر وإيقاف حسابات وحدود للطلبات وسجل تدقيق لكل إجراء إداري.\n- **لوحة الإدارة**: المستخدمون والفيديوهات وغرف البث والبلاغات والهدايا وباقات العملات وإعدادات الاقتصاد والدفتر والمدفوعات وطلبات السحب.\n- **العربية أولًا**: العربية هي اللغة الافتراضية باتجاه حقيقي من اليمين لليسار، والإنجليزية بضغطة واحدة، في التطبيق والموقع.",
+                    'results' => "### ما تم بناؤه\n- واجهة Laravel بـ69 مسارًا، وموقع Next.js باستوديو للمبدع ولوحة إدارة، وتطبيق Flutter\n- بث مباشر من المتصفح ومن التطبيق، يُشاهد على الاثنين، مع دردشة وهدايا تصل لحظيًا\n- 46 اختبارًا آليًا للواجهة البرمجية و8 اختبارات للتطبيق، واختبار في المتصفح من 26 خطوة يبدأ بثًا ويشاهده ويدردش ويرسل هدية ويتحقق من المحفظة\n- جُرّب التطبيق على محاكي أندرويد: تشغيل الخلاصة والرفع وبدء البث والهدايا واللغتان\n\n### حالة المشروع\nالمنصة مبنية ومختبرة محليًا ولم تُطلق بعد. شراء العملات يتم عبر مزوّد تجريبي: لم يُربط الدفع داخل المتاجر ولا بوابة دفع حتى الآن، ولم تتحرك أي أموال حقيقية. واعتماد السحب قرار في الدفتر فقط. واختُبر البث المباشر على جهاز واحد بخادم وسائط تجريبي، ولم يُبنَ تطبيق iOS بعد. و«زهو» اسم مؤقت.\n\nاللقطات من المنصة نفسها ببيانات افتراضية. والمبدعون والمقاطع ورسوم الهدايا والشعار والخلفيات مولّدة بالذكاء الاصطناعي.",
+                    'key_facts' => [['label' => 'الفكرة', 'value' => 'شاهد، ابدأ البث، أرسل هدية'], ['label' => 'اللغات', 'value' => 'العربية أولًا، والإنجليزية'], ['label' => 'المنصة', 'value' => 'تطبيق Flutter وموقع ولوحة إدارة'], ['label' => 'التقنيات', 'value' => 'Laravel 13 · Next.js 16 · Flutter · LiveKit · MySQL']],
+                    'seo_title' => 'زهو: منصة فيديو قصير وبث مباشر | دراسة حالة', 'seo_description' => 'كيف بنت CodeFanz منصة عربية للفيديو القصير والبث المباشر: غرف بث عبر LiveKit، وهدايا افتراضية بدفتر قيد مزدوج، وتطبيق Flutter ولوحة إدارة.'],
+            ],
             [
                 'slug' => 'kanaf',
                 'ar_slug' => 'كنف-نظام-إدارة-العيادات',
